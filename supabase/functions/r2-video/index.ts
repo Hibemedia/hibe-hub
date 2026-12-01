@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { uploadTarget } from "./target.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { AwsClient } from "npm:aws4fetch@1.0.20";
 import { z } from "npm:zod@3";
@@ -114,14 +115,10 @@ Deno.serve(async (req) => {
       const parts = [...b.parts].sort((a, c) => a.PartNumber - c.PartNumber).map((x) => `<Part><PartNumber>${x.PartNumber}</PartNumber><ETag>${x.ETag.replace(/[<>&]/g, "")}</ETag></Part>`).join("");
       await call("POST", ver.r2_key, `?uploadId=${encodeURIComponent(ver.upload_id)}`, `<CompleteMultipartUpload>${parts}</CompleteMultipartUpload>`);
       // A version uploaded in the CapCut step (approved_internal) is marked as CapCut work and gets an internal check before it goes to the client.
-      const { data: cur } = await admin.from("video_items").select("status").eq("id", ver.item_id).single();
+      const { data: cur } = await admin.from("video_items").select("status,client_review_at").eq("id", ver.item_id).single();
       const fromCapcut = cur?.status === "approved_internal";
-      // A brand-new video uploaded on a specific step page lands in that step.
-      // Processed feedback on a montage goes straight on to CapCut; the CapCut version then gets the next internal check.
-      // Processed feedback on a CapCut edit goes back to the internal check.
       const { count: capcutVersions } = await admin.from("video_versions").select("id", { count: "exact", head: true }).eq("item_id", ver.item_id).eq("source", "capcut").eq("upload_status", "ready");
-      const feedbackDone = cur?.status === "feedback" && !capcutVersions;
-      const next = feedbackDone ? "approved_internal" : ver.version === 1 && b.target_status && b.target_status !== "approved_internal" ? b.target_status : "internal_review";
+      const next = uploadTarget({ status: cur?.status, beenAtClient: !!cur?.client_review_at, hasCapcutVersion: !!capcutVersions, version: ver.version, requested: b.target_status });
       await admin.from("video_versions").update({ upload_status: "ready", upload_id: null, source: fromCapcut ? "capcut" : "upload" }).eq("id", ver.id);
       await admin.from("video_items").update({ current_version: ver.version, status: next }).eq("id", ver.item_id);
       return json({ ok: true });

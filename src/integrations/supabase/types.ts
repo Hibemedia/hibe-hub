@@ -1245,6 +1245,7 @@ export type Database = {
           capcut_editor_id: string | null
           client_feedback_version: number | null
           client_id: string
+          client_review_at: string | null
           created_at: string
           created_by: string | null
           current_version: number
@@ -1262,6 +1263,7 @@ export type Database = {
           capcut_editor_id?: string | null
           client_feedback_version?: number | null
           client_id: string
+          client_review_at?: string | null
           created_at?: string
           created_by?: string | null
           current_version?: number
@@ -1278,6 +1280,7 @@ export type Database = {
           capcut_editor_id?: string | null
           client_feedback_version?: number | null
           client_id?: string
+          client_review_at?: string | null
           created_at?: string
           created_by?: string | null
           current_version?: number
@@ -1527,6 +1530,7 @@ export type Database = {
           capcut_editor_id: string | null
           client_feedback_version: number | null
           client_id: string
+          client_review_at: string | null
           created_at: string
           created_by: string | null
           current_version: number
@@ -1557,6 +1561,7 @@ export type Database = {
           capcut_editor_id: string | null
           client_feedback_version: number | null
           client_id: string
+          client_review_at: string | null
           created_at: string
           created_by: string | null
           current_version: number
