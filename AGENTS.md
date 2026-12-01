@@ -44,4 +44,4 @@
 - Scripts table: admins full, clients read only own shared rows; one page serves both environments.
 <!-- LOVABLE:END -->
 - AI-check on large videos: the browser makes a lighter same-length copy (src/lib/lightVideo.ts, mediabunny) and uploads it to R2 under ai-copies/<version_id>.mp4; video-ai-check reads that copy — edge functions cannot transcode and hold only ~52 MB.
-- Feedback route: a HIBE comment during internal_review moves the video to feedback at once (HibeReview.autoFeedback, needs editor_id); r2-video 'complete' sends processed feedback on a montage to approved_internal (CapCut) and on a CapCut edit back to internal_review — both kinds always get their own internal check.
+- Feedback route: a HIBE comment during internal_review moves the video to feedback at once (HibeReview.autoFeedback, with or without editor_id; the mail only goes out when one is set); r2-video 'complete' sends processed feedback on a montage to approved_internal (CapCut) and on a CapCut edit back to internal_review — both kinds always get their own internal check.

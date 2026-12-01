@@ -80,8 +80,8 @@ export default function HibeReview() {
   /** Feedback written during the internal check puts the video in Feedback verwerken right away; the reviewer stays here to add more. */
   const autoFeedback = async () => {
     if (!item || item.status !== "internal_review") return;
-    if (!item.editor_id) { toast.info("Kies een editor, dan gaat de video naar Feedback verwerken"); return; }
-    try { await setVideoStatus(item.id, "feedback"); toast.success(`Staat nu bij Feedback verwerken voor ${editorName}`); }
+    // No editor picked yet: the video still moves, so the feedback is never left behind in the internal check; only the mail waits for an editor.
+    try { await setVideoStatus(item.id, "feedback"); toast.success(editorName ? `Staat nu bij Feedback verwerken voor ${editorName}` : `Staat nu bij ${kind === "capcut" ? "Feedback: CapCut" : "Feedback: Edits"}. Kies nog een editor, dan krijgt die een mail.`); }
     catch (e: any) { toast.error(e.message); }
   };
   const adoptAi = async (s: AiSuggestion) => {
