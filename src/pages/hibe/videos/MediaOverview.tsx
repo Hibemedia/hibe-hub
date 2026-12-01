@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Upload, Send, ArrowUpDown, ArrowRight, Search, Clock, Check, ChevronRight } from "lucide-react";
 import { MediaNavSelect } from "@/components/videos/StepTabs";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
-import { useMedia, useSavedFilters, useUploader } from "@/components/videos/useMedia";
+import { useMedia, useMediaFilters, useUploader } from "@/components/videos/useMedia";
 import { MediaTabs } from "@/components/videos/MediaTabs";
 import { VideoThumb } from "@/components/videos/parts";
 import { useSendToClient } from "@/components/videos/SendDialog";
@@ -24,7 +24,7 @@ const BADGE: Record<VideoStatus, TagVariant> = { internal_review: "neutral", fee
 export default function MediaOverview() {
   const [params, setParams] = useSearchParams();
   const m = useMedia();
-  const [f, setF] = useSavedFilters();
+  const [f, setF] = useMediaFilters();
   const up = useUploader(f.client === "all" ? undefined : f.client);
   const sender = useSendToClient();
   const { data: activity = [] } = useVideoActivity(m.live);

@@ -58,8 +58,9 @@ function useTeam() {
 const KEY = "hibe.edits.filters";
 const DEF: EditFilters = { client: "all", editor: "all", status: "all", mine: false, showDelivered: false };
 function useFilters() {
-  const [f, setF] = useState<EditFilters>(() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return DEF; } });
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(f)); }, [f]);
+  // Deliberately not remembered: filters start empty on every visit.
+  const [f, setF] = useState<EditFilters>(DEF);
+  useEffect(() => { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }, []);
   return [f, (p: Partial<EditFilters>) => setF((o) => ({ ...o, ...p }))] as const;
 }
 

@@ -21,13 +21,11 @@ export function useMedia(includeArchive = false) {
   };
 }
 
-/** Last chosen filters, remembered per browser. */
-export function useSavedFilters() {
-  const KEY = "hibe.media.filters";
-  const [f, setF] = useState<{ client: string; uploader: string; q: string }>(() => {
-    try { return { client: "all", uploader: "all", q: "", ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return { client: "all", uploader: "all", q: "" }; }
-  });
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(f)); }, [f]);
+/** Client/uploader/search filters. Deliberately not remembered: they reset on reload and whenever resetKey (the media step) changes. */
+const NO_FILTERS = { client: "all", uploader: "all", q: "" };
+export function useMediaFilters(resetKey = "") {
+  const [f, setF] = useState<{ client: string; uploader: string; q: string }>(NO_FILTERS);
+  useEffect(() => { setF(NO_FILTERS); try { localStorage.removeItem("hibe.media.filters"); } catch { /* ignore */ } }, [resetKey]);
   return [f, (p: Partial<typeof f>) => setF((o) => ({ ...o, ...p }))] as const;
 }
 

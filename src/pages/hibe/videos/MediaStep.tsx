@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Edit, upcomingForCapcut } from "@/lib/edits";
 import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download, Loader2, Check } from "lucide-react";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
-import { useMedia, useSavedFilters, useUploader } from "@/components/videos/useMedia";
+import { useMedia, useMediaFilters, useUploader } from "@/components/videos/useMedia";
 import { VideoThumb } from "@/components/videos/parts";
 import { FeedbackEditor } from "@/components/videos/FeedbackEditor";
 import { CapcutEditor } from "@/components/videos/CapcutEditor";
@@ -51,7 +51,7 @@ export default function MediaStep() {
   const kind = status === "feedback" || status === "internal_review" ? kindFromParam(params.get("soort")) : null;
   const qc = useQueryClient();
   const m = useMedia(status === "archived" || trashView);
-  const [f, setF] = useSavedFilters();
+  const [f, setF] = useMediaFilters(step ?? "");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [approvingBatch, setApprovingBatch] = useState(false);
   const [preparedZip, setPreparedZip] = useState<{ blob: Blob; name: string } | null>(null);
