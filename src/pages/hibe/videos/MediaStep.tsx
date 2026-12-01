@@ -258,7 +258,7 @@ export default function MediaStep() {
       })()}
       <input ref={verInput} type="file" accept="video/*" className="hidden" onChange={(e) => {
         const file = e.target.files?.[0]; e.target.value = "";
-        if (file && verFor) startUpload({ file, itemId: verFor.id, onDone: () => { refresh(); toast.success(`V${verFor.current_version + 1} van ${verFor.title} staat in Interne controle`); } });
+        if (file && verFor) startUpload({ file, itemId: verFor.id, onDone: () => { refresh(); toast.success(`V${verFor.current_version + 1} van ${verFor.title} staat ${verFor.status === "feedback" && videoKind(verFor) === "edit" ? "bij CapCut" : "in Interne controle"}`); } });
       }} />
       {up.ui}{sender.dialog}
       <Dialog open={!!styleFor} onOpenChange={(o) => { if (!o) setStyleFor(null); }}>

@@ -159,7 +159,7 @@ export const STEP_SLUG: Record<VideoStatus, string> = {
 export const statusFromSlug = (slug?: string) => (Object.keys(STEP_SLUG) as VideoStatus[]).find((s) => STEP_SLUG[s] === slug) ?? (slug === "goedgekeurd-intern" ? "approved_internal" : null);
 export const STEP_HINT: Record<VideoStatus, string> = {
   internal_review: "Klaar met monteren? Upload je video hier.",
-  feedback: "Bekijk de feedback, maak een nieuwe versie en upload die bij de video.",
+  feedback: "Bekijk de feedback, maak een nieuwe versie en upload die bij de video. Een verwerkte edit gaat door naar CapCut; een verwerkte CapCut edit gaat terug naar Interne controle.",
   approved_internal: "Intern goedgekeurd. Download de video, voeg in CapCut de ondertiteling toe en upload de CapCut-versie: die komt als CapCut edit in Interne controle en gaat na goedkeuring naar Ter controle bij klant.",
   ready_for_client: "Klaar om te versturen. Bij 3 video's per klant kan het setje naar de klant.",
   client_review: "Verstuurd naar de klant, wacht op reactie.",

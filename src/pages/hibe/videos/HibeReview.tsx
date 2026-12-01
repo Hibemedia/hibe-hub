@@ -75,13 +75,20 @@ export default function HibeReview() {
     if (!text.trim() || !version || !item) return;
     const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? 0) * 100) / 100, text: text.trim(), internal: tab === "internal" });
     if (error) return toast.error(error.message);
-    setText(""); setStamp(null); reload();
+    setText(""); setStamp(null); await autoFeedback(); reload();
+  };
+  /** Feedback written during the internal check puts the video in Feedback verwerken right away; the reviewer stays here to add more. */
+  const autoFeedback = async () => {
+    if (!item || item.status !== "internal_review") return;
+    if (!item.editor_id) { toast.info("Kies een editor, dan gaat de video naar Feedback verwerken"); return; }
+    try { await setVideoStatus(item.id, "feedback"); toast.success(`Staat nu bij Feedback verwerken voor ${editorName}`); }
+    catch (e: any) { toast.error(e.message); }
   };
   const adoptAi = async (s: AiSuggestion) => {
     if (!version || !item) return false;
     const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round(s.time_seconds * 100) / 100, text: s.text, internal: true });
     if (error) { toast.error(error.message); return false; }
-    toast.success("Toegevoegd aan interne opmerkingen"); reload(); return true;
+    toast.success("Toegevoegd aan interne opmerkingen"); await autoFeedback(); reload(); return true;
   };
   const resolve = async (c: VideoComment, v: boolean) => { const { error } = await db.from("video_comments").update({ resolved: v }).eq("id", c.id); if (error) toast.error(error.message); else reload(); };
   const remove = async (c: VideoComment) => { const { error } = await db.from("video_comments").delete().eq("id", c.id); if (error) toast.error(error.message); else { toast.success("Opmerking verwijderd"); reload(); } };

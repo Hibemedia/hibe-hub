@@ -117,7 +117,11 @@ Deno.serve(async (req) => {
       const { data: cur } = await admin.from("video_items").select("status").eq("id", ver.item_id).single();
       const fromCapcut = cur?.status === "approved_internal";
       // A brand-new video uploaded on a specific step page lands in that step.
-      const next = ver.version === 1 && b.target_status && b.target_status !== "approved_internal" ? b.target_status : "internal_review";
+      // Processed feedback on a montage goes straight on to CapCut; the CapCut version then gets the next internal check.
+      // Processed feedback on a CapCut edit goes back to the internal check.
+      const { count: capcutVersions } = await admin.from("video_versions").select("id", { count: "exact", head: true }).eq("item_id", ver.item_id).eq("source", "capcut").eq("upload_status", "ready");
+      const feedbackDone = cur?.status === "feedback" && !capcutVersions;
+      const next = feedbackDone ? "approved_internal" : ver.version === 1 && b.target_status && b.target_status !== "approved_internal" ? b.target_status : "internal_review";
       await admin.from("video_versions").update({ upload_status: "ready", upload_id: null, source: fromCapcut ? "capcut" : "upload" }).eq("id", ver.id);
       await admin.from("video_items").update({ current_version: ver.version, status: next }).eq("id", ver.item_id);
       return json({ ok: true });
