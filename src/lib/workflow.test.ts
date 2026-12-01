@@ -43,6 +43,15 @@ describe("platform rules", () => {
     expect(sortArchived(items).map((i) => i.id)).toEqual(["nieuw", "midden", "oud"]);
     expect(items.map((i) => i.id)).toEqual(["oud", "nieuw", "midden"]);
   });
+  it("orders client review by when videos entered that step, not original upload date", () => {
+    const items = [
+      { id: "later-geupload", created_at: "2026-12-01T10:00:00Z", status_changed_at: "2026-12-01T11:00:00Z" },
+      { id: "later-naar-klant", created_at: "2026-11-25T10:00:00Z", status_changed_at: "2026-12-01T14:00:00Z" },
+      { id: "midden", created_at: "2026-11-28T10:00:00Z", status_changed_at: "2026-12-01T12:00:00Z" },
+    ];
+    expect(sortNewestFirst(items).map((item) => item.id)).toEqual(["later-naar-klant", "midden", "later-geupload"]);
+    expect(items[0].id).toBe("later-geupload");
+  });
   it("falls back to the step stamp when a video has no archive stamp", () => {
     expect(archivedAt({ archived_at: null, status_changed_at: "2026-11-05T08:00:00Z" })).toBe("2026-11-05T08:00:00Z");
     const items = [

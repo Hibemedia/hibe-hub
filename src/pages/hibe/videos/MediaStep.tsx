@@ -81,7 +81,7 @@ export default function MediaStep() {
   // The other tab of a split step: an empty tab points to it, so nothing waits unseen.
   const otherKindCount = kind && !trashView ? m.live.filter((i) => i.status === status && videoKind(i) !== kind).length : 0;
   const stepKindUrl = (st: VideoStatus, k: "edit" | "capcut") => `/hibe/videos/stap/${STEP_SLUG[st]}${k === "capcut" ? "?soort=capcut" : ""}`;
-  const base = trashView ? m.trash : status === "scheduled" ? sortNewestFirst(stepItems) : status === "archived" ? sortArchived(stepItems) : stepItems;
+  const base = trashView ? m.trash : status === "scheduled" || status === "client_review" ? sortNewestFirst(stepItems) : status === "archived" ? sortArchived(stepItems) : stepItems;
   const filtering = f.client !== "all" || f.uploader !== "all" || !!f.q;
   const uploaders = useMemo(() => [...new Set(base.map((i) => i.uploader).filter(Boolean) as string[])], [base]);
   const list = base.filter((i) => (f.client === "all" || i.client_id === f.client) && (f.uploader === "all" || i.uploader === f.uploader) && (!f.q || i.title.toLowerCase().includes(f.q.toLowerCase())));

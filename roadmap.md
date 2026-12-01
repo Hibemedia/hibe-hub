@@ -1,5 +1,8 @@
 # Roadmap
 
+## Sortering Ter controle bij klant
+- [x] Nieuwste toevoeging aan deze stap bovenaan; 9 sorteertests geslaagd, vier echte video's ingelogd in juiste datumvolgorde gecontroleerd, build OK.
+
 ## Persoonlijke uitnodigingsmail
 - [x] Logo, persoonlijke aanhef, klantnaam en korte uitleg toegevoegd; vier klant-/teamvarianten op computer en telefoon gecontroleerd, mailfuncties uitgerold, build OK.
 - [ ] Logo beschikbaar maken op hibespace.com: wacht op opnieuw publiceren door gebruiker; echte uitnodiging en ontvangst nog niet getest.
