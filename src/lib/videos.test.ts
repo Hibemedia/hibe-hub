@@ -53,6 +53,10 @@ describe("videos", () => {
   });
   it("HIBE approve from internal check goes to Goedgekeurd (intern)", () => expect(hibeNext("internal_review", "approve")).toBe("approved_internal"));
   it("feedback always goes to Feedback verwerken", () => expect(hibeNext("client_review", "feedback")).toBe("feedback"));
+  it("HIBE approval on behalf of the client goes to Approved for both edit types", () => {
+    expect(hibeNext("client_review", "approve", "edit")).toBe("approved_client");
+    expect(hibeNext("client_review", "approve", "capcut")).toBe("approved_client");
+  });
   it("formats timecodes", () => { expect(fmtTime(65.7)).toBe("1:05"); expect(fmtTime(3725)).toBe("1:02:05"); });
 });
 

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Edit, upcomingForCapcut } from "@/lib/edits";
-import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download, Loader2 } from "lucide-react";
+import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download, Loader2, Check } from "lucide-react";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
 import { useMedia, useSavedFilters, useUploader } from "@/components/videos/useMedia";
 import { VideoThumb } from "@/components/videos/parts";
@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/StatsOverview";
 import { BoardItem, setVideoStatus, renameVideo, trashVideo } from "@/hooks/useVideos";
 import { invokeVideo, forgetResume } from "@/lib/r2Upload";
 import { startUpload } from "@/lib/uploadStore";
-import { STEPS, STEP_SLUG, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL } from "@/lib/videos";
+import { STEPS, STEP_SLUG, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL, hibeNext } from "@/lib/videos";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -102,6 +102,11 @@ export default function MediaStep() {
     else if (a.kind === "new_version") { setVerFor(i); verInput.current?.click(); }
     else if (a.kind === "move" && a.to) move([i.id], a.to);
     else if (a.kind === "remind") copyText(`Hoi ${m.clientName(i.client_id)}! Een herinnering: "${i.title}" wacht nog op je beoordeling. ${portalLink()}`);
+  };
+  const approveForClient = (i: BoardItem) => {
+    const target = hibeNext(i.status, "approve", videoKind(i));
+    if (i.status !== "client_review" || target !== "approved_client") return;
+    if (window.confirm(`Heeft de klant akkoord gegeven op “${i.title}”? Je keurt deze video namens de klant goed.`)) void move([i.id], target);
   };
   const rename = async (i: BoardItem) => { const t = window.prompt("Nieuwe titel", i.title)?.trim(); if (!t || t === i.title) return; try { await renameVideo(i.id, t); refresh(); } catch (e: any) { toast.error(e.message); } };
   const trash = async (i: BoardItem, on: boolean) => { try { await trashVideo(i.id, on); toast.success(on ? "Naar prullenbak" : "Teruggezet"); refresh(); } catch (e: any) { toast.error(e.message); } };
@@ -223,6 +228,7 @@ export default function MediaStep() {
                     {!trashView && status === "approved_internal" && <Button size="sm" variant="outline" onClick={() => setStyleFor(i)}>CapCut-stijl</Button>}
                     <Button size="sm" variant="outline" onClick={() => downloadVideo(i.versionId, i.file_name ?? i.title)}><Download />Download</Button>
                     {!trashView && a && <Button size="sm" variant={a.kind === "review" ? "default" : "outline"} onClick={() => act(i)}>{a.label}</Button>}
+                    {!trashView && i.status === "client_review" && <Button size="sm" disabled={savingEditors.has(i.id)} onClick={() => approveForClient(i)}><Check />Goedkeuren namens klant</Button>}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><button aria-label="Meer acties" className="round-btn h-8 w-8"><MoreHorizontal className="h-4 w-4" /></button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end">

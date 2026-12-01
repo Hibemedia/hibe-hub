@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/StatsOverview";
 import { useVideoItem, useItemComments, usePlayUrl, setVideoStatus, VideoComment } from "@/hooks/useVideos";
 import { downloadVideo } from "./MediaStep";
 import { startUpload } from "@/lib/uploadStore";
-import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, internalApproveTarget, VIDEO_KIND_LABEL } from "@/lib/videos";
+import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, hibeNext, VIDEO_KIND_LABEL } from "@/lib/videos";
 import { feedbackUrl, internalUrl } from "@/lib/mediaNav";
 import { AiSuggestions, AiSuggestion } from "@/components/videos/AiSuggestions";
 import { Sparkles } from "lucide-react";
@@ -64,6 +64,7 @@ export default function HibeReview() {
   const openCount = all.filter((c) => !c.resolved).length;
   // CapCut-final: intern al goedgekeurd, dus hier alleen kijken — geen beoordelingsknoppen en geen opmerkingenpaneel.
   const quiet = item?.status === "approved_internal";
+  const approveTarget = item ? hibeNext(item.status, "approve", kind) : null;
 
   const reload = () => { qc.invalidateQueries({ queryKey: ["video-item", id] }); qc.invalidateQueries({ queryKey: ["video-items"] }); qc.invalidateQueries({ queryKey: ["video-comments"] }); };
   const typing = (v: string) => {
@@ -94,11 +95,12 @@ export default function HibeReview() {
   const remove = async (c: VideoComment) => { const { error } = await db.from("video_comments").delete().eq("id", c.id); if (error) toast.error(error.message); else { toast.success("Opmerking verwijderd"); reload(); } };
   const decide = async (to: VideoStatus) => {
     if (!item || editorSaving) return;
+    if (to === "approved_client" && !window.confirm(`Heeft de klant akkoord gegeven op “${item.title}”? Je keurt deze video namens de klant goed.`)) return;
     if (to === "feedback" && missingFeedbackEditors([item]).length) return toast.error("Kies eerst een editor bij deze video");
     setBusy(true);
     try {
       await setVideoStatus(item.id, to);
-      toast.success(to === "feedback" ? `Teruggestuurd naar ${editorName}` : to === "client_review" ? "Goedgekeurd, naar Ter controle bij klant" : "Goedgekeurd, naar CapCut");
+      toast.success(to === "feedback" ? `Teruggestuurd naar ${editorName}` : to === "approved_client" ? "Namens klant goedgekeurd, staat nu bij Goedgekeurd" : to === "client_review" ? "Goedgekeurd, naar Ter controle bij klant" : "Goedgekeurd, naar CapCut");
       reload();
       const next = siblings[0];
       nav(next ? `/hibe/videos/${next.id}` : back);
@@ -124,7 +126,7 @@ export default function HibeReview() {
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
           <FeedbackEditor key={item.id} itemId={item.id} title={item.title} editorId={item.editor_id} disabled={busy} onSavingChange={setEditorSaving} />
           <Button variant="outline" className="max-w-full border-destructive/40 bg-destructive/10 font-semibold text-destructive hover:bg-destructive/15 hover:text-destructive" disabled={busy || editorSaving || !item.editor_id || openCount === 0} title={!item.editor_id ? "Kies eerst een editor" : openCount === 0 ? "Plaats eerst minstens één opmerking" : undefined} onClick={() => decide("feedback")}><Undo2 /><span className="truncate">{editorName ? `Afkeuren naar ${editorName}` : "Afkeuren naar editor"}</span></Button>
-          <Button disabled={busy || editorSaving} onClick={() => decide(internalApproveTarget(kind))}>{kind === "capcut" ? "Goedkeuren, naar klant" : "Goedkeuren"}</Button>
+          {approveTarget && <Button disabled={busy || editorSaving} onClick={() => decide(approveTarget)}>{item.status === "client_review" ? "Goedkeuren namens klant" : approveTarget === "scheduled" ? "Markeer als ingepland" : approveTarget === "client_review" ? "Goedkeuren, naar klant" : "Goedkeuren"}</Button>}
         </div>
         )}
       </header>
