@@ -89,6 +89,7 @@ export default function HibeEdits() {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [creating, setCreating] = useState(false);
+  const [newFor, setNewFor] = useState("");
   const [params, setParams] = useSearchParams();
   useEffect(() => {
     if (!params.has("nieuw") && !params.has("status") && !params.has("editor")) return;
@@ -129,10 +130,13 @@ export default function HibeEdits() {
 
   const visible = filterEdits(edits, f, me) as Row[];
   const groups = useMemo(() => {
-    const ids = [...new Set(visible.map((e) => e.client_id))];
+    // Without an editor/status filter every client is listed, so a client without edits can get its first one.
+    const everyone = f.editor === "all" && f.status === "all" && !f.mine;
+    const extra = everyone ? clients.filter((c) => f.client === "all" || c.id === f.client).map((c) => c.id) : [];
+    const ids = [...new Set([...visible.map((e) => e.client_id), ...extra])];
     return ids.map((id) => ({ id, name: clientName(id), rows: visible.filter((e) => e.client_id === id), all: edits.filter((e) => e.client_id === id) }))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [visible, edits, clients]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [visible, edits, clients, f.editor, f.status, f.mine, f.client]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const applyBulk = async (kind: "editor" | "deadline" | "planned") => {
     setBulkBusy(true);
@@ -197,14 +201,18 @@ export default function HibeEdits() {
         </div>
       ) : groups.map((g) => (
         <section key={g.id} className="rounded-lg border border-border bg-card overflow-hidden p-0">
-          <button onClick={() => setClosed((c) => ({ ...c, [g.id]: c[g.id] === false }))} aria-expanded={closed[g.id] === false} className="flex w-full items-center gap-3 px-5 py-4 text-left hover:bg-muted/50">
+          <div className="flex items-center hover:bg-muted/50">
+          <button onClick={() => setClosed((c) => ({ ...c, [g.id]: c[g.id] === false }))} aria-expanded={closed[g.id] === false} className="flex min-w-0 flex-1 items-center gap-3 py-4 pl-5 pr-3 text-left">
             <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", closed[g.id] !== false && "-rotate-90")} />
             <ClientMark id={g.id} name={g.name} url={logos[g.id]} size={28} />
             <span className="min-w-0 flex-1 truncate font-semibold">{g.name}</span>
-            <span className="shrink-0 text-xs tabular text-muted-foreground">{progressLabel(g.all)}</span>
+            <span className="shrink-0 text-xs tabular text-muted-foreground">{g.all.length ? progressLabel(g.all) : "Nog geen edits"}</span>
           </button>
+          <Button size="sm" variant="outline" className="mr-4 shrink-0" aria-label={`Edit toevoegen voor ${g.name}`} onClick={() => { setNewFor(g.id); setCreating(true); }}><Plus className="h-3.5 w-3.5 sm:mr-1" /><span className="hidden sm:inline">Edit</span></Button>
+          </div>
           {closed[g.id] === false && (
             <div className="border-t border-border">
+              {!g.rows.length && <p className="px-5 py-4 text-sm text-muted-foreground">{g.all.length ? "Alle edits van deze klant zijn ingeleverd." : "Nog geen edits voor deze klant."}</p>}
               {shootDays(g.rows).map((d) => { const k = `${g.id}|${d.date ?? "none"}`; const isOpen = closed[k] === false; return (
                 <div key={k} className="border-b border-border last:border-b-0">
                   <button onClick={() => setClosed((c) => ({ ...c, [k]: c[k] === false }))} aria-expanded={isOpen} className="flex w-full items-center gap-2 bg-muted/40 px-5 py-2.5 text-left text-sm hover:bg-muted/70">
@@ -247,7 +255,7 @@ export default function HibeEdits() {
         </section>
       ))}
 
-      <NewEdits open={creating} onOpenChange={setCreating} defaultClient={f.client !== "all" ? f.client : ""} onDone={refresh} />
+      <NewEdits open={creating} onOpenChange={(o) => { setCreating(o); if (!o) setNewFor(""); }} defaultClient={newFor || (f.client !== "all" ? f.client : "")} onDone={refresh} />
       {deliver && <DeliverDialog edit={deliver} uploader={deliver.editor_id ?? me ?? undefined} onClose={() => setDeliver(null)} onDone={refresh} />}
       {open && <EditDialog edit={open} onClose={() => setOpen(null)} onSave={async (p) => { await update(open, p); setOpen(null); }} onDelete={async () => { await db.from("edits").delete().eq("id", open.id); setOpen(null); refresh(); }} />}
     </div>
@@ -299,7 +307,7 @@ function NewEdits({ open, onOpenChange, defaultClient, onDone }: { open: boolean
         <div className="space-y-4">
           <div className="space-y-1.5"><Label>Klant</Label>
             <Select value={client} onValueChange={(v) => { setClient(v); setMoment("none"); setShoot(""); }}><SelectTrigger aria-label="Klant"><SelectValue placeholder="Kies een klant" /></SelectTrigger>
-              <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
+              <SelectContent className="max-h-72">{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1.5"><Label htmlFor="titles">Titels, één per regel</Label>
             <Textarea id="titles" rows={7} value={text} onChange={(e) => setText(e.target.value)} placeholder={"Reel lancering\nBehind the scenes\nInterview deel 1"} /></div>
           <div className="space-y-1.5"><Label htmlFor="drive">Google Drive-link (materiaal voor de editor)</Label>
