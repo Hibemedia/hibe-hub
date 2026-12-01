@@ -10,8 +10,7 @@ import { useClient } from "@/context/ClientContext";
 import { useBase } from "@/lib/paths";
 import { useVideoBoard, useVideoItem, usePlayUrl, useItemComments, getDownloadUrl } from "@/hooks/useVideos";
 import { Player, PlayerHandle } from "@/components/videos/Player";
-import { SourceTag } from "@/components/videos/parts";
-import { CAPCUT_FINAL_NOTE, fmtStamp, fmtTime, clientSees, clientWaiting, clientVersion, CLIENT_WAITING_LABEL, versionSource } from "@/lib/videos";
+import { fmtStamp, fmtTime, clientSees, clientWaiting, clientVersion, CLIENT_WAITING_LABEL } from "@/lib/videos";
 import { useViewAs, ReadOnlyTip } from "@/context/ViewAs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -128,12 +127,6 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
       )}
       <div className="flex items-center gap-3"><h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{item.title}</h1>
         {version && <Button variant="outline" size="sm" onClick={download}><Download className="h-4 w-4" />Download</Button>}</div>
-      {versionSource(version?.source) === "capcut" && (
-        <div className="flex flex-wrap items-center gap-2">
-          <SourceTag source={version?.source} />
-          <p className="text-xs text-muted-foreground">{CAPCUT_FINAL_NOTE}</p>
-        </div>
-      )}
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-3">
           <Player ref={player} url={url} maxH="min(60vh, calc(100vh - 300px))" markers={mine.map((c) => ({ id: c.id, t: c.time_seconds, label: String(c.number) }))} />
@@ -153,7 +146,7 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
         </div>
         <aside className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
           <h2 className="text-base font-semibold">Jouw opmerkingen <span className="text-muted-foreground tabular">{mine.length}</span></h2>
-          {mine.length === 0 ? <p className="text-sm text-muted-foreground">{canAct ? "Iets aanpassen? Klik op Wijziging vragen; de video pauzeert op dat moment." : "Geen opmerkingen bij deze versie."}</p> : (
+          {mine.length === 0 ? <p className="text-sm text-muted-foreground">{canAct ? "Iets aanpassen? Klik op Wijziging vragen; de video pauzeert op dat moment." : "Geen opmerkingen bij deze video."}</p> : (
             <ol className="space-y-2">
               {mine.map((c) => (
                 <li key={c.id}><button onClick={() => player.current?.seek(c.time_seconds)} className="w-full rounded-md border border-border bg-background p-2.5 text-left">
@@ -169,7 +162,7 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
               <ol className="space-y-2">
                 {earlier.map((c) => (
                   <li key={c.id}><button onClick={() => player.current?.seek(c.time_seconds)} className="w-full rounded-md border border-border bg-muted/50 p-2.5 text-left">
-                    <UserAvatar userId={c.user_id} size={22} className="mr-2 inline-flex align-middle" /><Tag className=" tabular">{fmtTime(c.time_seconds)}</Tag><span className="ml-2 text-xs tabular text-muted-foreground">{vNo(c.version_id) ? `Versie ${vNo(c.version_id)} · ` : ""}{fmtStamp(c.created_at)}</span>
+                    <UserAvatar userId={c.user_id} size={22} className="mr-2 inline-flex align-middle" /><Tag className=" tabular">{fmtTime(c.time_seconds)}</Tag><span className="ml-2 text-xs tabular text-muted-foreground">{fmtStamp(c.created_at)}</span>
                     <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{c.text}</p></button></li>
                 ))}
               </ol>

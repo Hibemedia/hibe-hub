@@ -26,7 +26,6 @@ export const VERSION_SOURCE_LABEL: Record<VersionSource, string> = { upload: "Mo
 /** Only "capcut" is a CapCut final; anything missing or unknown reads as a normal upload. */
 export const versionSource = (s: string | null | undefined): VersionSource => (s === "capcut" ? "capcut" : "upload");
 /** Shown to the client next to the CapCut final so they know what they are looking at. */
-export const CAPCUT_FINAL_NOTE = "Dit is de definitieve versie: gemonteerd door HIBE en afgewerkt in CapCut met ondertiteling.";
 
 /** Who finished the video in CapCut: the saved pick, else whoever uploaded the CapCut final. */
 export function capcutEditorOf(i: { capcut_editor_id: string | null; source: string | null; uploader: string | null }): string | null {
