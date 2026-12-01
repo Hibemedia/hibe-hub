@@ -1,5 +1,6 @@
 // @ts-ignore bun types not installed in app tsconfig
 import { describe, expect, it } from "bun:test";
+import { clientSees, clientWaiting, clientVersion } from "./videos";
 import { VIDEO_STATUSES, VIDEO_STATUS_LABEL, clientsReadyToSend, isClientVisible, hibeNext, fmtTime, fmtStamp, clientArchive, missingFeedbackEditors, capcutEditorOf } from "./videos";
 
 describe("feedback recipient", () => {
@@ -176,5 +177,21 @@ describe("Media menu order", () => {
     expect(active(internalUrl("capcut").split("?")[0], "?soort=capcut")).toEqual(["Interne controle"]);
     expect(internalUrl("edit")).toBe(stepUrl("internal_review"));
     expect(active(stepUrl("scheduled"))).toEqual(["Goedgekeurd / Ingepland"]);
+  });
+});
+
+describe("client keeps seeing a video while their feedback is processed", () => {
+  const asked = { status: "feedback" as const, current_version: 3, client_feedback_version: 2 };
+  it("stays visible, on the version they reviewed, until it is back with them", () => {
+    expect(clientSees(asked)).toBe(true);
+    expect(clientWaiting(asked)).toBe(true);
+    expect(clientVersion(asked)).toBe(2);
+    expect(clientWaiting({ ...asked, status: "internal_review" })).toBe(true);
+    const back = { status: "client_review" as const, current_version: 3, client_feedback_version: null };
+    expect(clientWaiting(back)).toBe(false);
+    expect(clientVersion(back)).toBe(3);
+  });
+  it("hides a video the client never asked changes on", () => {
+    expect(clientSees({ status: "feedback", current_version: 1, client_feedback_version: null })).toBe(false);
   });
 });

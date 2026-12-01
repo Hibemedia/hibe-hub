@@ -1243,6 +1243,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           capcut_editor_id: string | null
+          client_feedback_version: number | null
           client_id: string
           created_at: string
           created_by: string | null
@@ -1259,6 +1260,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           capcut_editor_id?: string | null
+          client_feedback_version?: number | null
           client_id: string
           created_at?: string
           created_by?: string | null
@@ -1274,6 +1276,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           capcut_editor_id?: string | null
+          client_feedback_version?: number | null
           client_id?: string
           created_at?: string
           created_by?: string | null
@@ -1522,6 +1525,7 @@ export type Database = {
         Returns: {
           archived_at: string | null
           capcut_editor_id: string | null
+          client_feedback_version: number | null
           client_id: string
           created_at: string
           created_by: string | null
@@ -1551,6 +1555,7 @@ export type Database = {
         Returns: {
           archived_at: string | null
           capcut_editor_id: string | null
+          client_feedback_version: number | null
           client_id: string
           created_at: string
           created_by: string | null
@@ -1570,6 +1575,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      video_client_max_version: { Args: { _item_id: string }; Returns: number }
       video_client_visible: { Args: { _item_id: string }; Returns: boolean }
       visible_profiles: {
         Args: Record<PropertyKey, never>

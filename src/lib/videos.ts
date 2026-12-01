@@ -7,6 +7,13 @@ export const VIDEO_STATUS_LABEL: Record<VideoStatus, string> = Object.fromEntrie
 /** Statuses a client can see (from "Ter controle bij klant" onward). */
 export const CLIENT_VISIBLE: VideoStatus[] = ["client_review", "approved_client", "scheduled", "archived"];
 export const isClientVisible = (s: VideoStatus) => CLIENT_VISIBLE.includes(s);
+/** The client asked for changes and HIBE is still working on them: the client keeps seeing the video, but only the version they reviewed, and cannot approve. */
+type ClientView = { status: VideoStatus; current_version: number; client_feedback_version?: number | null };
+export const clientWaiting = (i: ClientView) => !isClientVisible(i.status) && i.client_feedback_version != null;
+export const clientSees = (i: ClientView) => isClientVisible(i.status) || i.client_feedback_version != null;
+/** Newest version the client may watch: never a version HIBE has not sent back yet. */
+export const clientVersion = (i: ClientView) => (clientWaiting(i) ? Math.min(i.current_version, i.client_feedback_version!) : i.current_version);
+export const CLIENT_WAITING_LABEL = "Feedback wordt verwerkt";
 
 /** Feedback needs a saved recipient, including when moving several videos at once. A video that is already with the client can always be put back, editor or not. */
 export function missingFeedbackEditors<T extends { editor_id: string | null; status?: VideoStatus }>(items: T[]) {

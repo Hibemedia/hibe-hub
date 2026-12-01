@@ -11,7 +11,7 @@ import { useBase } from "@/lib/paths";
 import { useVideoBoard, useVideoItem, usePlayUrl, useItemComments, getDownloadUrl } from "@/hooks/useVideos";
 import { Player, PlayerHandle } from "@/components/videos/Player";
 import { SourceTag } from "@/components/videos/parts";
-import { CAPCUT_FINAL_NOTE, fmtStamp, fmtTime, isClientVisible, versionSource } from "@/lib/videos";
+import { CAPCUT_FINAL_NOTE, fmtStamp, fmtTime, clientSees, clientWaiting, clientVersion, CLIENT_WAITING_LABEL, versionSource } from "@/lib/videos";
 import { useViewAs, ReadOnlyTip } from "@/context/ViewAs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,7 +70,7 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
   const qc = useQueryClient();
   const { data, isLoading } = useVideoItem(itemId);
   const item = data?.item; const versions = data?.versions ?? [];
-  const version = versions.find((v) => v.version === item?.current_version) ?? versions[versions.length - 1];
+  const version = (item ? versions.find((v) => v.version === clientVersion(item)) : undefined) ?? versions[versions.length - 1];
   const { data: url } = usePlayUrl(version?.id);
   const { data: all = [] } = useItemComments(itemId);
   const mine = all.filter((c) => !c.internal && c.version_id === version?.id);
@@ -88,7 +88,7 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
 
   if (isLoading) return <div className="p-8 text-sm text-muted-foreground">Laden…</div>;
   // Meekijkmodus: HIBE may read every video, so apply the client's own visibility rules here.
-  if (!item || (viewAs && (item.client_id !== viewAs.clientId || !isClientVisible(item.status)))) return (
+  if (!item || (viewAs && (item.client_id !== viewAs.clientId || !clientSees(item)))) return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 p-6 pt-16 text-center">
       <PageHeader title="Video's" /><Lock className="h-8 w-8 text-muted-foreground" />
       <h1 className="text-xl font-semibold">Geen toegang</h1><p className="text-sm text-muted-foreground">Deze video hoort niet bij jouw account of is niet meer beschikbaar.</p>
@@ -146,7 +146,7 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
               <ReadOnlyTip className="block"><Button size="lg" disabled className="h-12 w-full text-base"><MessageSquare />Wijziging vragen</Button></ReadOnlyTip>
             </div>
           )}
-          {!canAct && item.status !== "client_review" && <p className="rounded-md bg-muted p-3 text-sm">{item.status === "feedback" ? "Je hebt wijzigingen gevraagd. HIBE is ermee bezig." : "Deze video is goedgekeurd."}</p>}
+          {!canAct && item.status !== "client_review" && <p className="rounded-md bg-muted p-3 text-sm">{clientWaiting(item) ? `${CLIENT_WAITING_LABEL}. Je hebt wijzigingen gevraagd; zodra HIBE de video heeft aangepast, staat de nieuwe versie hier weer voor je klaar om te beoordelen.` : "Deze video is goedgekeurd."}</p>}
         </div>
         <aside className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
           <h2 className="text-base font-semibold">Jouw opmerkingen <span className="text-muted-foreground tabular">{mine.length}</span></h2>
