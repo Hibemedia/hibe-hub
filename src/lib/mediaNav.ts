@@ -10,8 +10,9 @@ export const EDITS_URL = "/hibe/edits";
 /** The menu in the order the work flows; pages that belong together share one item and switch with tabs on the page. */
 export const MEDIA_NAV: MediaNavItem[] = [
   { title: "Overzicht", url: "/hibe/videos" },
-  { title: "Productie & Edits", url: EDITS_URL, also: [stepUrl("approved_internal")], count: "approved_internal" },
+  { title: "Edits", url: EDITS_URL },
   { title: "Interne controle", url: stepUrl("internal_review"), count: "internal_review" },
+  { title: "CapCut edits", url: stepUrl("approved_internal"), count: "approved_internal" },
   { title: "Feedback verwerken", url: stepUrl("feedback"), count: "feedback" },
   { title: "Ter controle bij klant", url: stepUrl("client_review"), count: "client_review" },
   { title: "Goedgekeurd / Ingepland", url: stepUrl("approved_client"), also: [stepUrl("scheduled")], count: "approved_client" },

@@ -142,7 +142,6 @@ export default function MediaStep() {
     <div className="space-y-4 p-4 md:p-8" {...up.dropProps}>
       <PageHeader title={title} action={<PrimaryAction icon={Upload} onClick={up.openPicker}>Video uploaden</PrimaryAction>} />
       <MediaNavSelect />
-      {!trashView && status === "approved_internal" && <StepTabs set="production" />}
       {!trashView && status === "feedback" && <StepTabs set="feedback" />}
       {!trashView && (status === "approved_client" || status === "scheduled") && <StepTabs set="planned" />}
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-semibold">{title}</h1><p className="text-sm text-muted-foreground">{hint}</p></div>{trashView && <Button variant="outline" onClick={clearTrash} disabled={clearing || !m.trash.length}><Trash2 className="h-4 w-4" />{clearing ? "Prullenbak legen…" : "Prullenbak legen"}</Button>}</div>
