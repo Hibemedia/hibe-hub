@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles_settings ADD COLUMN IF NOT EXISTS tour_seen_at timestamptz;

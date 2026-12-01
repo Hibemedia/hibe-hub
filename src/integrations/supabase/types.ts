@@ -705,6 +705,7 @@ export type Database = {
           full_name: string | null
           notify_new_video: boolean
           phone: string | null
+          tour_seen_at: string | null
           updated_at: string
           user_id: string
           weather_lat: number
@@ -716,6 +717,7 @@ export type Database = {
           full_name?: string | null
           notify_new_video?: boolean
           phone?: string | null
+          tour_seen_at?: string | null
           updated_at?: string
           user_id: string
           weather_lat?: number
@@ -726,6 +728,7 @@ export type Database = {
           full_name?: string | null
           notify_new_video?: boolean
           phone?: string | null
+          tour_seen_at?: string | null
           updated_at?: string
           user_id?: string
           weather_lat?: number

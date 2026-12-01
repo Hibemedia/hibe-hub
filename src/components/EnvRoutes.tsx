@@ -12,6 +12,7 @@ import { PageHeaderProvider } from "@/components/PageHeader";
 import { HibbyFloat } from "@/components/HibbyFloat";
 import { PageTransition } from "@/components/PageTransition";
 import { LockedFeature, type LockedKey } from "@/components/LockedFeature";
+import { ClientTour } from "@/components/ClientTour";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 const Loading = () => <div className="p-6 text-sm text-muted-foreground">Laden…</div>;
@@ -27,6 +28,7 @@ export function ClientEnv() {
             <AppSidebar variant="client" />
             <main className="min-w-0 flex-1 overflow-x-clip pb-20 md:pb-0"><FrameTopBar variant="client" /><div className="app-page-content"><PageTransition /></div></main>
           </div>
+          <ClientTour />
         </PageHeaderProvider>
       )}
     </ProtectedRoute>
