@@ -74,6 +74,9 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
   const { data: url } = usePlayUrl(version?.id);
   const { data: all = [] } = useItemComments(itemId);
   const mine = all.filter((c) => !c.internal && c.version_id === version?.id);
+  // Feedback given on earlier versions stays visible as history, so the client can see what was processed.
+  const vNo = (vid: string) => versions.find((v) => v.id === vid)?.version ?? 0;
+  const earlier = version ? all.filter((c) => !c.internal && c.version_id !== version.id && vNo(c.version_id) < version.version).sort((a, b) => vNo(b.version_id) - vNo(a.version_id) || a.time_seconds - b.time_seconds) : [];
   const player = useRef<PlayerHandle>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const [asking, setAsking] = useState(false);
@@ -158,6 +161,19 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
                   <p className="mt-1 whitespace-pre-wrap break-words text-sm">{c.text}</p></button></li>
               ))}
             </ol>
+          )}
+          {earlier.length > 0 && (
+            <section aria-label="Eerdere feedback" className="space-y-2 border-t border-border pt-3">
+              <h2 className="text-base font-semibold">Eerdere feedback <span className="text-muted-foreground tabular">{earlier.length}</span></h2>
+              <p className="text-xs text-muted-foreground">Deze opmerkingen plaatste je bij een vorige versie. HIBE heeft ze verwerkt in de versie die je nu ziet.</p>
+              <ol className="space-y-2">
+                {earlier.map((c) => (
+                  <li key={c.id}><button onClick={() => player.current?.seek(c.time_seconds)} className="w-full rounded-md border border-border bg-muted/50 p-2.5 text-left">
+                    <UserAvatar userId={c.user_id} size={22} className="mr-2 inline-flex align-middle" /><Tag className=" tabular">{fmtTime(c.time_seconds)}</Tag><span className="ml-2 text-xs tabular text-muted-foreground">{vNo(c.version_id) ? `Versie ${vNo(c.version_id)} · ` : ""}{fmtStamp(c.created_at)}</span>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{c.text}</p></button></li>
+                ))}
+              </ol>
+            </section>
           )}
           {canAct && (asking || mine.length > 0) && (
             <form className="mt-auto space-y-2" onSubmit={(e) => { e.preventDefault(); post(); }}>
