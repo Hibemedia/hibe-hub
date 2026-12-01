@@ -1,5 +1,9 @@
 # Roadmap
 
+## Persoonlijke uitnodigingsmail
+- [x] Logo, persoonlijke aanhef, klantnaam en korte uitleg toegevoegd; vier klant-/teamvarianten op computer en telefoon gecontroleerd, mailfuncties uitgerold, build OK.
+- [ ] Logo beschikbaar maken op hibespace.com: wacht op opnieuw publiceren door gebruiker; echte uitnodiging en ontvangst nog niet getest.
+
 ## Socials-checklist: edits vooraf plannen
 - [x] Nog niet ingeleverde edits kiezen per publicatiedag; na inlevering volgt dezelfde koppeling de video.
 - [x] 17 tests slagen; ingelogd een echte open edit ingepland, na verversen teruggelezen en proefplanning verwijderd. Desktop en mobiel gecontroleerd; build OK. Automatische overdracht bij inleveren getest als statusregel, geen echte klantedit ingeleverd.

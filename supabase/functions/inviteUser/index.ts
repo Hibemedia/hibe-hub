@@ -35,14 +35,16 @@ Deno.serve(async (req) => {
     if (existing) return json({ error: "Er bestaat al een gebruiker met dit e-mailadres" }, 409);
 
     let brandid: string | null = null;
+    let clientName: string | null = null;
     if (clientId) {
-      const { data: c } = await admin.from("clients").select("metricool_blog_id").eq("id", clientId).maybeSingle();
+      const { data: c } = await admin.from("clients").select("name,metricool_blog_id").eq("id", clientId).maybeSingle();
       if (!c) return json({ error: "Klant bestaat niet" }, 400);
       brandid = c.metricool_blog_id;
+      clientName = c.name;
     }
 
     const { data: invited, error } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { full_name: fullName }, redirectTo,
+      data: { full_name: fullName, client_name: clientName, invite_role: role }, redirectTo,
     });
     if (error) {
       const dup = /already|registered|exists/i.test(error.message);

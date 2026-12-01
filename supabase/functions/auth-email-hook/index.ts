@@ -1,6 +1,7 @@
 import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createAuthEmailHandler } from 'npm:@lovable.dev/email-js@0.8.0'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { SignupEmail } from '../_shared/email-templates/signup.tsx'
 import { InviteEmail } from '../_shared/email-templates/invite.tsx'
 import { MagicLinkEmail } from '../_shared/email-templates/magic-link.tsx'
@@ -55,8 +56,11 @@ const SAMPLE_DATA: Record<string, object> = {
   },
   invite: {
     siteName: SITE_NAME,
-    siteUrl: SAMPLE_PROJECT_URL,
+    siteUrl: SITE_URL,
     confirmationUrl: SAMPLE_PROJECT_URL,
+    firstName: 'Jan',
+    clientName: 'Testklant HIBE',
+    isTeam: false,
   },
   email_change: {
     siteName: SITE_NAME,
@@ -120,6 +124,43 @@ async function handlePreview(req: Request): Promise<Response> {
   })
 }
 
+// Auth metadata exists before inviteUserByEmail sends; public.users is written
+// only after it returns. The managed hook supplies the email, not metadata.
+async function invitePersonalization(email: string) {
+  const fallback = { firstName: '', clientName: '', isTeam: false }
+  const url = Deno.env.get('SUPABASE_URL')
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!url || !key) return fallback
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 3000)
+  try {
+    const admin = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => fetch(input, { ...init, signal: controller.signal }) },
+    })
+    for (let page = 1; page <= 10; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 })
+      if (error) return fallback
+      const user = data.users.find((u) => u.email?.toLowerCase() === email.toLowerCase())
+      if (user) {
+        const metadata = user.user_metadata ?? {}
+        return {
+          firstName: typeof metadata.full_name === 'string' ? metadata.full_name.trim().split(/\s+/)[0] ?? '' : '',
+          clientName: typeof metadata.client_name === 'string' ? metadata.client_name : '',
+          // Presentation only: access rights continue to come from user_roles.
+          isTeam: metadata.invite_role === 'admin',
+        }
+      }
+      if (data.users.length < 200) return fallback
+    }
+    return fallback
+  } catch {
+    return fallback
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 // The SDK handler owns verification, dispatch, and retry semantics; this file
 // owns only the email decisions: subjects, templates, and per-type props.
 const handler = createAuthEmailHandler({
@@ -139,12 +180,13 @@ const handler = createAuthEmailHandler({
         }),
     },
     invite: {
-      subject: "Je bent uitgenodigd",
-      render: (data) =>
+      subject: 'Je bent uitgenodigd voor HIBE Hub',
+      render: async (data) =>
         React.createElement(InviteEmail, {
           siteName: SITE_NAME,
           siteUrl: SITE_URL,
           confirmationUrl: data.url,
+          ...await invitePersonalization(data.email),
         }),
     },
     magiclink: {
