@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download } from "lucide-react";
+import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download, Loader2 } from "lucide-react";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
 import { useMedia, useSavedFilters, useUploader } from "@/components/videos/useMedia";
 import { VideoThumb } from "@/components/videos/parts";
@@ -26,6 +26,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { cn } from "@/lib/utils";
 import { MEDIA_SUB } from "@/components/AppSidebar";
 import { toast } from "sonner";
+import { deliverFile, prepareVideoZip, selectedZipVideos } from "@/lib/videoZip";
 
 const ALL: VideoStatus[] = [...STEPS, "archived"];
 const toneCls = { ok: "text-muted-foreground", warn: "text-warning font-medium", late: "text-destructive font-medium" };
@@ -46,7 +47,11 @@ export default function MediaStep() {
   const m = useMedia(status === "archived" || trashView);
   const [f, setF] = useSavedFilters();
   const [sel, setSel] = useState<Set<string>>(new Set());
+  const [preparedZip, setPreparedZip] = useState<{ blob: Blob; name: string } | null>(null);
+  const [zipProgress, setZipProgress] = useState<string | null>(null);
   const [savingEditors, setSavingEditors] = useState<Set<string>>(new Set());
+  useEffect(() => { setSel(new Set()); }, [step]);
+  useEffect(() => { setPreparedZip(null); }, [sel]);
   const editorSaving = (id: string, saving: boolean) => setSavingEditors((previous) => {
     const next = new Set(previous);
     if (saving) next.add(id); else next.delete(id);
@@ -66,6 +71,7 @@ export default function MediaStep() {
   const filtering = f.client !== "all" || f.uploader !== "all" || !!f.q;
   const uploaders = useMemo(() => [...new Set(base.map((i) => i.uploader).filter(Boolean) as string[])], [base]);
   const list = base.filter((i) => (f.client === "all" || i.client_id === f.client) && (f.uploader === "all" || i.uploader === f.uploader) && (!f.q || i.title.toLowerCase().includes(f.q.toLowerCase())));
+  const selectedItems = selectedZipVideos(trashView ? m.trash : m.live, sel);
   const ready = status === "ready_for_client" ? [...new Set(m.live.filter((i) => i.status === "ready_for_client").map((i) => i.client_id))] : [];
 
   const move = async (ids: string[], to: VideoStatus) => {
@@ -87,6 +93,24 @@ export default function MediaStep() {
   const rename = async (i: BoardItem) => { const t = window.prompt("Nieuwe titel", i.title)?.trim(); if (!t || t === i.title) return; try { await renameVideo(i.id, t); refresh(); } catch (e: any) { toast.error(e.message); } };
   const trash = async (i: BoardItem, on: boolean) => { try { await trashVideo(i.id, on); toast.success(on ? "Naar prullenbak" : "Teruggezet"); refresh(); } catch (e: any) { toast.error(e.message); } };
   const destroy = async (i: BoardItem) => { if (!window.confirm(`"${i.title}" definitief verwijderen, ook uit de opslag?`)) return; try { await invokeVideo({ action: "delete_item", item_id: i.id }); forgetResume(i.id); refresh(); } catch (e: any) { toast.error(e.message); } };
+
+  const prepareZip = async () => {
+    if (selectedItems.length !== sel.size) {
+      toast.error("Niet alle geselecteerde video's zijn meer beschikbaar. Vernieuw de pagina en probeer opnieuw.");
+      return;
+    }
+    setPreparedZip(null);
+    setZipProgress("Voorbereiden…");
+    try {
+      const blob = await prepareVideoZip(selectedItems, setZipProgress);
+      setPreparedZip({ blob, name: `hibe-videos-${new Date().toISOString().slice(0, 10)}.zip` });
+      setZipProgress(null);
+      toast.success("ZIP staat klaar. Klik op ZIP downloaden.");
+    } catch (e: any) {
+      setZipProgress(null);
+      toast.error(`ZIP maken mislukt: ${e?.message ?? e}`);
+    }
+  };
 
   const clearTrash = async () => {
     if (!m.trash.length || !window.confirm(`Alle ${m.trash.length} video's in de prullenbak definitief verwijderen, inclusief bestanden? Dit kan niet ongedaan worden gemaakt.`)) return;
@@ -123,7 +147,14 @@ export default function MediaStep() {
         {sel.size > 0 && (
           <div className="ml-auto flex items-center gap-2">
             <span className="text-sm">{sel.size} geselecteerd</span>
-            <Select onValueChange={(v) => move([...sel], v as VideoStatus)}><SelectTrigger aria-label="Verplaats selectie" className="h-9 w-auto min-w-44"><SelectValue placeholder="Verplaats naar…" /></SelectTrigger>
+            {preparedZip ? (
+              <Button size="sm" variant="outline" onClick={() => { void deliverFile(preparedZip.blob, preparedZip.name); }}><Download />ZIP downloaden</Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled={zipProgress !== null} onClick={() => void prepareZip()} aria-live="polite">
+                {zipProgress ? <Loader2 className="animate-spin" /> : <Download />}{zipProgress ?? "Download als ZIP"}
+              </Button>
+            )}
+            <Select disabled={zipProgress !== null} onValueChange={(v) => move([...sel], v as VideoStatus)}><SelectTrigger aria-label="Verplaats selectie" className="h-9 w-auto min-w-44"><SelectValue placeholder="Verplaats naar…" /></SelectTrigger>
               <SelectContent>{ALL.filter((s) => s !== status).map((s) => <SelectItem key={s} value={s}>{VIDEO_STATUS_LABEL[s]}</SelectItem>)}</SelectContent></Select>
           </div>
         )}
@@ -154,7 +185,7 @@ export default function MediaStep() {
         ) : (
           <ul className="divide-y divide-border">
             <li className="flex items-center gap-3 px-4 py-2 text-xs text-muted-foreground">
-              <Checkbox checked={all} onCheckedChange={(v) => setSel(v ? new Set(list.map((i) => i.id)) : new Set())} aria-label="Alles selecteren" />
+              <Checkbox checked={all} disabled={zipProgress !== null} onCheckedChange={(v) => setSel(v ? new Set(list.map((i) => i.id)) : new Set())} aria-label="Alles selecteren" />
               {status && !trashView && <Tag className={WORKFLOW[status].cls}>{VIDEO_STATUS_LABEL[status]}</Tag>}
               <span>{(filtering || !trashView) && status !== "archived" ? `${list.length} video${list.length === 1 ? "" : "'s"} · ` : ""}{trashView ? "nieuwst weggegooid bovenaan" : status === "scheduled" ? "nieuwst ingepland bovenaan" : status === "archived" ? "nieuwst gearchiveerd bovenaan" : "nieuwste bovenaan"}</span>
             </li>
@@ -162,7 +193,7 @@ export default function MediaStep() {
               const a = status && !trashView ? STEP_ACTION[status] : undefined;
               return (
                 <li key={i.id} onClick={() => nav(`/hibe/videos/${i.id}`)} className="flex cursor-pointer flex-wrap items-center gap-3 px-4 py-2.5 hover:bg-muted/50">
-                  <span onClick={(e) => e.stopPropagation()}><Checkbox checked={sel.has(i.id)} onCheckedChange={(v) => setSel((s) => { const n = new Set(s); v ? n.add(i.id) : n.delete(i.id); return n; })} aria-label={`Selecteer ${i.title}`} /></span>
+                  <span onClick={(e) => e.stopPropagation()}><Checkbox checked={sel.has(i.id)} disabled={zipProgress !== null} onCheckedChange={(v) => setSel((s) => { const n = new Set(s); v ? n.add(i.id) : n.delete(i.id); return n; })} aria-label={`Selecteer ${i.title}`} /></span>
                   {m.mark(i.client_id, 24)}
                   <VideoThumb versionId={i.versionId} className="h-12 w-[27px]" />
                   <div className="min-w-0 flex-1">
