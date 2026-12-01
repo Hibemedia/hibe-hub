@@ -50,5 +50,4 @@
 - While HIBE processes client feedback the client keeps seeing the video: video_items.client_feedback_version (set by video_client_action, cleared by video_status_touch when back at a client-visible status) widens client RLS but caps versions via video_client_max_version(); UI uses clientSees/clientWaiting/clientVersion in src/lib/videos.ts — unapproved new versions never reach the client.
 - Video-only clients keep every client tab: the ones outside their package (LOCKED_URLS in src/components/LockedFeature.tsx) show a lock and render <LockedFeature> via FullClientOnly instead of redirecting — an upsell preview, no data is loaded.
 - Edits page lists every active client (also without edits) whenever no editor/status/mine filter is set, each with its own add button — a new client must be able to get its first edit from the page.
-- users.client_id/brandid change only via admins or server code (users_protect_tenant trigger) — users must not switch tenant.
-- SECURITY DEFINER tenant checks use coalesce(..., false) — a user without a client is refused, not passed by NULL.
+- Tenant safety: users.client_id/brandid change only via admins/server code (users_protect_tenant); definer tenant checks coalesce NULL to false.
