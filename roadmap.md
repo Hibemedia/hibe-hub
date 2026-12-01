@@ -96,3 +96,8 @@
 ## Media herindelen (1 dec)
 - [x] Media-menu in werkvolgorde: Overzicht, Productie & Edits (Edits / CapCut edits), Interne controle, Feedback verwerken (Edits / CapCut), Ter controle bij klant, Goedgekeurd / Ingepland, Archief, Prullenbak; tabbladen op de pagina's; label Edit / CapCut edit in Interne controle.
 - [x] CapCut-versie gaat na uploaden eerst naar Interne controle (label CapCut edit); goedkeuren stuurt hem naar Ter controle bij klant, afkeuren naar Feedback: CapCut.
+
+## AI-check (1 dec)
+- [x] Proef: knop "AI-check starten" op het tabblad AI bij een video; suggesties staan los van interne en klantopmerkingen, alleen voor HIBE; getest op echte video's van 23, 42 en 51 MB.
+- [ ] Video's boven 52 MB (ongeveer 7 van de 10 uploads): eerst automatisch een lichte kopie maken, zodat de AI die ook kan bekijken. Wacht op akkoord van de gebruiker.
+- [ ] AI-check vanzelf bij elke upload. Wacht op het oordeel van de gebruiker over de proef.

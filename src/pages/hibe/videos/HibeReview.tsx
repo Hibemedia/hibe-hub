@@ -19,6 +19,8 @@ import { downloadVideo } from "./MediaStep";
 import { startUpload } from "@/lib/uploadStore";
 import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, internalApproveTarget, VIDEO_KIND_LABEL } from "@/lib/videos";
 import { feedbackUrl } from "@/lib/mediaNav";
+import { AiSuggestions, AiSuggestion } from "@/components/videos/AiSuggestions";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,7 +43,7 @@ export default function HibeReview() {
   const { data: all = [] } = useItemComments(id);
   const player = useRef<PlayerHandle>(null);
   const file = useRef<HTMLInputElement>(null);
-  const [tab, setTab] = useState<"internal" | "client">("internal");
+  const [tab, setTab] = useState<"internal" | "client" | "ai">("internal");
   const [text, setText] = useState(""); const [stamp, setStamp] = useState<number | null>(null);
   const [side, setSide] = useState(() => localStorage.getItem("hibe.review.side") !== "0");
   const [busy, setBusy] = useState(false);
@@ -74,6 +76,12 @@ export default function HibeReview() {
     const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? 0) * 100) / 100, text: text.trim(), internal: tab === "internal" });
     if (error) return toast.error(error.message);
     setText(""); setStamp(null); reload();
+  };
+  const adoptAi = async (s: AiSuggestion) => {
+    if (!version || !item) return false;
+    const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round(s.time_seconds * 100) / 100, text: s.text, internal: true });
+    if (error) { toast.error(error.message); return false; }
+    toast.success("Toegevoegd aan interne opmerkingen"); reload(); return true;
   };
   const resolve = async (c: VideoComment, v: boolean) => { const { error } = await db.from("video_comments").update({ resolved: v }).eq("id", c.id); if (error) toast.error(error.message); else reload(); };
   const remove = async (c: VideoComment) => { const { error } = await db.from("video_comments").delete().eq("id", c.id); if (error) toast.error(error.message); else { toast.success("Opmerking verwijderd"); reload(); } };
@@ -149,13 +157,15 @@ export default function HibeReview() {
 
         {!quiet && (
         <aside className="hidden min-h-0 w-[360px] shrink-0 flex-col border-l border-border bg-card md:flex">
-          <div className="grid grid-cols-2 border-b border-border" role="tablist">
+          <div className="grid grid-cols-3 border-b border-border" role="tablist">
             {(["internal", "client"] as const).map((t) => {
               const n = shown.filter((c) => (t === "internal" ? c.internal : !c.internal) && !c.resolved).length;
               return <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("flex h-11 items-center justify-center gap-1.5 text-sm font-medium", tab === t ? "border-b-2 border-foreground" : "text-muted-foreground")}>
                 {t === "internal" && <Lock className="h-3.5 w-3.5" aria-label="Niet zichtbaar voor klant" />}{t === "internal" ? "Intern" : "Klant"}<Tag className=" tabular">{n}</Tag></button>;
             })}
+            <button role="tab" aria-selected={tab === "ai"} onClick={() => setTab("ai")} className={cn("flex h-11 items-center justify-center gap-1.5 text-sm font-medium", tab === "ai" ? "border-b-2 border-foreground" : "text-muted-foreground")}><Sparkles className="h-3.5 w-3.5" />AI</button>
           </div>
+          {tab === "ai" ? (version ? <AiSuggestions key={version.id} versionId={version.id} versionNo={version.version} onSeek={(t) => player.current?.seek(t)} onAdopt={adoptAi} /> : <p className="p-3 text-sm text-muted-foreground">Nog geen versie om te bekijken.</p>) : <>
           {prev.length > 0 && <p className="border-b border-border px-4 py-2 text-xs"><b>{prev.filter((c) => c.resolved).length} van {prev.length}</b> opmerkingen uit de vorige versie verwerkt</p>}
           <ol className="min-h-0 space-y-2 overflow-y-auto p-3">
             {list.length === 0 && <li className="text-sm text-muted-foreground">{tab === "internal" ? "Nog geen interne opmerkingen. Begin te typen; de video pauzeert." : "Nog geen opmerkingen van de klant."}</li>}
@@ -182,6 +192,7 @@ export default function HibeReview() {
               <Button type="submit" className="w-full" disabled={!text.trim()}>Plaatsen{tab === "internal" ? " (intern)" : ""}</Button>
             </form>
           )}
+          </>}
         </aside>
         )}
       </div>
