@@ -6,7 +6,9 @@ import { clientGroupName } from "@/lib/workflow";
 import { Tag } from "@/components/ui/tag";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
 import { Link, useNavigate } from "react-router-dom";
-import { Settings2, Eye } from "lucide-react";
+import { Settings2, Eye, UserPlus } from "lucide-react";
+import { InviteLinkDialog } from "@/components/InviteLinkDialog";
+import { useMyTeamRole } from "@/hooks/useTeamRole";
 import { useClient } from "@/context/ClientContext";
 import { useHibeOverview, useHibeActions } from "@/hooks/useHibeOverview";
 import { useLogoUrls, ClientLogo } from "@/hooks/useLogoUrl";
@@ -29,6 +31,8 @@ export default function HibeKlanten() {
   const logos = useLogoUrls(clients.map((c) => c.logo_url));
 
   const nav = useNavigate();
+  const [linkFor, setLinkFor] = useState<string | null>(null);
+  const { role: myRole } = useMyTeamRole();
   return (
     <div className="mx-auto max-w-7xl space-y-5 p-4 md:p-8">
       <PageHeader title="Klanten" action={<PrimaryAction icon={Settings2} to="/hibe/klanten/beheer">Klanten beheren &amp; sync</PrimaryAction>} />
@@ -47,12 +51,13 @@ export default function HibeKlanten() {
             return <li key={group} className="min-w-0 rounded-lg border border-border bg-card p-5">
               <Button asChild variant="ghost" className="h-auto w-full justify-start p-0 text-left"><Link to={`/hibe/klant/${c.id}`}><ClientLogo url={c.logo_url ? logos[c.logo_url] : null} name={group} size={40} /><span className="min-w-0 whitespace-normal text-xl font-semibold">{group}</span></Link></Button>
               {summaries.length > 0 ? <div className="my-5 grid grid-cols-2 gap-3"><div className="min-w-0"><div className="text-3xl font-light tabular">{formatNumber(summaries.reduce((n,s) => n + (s.followers ?? 0), 0))}</div><div className="text-xs text-muted-foreground">volgers</div></div><div className="min-w-0"><div className="text-3xl font-light tabular">{formatNumber(summaries.reduce((n,s) => n + s.views, 0))}</div><div className="text-xs text-muted-foreground">weergaven 30 dagen</div></div></div> : <p className="my-5 text-sm text-muted-foreground">{channels.every(c => c.video_only) ? "Alleen video's" : "Nog geen cijfers"}</p>}
-              <div className="space-y-2 border-t border-border pt-3">{channels.map(channel => <div key={channel.id} className="flex min-w-0 flex-wrap items-center gap-2"><Button asChild variant="ghost" size="sm" className="min-w-0 flex-1 justify-start whitespace-normal text-left"><Link to={`/hibe/klant/${channel.id}`}>{channels.length > 1 ? channel.name === group ? "Hoofdkanaal" : channel.name : "Open klant"}</Link></Button>{channel.archived_at && <Tag>Inactief</Tag>}{!channel.metricool_blog_id && <Button size="sm" variant="outline" onClick={() => nav(`/hibe/klanten/beheer?bewerken=${channel.id}`)}>Koppel kanaal</Button>}<Button size="sm" variant="outline" aria-label={`Bekijk ${channel.name} als klant`} onClick={() => nav(`/hibe/als/${channel.id}`)}><Eye className="h-3.5 w-3.5" /></Button></div>)}</div>
+              <div className="space-y-2 border-t border-border pt-3">{channels.map(channel => <div key={channel.id} className="flex min-w-0 flex-wrap items-center gap-2"><Button asChild variant="ghost" size="sm" className="min-w-0 flex-1 justify-start whitespace-normal text-left"><Link to={`/hibe/klant/${channel.id}`}>{channels.length > 1 ? channel.name === group ? "Hoofdkanaal" : channel.name : "Open klant"}</Link></Button>{channel.archived_at && <Tag>Inactief</Tag>}{!channel.metricool_blog_id && <Button size="sm" variant="outline" onClick={() => nav(`/hibe/klanten/beheer?bewerken=${channel.id}`)}>Koppel kanaal</Button>}<Button size="sm" variant="outline" aria-label={`Bekijk ${channel.name} als klant`} onClick={() => nav(`/hibe/als/${channel.id}`)}><Eye className="h-3.5 w-3.5" /></Button>{myRole === "beheerder" && !channel.archived_at && <Button size="sm" variant="outline" aria-label={`Uitnodigingslink voor ${channel.name}`} title="Uitnodigingslink" onClick={() => setLinkFor(channel.id)}><UserPlus className="h-3.5 w-3.5" />Uitnodigen</Button>}</div>)}</div>
               <div className="mt-3"><Tag variant={pending ? "warning" : "neutral"}>{pending ? `${pending} te beoordelen` : "Niets te beoordelen"}</Tag></div>
             </li>;
           })}
         </ul>
       )}
+      <InviteLinkDialog open={!!linkFor} onOpenChange={(o) => !o && setLinkFor(null)} defaultClient={linkFor ?? undefined} />
     </div>
   );
 }

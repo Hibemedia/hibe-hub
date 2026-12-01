@@ -16,7 +16,9 @@ import { Archive, ArchiveRestore, Search, Link2 } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Pencil, Building2 } from "lucide-react";
+import { Plus, Pencil, Building2, UserPlus } from "lucide-react";
+import { InviteLinkDialog } from "@/components/InviteLinkDialog";
+import { useMyTeamRole } from "@/hooks/useTeamRole";
 import { toast } from "sonner";
 
 interface Brand { id: number | string; label: string }
@@ -44,6 +46,8 @@ export default function Klanten() {
   const [editing, setEditing] = useState<Partial<ClientRow> | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [linkFor, setLinkFor] = useState<string | null>(null);
+  const { role: myRole } = useMyTeamRole();
   const [params, setParams] = useSearchParams();
   useEffect(() => {
     const id = params.get("bewerken");
@@ -133,7 +137,7 @@ export default function Klanten() {
       <Card><CardContent className="p-0">
         <Table>
           <TableHeader><TableRow>
-            <TableHead>Klant</TableHead><TableHead>Metricool-merk</TableHead><TableHead>TikTok</TableHead><TableHead>Laatste sync</TableHead><TableHead className="w-24" />
+            <TableHead>Klant</TableHead><TableHead>Metricool-merk</TableHead><TableHead>TikTok</TableHead><TableHead>Laatste sync</TableHead><TableHead className="w-32" />
           </TableRow></TableHeader>
           <TableBody>
             {clients.length === 0 && <TableRow><TableCell colSpan={5} className="py-8 text-center text-muted-foreground">Voeg een klant toe om zijn Metricool-cijfers te synchroniseren. <Button size="sm" className="ml-2" onClick={() => { setEditing({}); setLogoFile(null); }}><Plus className="h-4 w-4" />Klant toevoegen</Button></TableCell></TableRow>}
@@ -165,6 +169,7 @@ export default function Klanten() {
                     )}
                   </TableCell>
                   <TableCell><div className="flex justify-end">
+                    {myRole === "beheerder" && !c.archived_at && <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label={`Uitnodigingslink voor ${c.name}`} onClick={() => setLinkFor(c.id)}><UserPlus className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>Uitnodigingslink</TooltipContent></Tooltip>}
                     <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label={c.archived_at ? "Terugzetten" : "Archiveren"} onClick={() => toggleArchive(c)}>{c.archived_at ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}</Button></TooltipTrigger><TooltipContent>{c.archived_at ? "Terugzetten" : "Archiveren"}</TooltipContent></Tooltip>
                     <Button variant="ghost" size="icon" aria-label="Bewerken" onClick={() => { setEditing(c); setLogoFile(null); }}><Pencil className="h-4 w-4" /></Button></div></TableCell>
                 </TableRow></Fragment>
@@ -175,7 +180,7 @@ export default function Klanten() {
       </CardContent></Card>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing?.id ? "Klant bewerken" : "Klant toevoegen"}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label htmlFor="cname">Naam</Label><Input id="cname" value={editing?.name ?? ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} maxLength={200} /></div>
@@ -194,12 +199,13 @@ export default function Klanten() {
             </div>
             <div className="space-y-2"><Label htmlFor="sla">SLA · video’s per maand</Label><Input id="sla" type="number" min="0" step="1" value={(editing as any)?.monthly_video_target ?? ""} onChange={e => setEditing({ ...editing, monthly_video_target: e.target.value } as any)} /></div>
             <div className="space-y-2"><Label htmlFor="tt">TikTok-handle</Label><Input id="tt" placeholder="bijv. dehollandsetulp" value={editing?.tiktok_handle ?? ""} onChange={(e) => setEditing({ ...editing, tiktok_handle: e.target.value })} maxLength={100} /></div>
-            <div className="space-y-2"><Label htmlFor="capcut">CapCut-stijl</Label><textarea id="capcut" rows={6} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" placeholder={"Lettertype: Poppins\nGrootte: 8px\nKleur: #FFFFFF\nStroke: zwart, 40px"} value={(editing as any)?.capcut_style ?? ""} onChange={(e) => setEditing({ ...editing, capcut_style: e.target.value } as any)} maxLength={3000} /></div>
+            <div className="space-y-2"><Label htmlFor="capcut">CapCut-stijl</Label><textarea id="capcut" rows={4} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" placeholder={"Lettertype: Poppins\nGrootte: 8px\nKleur: #FFFFFF\nStroke: zwart, 40px"} value={(editing as any)?.capcut_style ?? ""} onChange={(e) => setEditing({ ...editing, capcut_style: e.target.value } as any)} maxLength={3000} /></div>
             <div className="space-y-2"><Label htmlFor="logo">Logo</Label><Input id="logo" type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)} /></div>
           </div>
           <DialogFooter><Button onClick={save} disabled={busy}>Opslaan</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+      <InviteLinkDialog open={!!linkFor} onOpenChange={(o) => !o && setLinkFor(null)} defaultClient={linkFor ?? undefined} />
     </div>
   );
 }

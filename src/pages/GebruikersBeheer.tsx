@@ -1,8 +1,7 @@
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useEffect, useState } from "react";
-import { Plus, Trash2, KeyRound, Link2 } from "lucide-react";
-import { InviteLinkDialog } from "@/components/InviteLinkDialog";
+import { Plus, Trash2, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useClient } from "@/context/ClientContext";
 import { UserAuth } from "@/context/AuthContext.jsx";
@@ -28,7 +27,6 @@ export default function GebruikersBeheer() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ email: "", full_name: "", role: "client", client_id: "" });
   const [busy, setBusy] = useState(false);
-  const [linkOpen, setLinkOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Row | null>(null);
   const [filter, setFilter] = useState("all");
   const { data: teamRoles = {} } = useTeamRoles();
@@ -94,7 +92,6 @@ export default function GebruikersBeheer() {
           {clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name} ({rows.filter((r) => r.role === "client" && r.client_id === c.id).length})</SelectItem>)}
         </SelectContent>
       </Select>
-        {myRole === "beheerder" && <Button variant="outline" className="h-9" onClick={() => setLinkOpen(true)}><Link2 className="h-4 w-4" />Uitnodigingslink voor klant</Button>}
       </div>
       <Card><CardContent className="p-0">
         <Table>
@@ -146,8 +143,6 @@ export default function GebruikersBeheer() {
           <DialogFooter><Button onClick={invite} disabled={busy || !form.email || (form.role === "client" && !form.client_id)}>Uitnodiging versturen</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <InviteLinkDialog open={linkOpen} onOpenChange={setLinkOpen} defaultClient={filter !== "all" && filter !== "admin" ? filter : undefined} />
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
