@@ -18,7 +18,7 @@ import { useVideoItem, useItemComments, usePlayUrl, setVideoStatus, VideoComment
 import { downloadVideo } from "./MediaStep";
 import { startUpload } from "@/lib/uploadStore";
 import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, internalApproveTarget, VIDEO_KIND_LABEL } from "@/lib/videos";
-import { feedbackUrl } from "@/lib/mediaNav";
+import { feedbackUrl, internalUrl } from "@/lib/mediaNav";
 import { AiSuggestions, AiSuggestion } from "@/components/videos/AiSuggestions";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -54,9 +54,9 @@ export default function HibeReview() {
   if (item && stepRef.current.id !== item.id) stepRef.current = { id: item.id, status: item.status };
   const step = stepRef.current.status ?? item?.status;
   const kind = videoKind({ capcut: versions.some((v) => versionSource(v.source) === "capcut") });
-  const back = step ? (step === "feedback" ? feedbackUrl(kind) : `/hibe/videos/stap/${STEP_SLUG[step]}`) : "/hibe/videos";
+  const back = step ? (step === "feedback" ? feedbackUrl(kind) : step === "internal_review" ? internalUrl(kind) : `/hibe/videos/stap/${STEP_SLUG[step]}`) : "/hibe/videos";
 
-  const siblings = useMemo(() => m.live.filter((i) => i.status === step && i.id !== id && (step !== "feedback" || videoKind(i) === kind)), [m.live, step, id, kind]);
+  const siblings = useMemo(() => m.live.filter((i) => i.status === step && i.id !== id && ((step !== "feedback" && step !== "internal_review") || videoKind(i) === kind)), [m.live, step, id, kind]);
   const verOf = (c: VideoComment) => versions.find((v) => v.id === c.version_id)?.version ?? 0;
   const shown = all.filter((c) => c.version_id === version?.id || (!c.resolved && verOf(c) < (version?.version ?? 0)));
   const prev = all.filter((c) => verOf(c) < (version?.version ?? 0) && verOf(c) === (version?.version ?? 0) - 1);

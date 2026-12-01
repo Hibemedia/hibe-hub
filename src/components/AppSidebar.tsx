@@ -54,15 +54,19 @@ export function useMediaCounts(enabled: boolean) {
       const { data, error } = await supabase.from("video_items" as any).select("id,status,trashed_at");
       if (error) throw error;
       const c: Record<string, number> = {};
-      const feedback: string[] = [];
-      for (const r of (data ?? []) as any[]) { const k = r.trashed_at ? "trash" : r.status; c[k] = (c[k] ?? 0) + 1; if (k === "feedback") feedback.push(r.id); }
+      const feedback: string[] = [], internal: string[] = [];
+      for (const r of (data ?? []) as any[]) { const k = r.trashed_at ? "trash" : r.status; c[k] = (c[k] ?? 0) + 1; if (k === "feedback") feedback.push(r.id); if (k === "internal_review") internal.push(r.id); }
       // Feedback is split by round: a video that already has a CapCut final is CapCut feedback.
-      let capcut = 0;
-      if (feedback.length) {
-        const { data: vers } = await supabase.from("video_versions" as any).select("item_id").in("item_id", feedback).eq("upload_status", "ready").eq("source", "capcut");
-        capcut = new Set(((vers ?? []) as any[]).map((v) => v.item_id)).size;
+      // Interne controle is split the same way.
+      const both = [...feedback, ...internal];
+      const capcutIds = new Set<string>();
+      if (both.length) {
+        const { data: vers } = await supabase.from("video_versions" as any).select("item_id").in("item_id", both).eq("upload_status", "ready").eq("source", "capcut");
+        for (const v of (vers ?? []) as any[]) capcutIds.add(v.item_id);
       }
+      const capcut = feedback.filter((id) => capcutIds.has(id)).length, internalCapcut = internal.filter((id) => capcutIds.has(id)).length;
       c.feedback_capcut = capcut; c.feedback_edit = feedback.length - capcut;
+      c.internal_capcut = internalCapcut; c.internal_edit = internal.length - internalCapcut;
       return c;
     },
   });

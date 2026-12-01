@@ -5,6 +5,8 @@ export type MediaNavItem = { title: string; url: string; also?: string[]; count?
 
 export const stepUrl = (s: VideoStatus) => `/hibe/videos/stap/${STEP_SLUG[s]}`;
 export const feedbackUrl = (kind: VideoKind) => (kind === "capcut" ? `${stepUrl("feedback")}?soort=capcut` : stepUrl("feedback"));
+/** Interne controle is split the same way: edits on the first tab, CapCut edits on the second. */
+export const internalUrl = (kind: VideoKind) => (kind === "capcut" ? `${stepUrl("internal_review")}?soort=capcut` : stepUrl("internal_review"));
 export const EDITS_URL = "/hibe/edits";
 
 /** The menu in the order the work flows; pages that belong together share one item and switch with tabs on the page. */

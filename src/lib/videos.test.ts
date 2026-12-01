@@ -136,7 +136,7 @@ describe("who did the CapCut", () => {
 });
 
 import { videoKind, kindFromParam, internalApproveTarget } from "./videos";
-import { MEDIA_NAV, isMediaActive, feedbackUrl, stepUrl } from "./mediaNav";
+import { MEDIA_NAV, isMediaActive, feedbackUrl, internalUrl, stepUrl } from "./mediaNav";
 
 describe("edit or CapCut edit", () => {
   it("is a CapCut edit once a CapCut final exists, also after a later re-upload", () => {
@@ -173,6 +173,8 @@ describe("Media menu order", () => {
     expect(active(stepUrl("feedback"))).toEqual(["Feedback verwerken"]);
     expect(active(stepUrl("feedback"), "?soort=capcut")).toEqual(["Feedback verwerken"]);
     expect(feedbackUrl("capcut")).toContain("soort=capcut");
+    expect(active(internalUrl("capcut").split("?")[0], "?soort=capcut")).toEqual(["Interne controle"]);
+    expect(internalUrl("edit")).toBe(stepUrl("internal_review"));
     expect(active(stepUrl("scheduled"))).toEqual(["Goedgekeurd / Ingepland"]);
   });
 });

@@ -48,7 +48,7 @@ export default function MediaStep() {
   const nav = useNavigate();
   const [params] = useSearchParams();
   /** Feedback is split by round, so editors and the CapCut person each see only their own. */
-  const kind = status === "feedback" ? kindFromParam(params.get("soort")) : null;
+  const kind = status === "feedback" || status === "internal_review" ? kindFromParam(params.get("soort")) : null;
   const qc = useQueryClient();
   const m = useMedia(status === "archived" || trashView);
   const [f, setF] = useSavedFilters();
@@ -134,14 +134,15 @@ export default function MediaStep() {
   };
 
   if (!status && !trashView) return <div className="p-8"><EmptyState text="Deze stap bestaat niet." /></div>;
-  const title = trashView ? "Prullenbak" : status === "archived" ? "Archief" : kind ? (kind === "capcut" ? "Feedback: CapCut" : "Feedback: Edits") : VIDEO_STATUS_LABEL[status!];
-  const hint = trashView ? "Video's worden na één maand in de prullenbak automatisch definitief verwijderd." : kind === "capcut" ? "Feedback op de CapCut-versie: pas ondertiteling, titels of export aan en upload de nieuwe versie bij de video." : kind === "edit" ? "Feedback op de montage: bekijk de feedback, maak een nieuwe versie en upload die bij de video." : STEP_HINT[status!];
+  const title = trashView ? "Prullenbak" : status === "archived" ? "Archief" : status === "internal_review" ? (kind === "capcut" ? "Interne controle: CapCut edits" : "Interne controle: Edits") : kind ? (kind === "capcut" ? "Feedback: CapCut" : "Feedback: Edits") : VIDEO_STATUS_LABEL[status!];
+  const hint = trashView ? "Video's worden na één maand in de prullenbak automatisch definitief verwijderd." : status === "internal_review" ? (kind === "capcut" ? "CapCut edits die klaarstaan voor de interne controle. Goedkeuren stuurt ze naar de klant; schrijf je feedback, dan gaan ze naar Feedback: CapCut." : "Edits die klaarstaan voor de interne controle. Goedkeuren stuurt ze door naar CapCut; schrijf je feedback, dan gaan ze naar Feedback: Edits.") : kind === "capcut" ? "Feedback op de CapCut-versie: pas ondertiteling, titels of export aan en upload de nieuwe versie bij de video." : kind === "edit" ? "Feedback op de montage: bekijk de feedback, maak een nieuwe versie en upload die bij de video." : STEP_HINT[status!];
   const all = list.length > 0 && list.every((i) => sel.has(i.id));
 
   return (
     <div className="space-y-4 p-4 md:p-8" {...up.dropProps}>
       <PageHeader title={title} action={<PrimaryAction icon={Upload} onClick={up.openPicker}>Video uploaden</PrimaryAction>} />
       <MediaNavSelect />
+      {!trashView && status === "internal_review" && <StepTabs set="internal" />}
       {!trashView && status === "feedback" && <StepTabs set="feedback" />}
       {!trashView && (status === "approved_client" || status === "scheduled") && <StepTabs set="planned" />}
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-semibold">{title}</h1><p className="text-sm text-muted-foreground">{hint}</p></div>{trashView && <Button variant="outline" onClick={clearTrash} disabled={clearing || !m.trash.length}><Trash2 className="h-4 w-4" />{clearing ? "Prullenbak legen…" : "Prullenbak legen"}</Button>}</div>
@@ -187,7 +188,7 @@ export default function MediaStep() {
       <section className="overflow-hidden rounded-lg border border-border bg-card">
         {m.isLoading ? <EmptyState text="Laden…" /> : list.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted-foreground">
-            {status === "internal_review" ? "Niets te beoordelen. Zodra er een video is geüpload, verschijnt hij hier." : trashView ? "De prullenbak is leeg." : kind === "capcut" ? "Geen feedback op CapCut-versies." : kind === "edit" ? "Geen feedback op edits." : status === "approved_internal" ? "Nog niets klaar voor CapCut. Wat eraan komt, staat hieronder." : "Geen video's in deze stap."}
+            {status === "internal_review" ? (kind === "capcut" ? "Geen CapCut edits te beoordelen. Zodra er een CapCut-versie is geüpload, verschijnt hij hier." : "Geen edits te beoordelen. Zodra er een edit is geüpload, verschijnt hij hier.") : trashView ? "De prullenbak is leeg." : kind === "capcut" ? "Geen feedback op CapCut-versies." : kind === "edit" ? "Geen feedback op edits." : status === "approved_internal" ? "Nog niets klaar voor CapCut. Wat eraan komt, staat hieronder." : "Geen video's in deze stap."}
             {status === "internal_review" && <Button onClick={up.openPicker}><Upload />Video uploaden</Button>}
             {status !== "internal_review" && <Button variant="outline" onClick={() => nav("/hibe/videos")}>Open Media</Button>}
           </div>

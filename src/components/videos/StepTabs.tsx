@@ -2,11 +2,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMediaCounts } from "@/components/AppSidebar";
-import { MediaNavItem, feedbackUrl, isMediaActive, mediaLeaves, stepUrl } from "@/lib/mediaNav";
+import { MediaNavItem, feedbackUrl, internalUrl, isMediaActive, mediaLeaves, stepUrl } from "@/lib/mediaNav";
 
-export type StepTabSet = "feedback" | "planned";
+export type StepTabSet = "internal" | "feedback" | "planned";
 /** Pages that belong together in the menu, shown as tabs at the top of each of them. */
 const SETS: Record<StepTabSet, { label: string; tabs: MediaNavItem[] }> = {
+  internal: { label: "Interne controle", tabs: [{ title: "Edits", url: internalUrl("edit"), count: "internal_edit", soort: "edit" }, { title: "CapCut edits", url: internalUrl("capcut"), count: "internal_capcut", soort: "capcut" }] },
   feedback: { label: "Feedback verwerken", tabs: [{ title: "Feedback: Edits", url: feedbackUrl("edit"), count: "feedback_edit", soort: "edit" }, { title: "Feedback: CapCut", url: feedbackUrl("capcut"), count: "feedback_capcut", soort: "capcut" }] },
   planned: { label: "Goedgekeurd / Ingepland", tabs: [{ title: "Goedgekeurd", url: stepUrl("approved_client"), count: "approved_client" }, { title: "Ingepland", url: stepUrl("scheduled"), count: "scheduled" }] },
 };
