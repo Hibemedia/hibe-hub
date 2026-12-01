@@ -2,10 +2,10 @@ import hibeLogoUrl from "@/assets/hibe-logo.png";
 const hibeLogo = { url: hibeLogoUrl };
 import { useState } from "react";
 import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, type LucideIcon } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { STEPS, STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus } from "@/lib/videos";
+import { MEDIA_NAV, MEDIA_TRASH, MediaNavItem, isGroup, isMediaActive, mediaLeaves } from "@/lib/mediaNav";
 import { useQuery } from "@tanstack/react-query";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -35,7 +35,6 @@ export const VIDEO_ONLY_URLS = ["/", "/videos", "/content-moments", "/scripts", 
 const HIBE_MENU: Item[] = [
   { title: "Dashboard", url: "/hibe", icon: LayoutGrid },
   { title: "Media", url: "/hibe/videos", icon: Film, prefix: "/hibe/videos" },
-  { title: "Edits", url: "/hibe/edits", icon: Scissors },
   { title: "Socials-checklist", url: "/hibe/socials", icon: Share2 },
   { title: "Agenda", url: "/hibe/agenda", icon: CalendarDays },
   { title: "Taken", url: "/hibe/taken", icon: ListTodo },
@@ -46,50 +45,57 @@ const HIBE_MENU: Item[] = [
   { title: "Team", url: "/hibe/gebruikers", icon: Users },
 ];
 const MEDIA_OPEN_KEY = "hibe.sidebar.media";
-export const MEDIA_SUB: { title: string; url: string; status?: VideoStatus | "trash" }[] = [
-  { title: "Overzicht", url: "/hibe/videos" },
-  { title: "Productieboard", url: "/hibe/pipeline" },
-  ...STEPS.map((s) => ({ title: VIDEO_STATUS_LABEL[s], url: `/hibe/videos/stap/${STEP_SLUG[s]}`, status: s as VideoStatus })),
-  { title: "Archief", url: "/hibe/videos/stap/archief", status: "archived" as VideoStatus },
-  { title: "Prullenbak", url: "/hibe/videos/stap/prullenbak", status: "trash" as const },
-];
-/** Archive and trash hold finished work: no count needed there. */
-const NO_COUNT = new Set(["archived", "trash"]);
 /** Counts per step for the Media Management submenu. */
 export function useMediaCounts(enabled: boolean) {
   return useQuery({
     queryKey: ["video-items", "media-counts"],
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase.from("video_items" as any).select("status,trashed_at");
+      const { data, error } = await supabase.from("video_items" as any).select("id,status,trashed_at");
       if (error) throw error;
       const c: Record<string, number> = {};
-      for (const r of (data ?? []) as any[]) { const k = r.trashed_at ? "trash" : r.status; c[k] = (c[k] ?? 0) + 1; }
+      const feedback: string[] = [];
+      for (const r of (data ?? []) as any[]) { const k = r.trashed_at ? "trash" : r.status; c[k] = (c[k] ?? 0) + 1; if (k === "feedback") feedback.push(r.id); }
+      // Feedback is split by round: a video that already has a CapCut final is CapCut feedback.
+      let capcut = 0;
+      if (feedback.length) {
+        const { data: vers } = await supabase.from("video_versions" as any).select("item_id").in("item_id", feedback).eq("upload_status", "ready").eq("source", "capcut");
+        capcut = new Set(((vers ?? []) as any[]).map((v) => v.item_id)).size;
+      }
+      c.feedback_capcut = capcut; c.feedback_edit = feedback.length - capcut;
       return c;
     },
   });
 }
 
 function MediaGroup({ item, collapsed }: { item: Item; collapsed: boolean }) {
-  const path = useLocation().pathname;
+  const { pathname: path, search } = useLocation();
   const { data: counts = {} } = useMediaCounts(true);
-  const active = path.startsWith("/hibe/videos") || path.startsWith("/hibe/pipeline");
+  const active = path.startsWith("/hibe/videos") || path.startsWith("/hibe/pipeline") || path.startsWith("/hibe/edits");
   const [open, setOpen] = useState(() => localStorage.getItem(MEDIA_OPEN_KEY) !== "0");
   const toggle = () => setOpen((o) => { localStorage.setItem(MEDIA_OPEN_KEY, o ? "0" : "1"); return !o; });
-  const n = (s?: string) => (s && !NO_COUNT.has(s) ? counts[s] : undefined);
+  const n = (s: MediaNavItem) => (s.count ? counts[s.count] : undefined);
   if (collapsed) return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild onPointerEnter={(e) => (e.currentTarget as HTMLElement).click()}>
         <button aria-label={item.title} className={cn("relative flex h-11 items-center justify-center rounded-md px-3", active ? "bg-lime/25 text-lime-strong" : "hover:bg-muted")}><item.icon className="h-5 w-5" strokeWidth={1.8} /></button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start" className="w-56">
-        {MEDIA_SUB.map((s) => <DropdownMenuItem key={s.url} asChild><NavLink to={s.url} end className="flex justify-between">{s.title}<span className="tabular text-muted-foreground">{n(s.status) || ""}</span></NavLink></DropdownMenuItem>)}
+      <DropdownMenuContent side="right" align="start" className="w-60">
+        {mediaLeaves().map((s) => <DropdownMenuItem key={s.url} asChild><Link to={s.url} className="flex justify-between">{s.title}<span className="tabular text-muted-foreground">{n(s) || ""}</span></Link></DropdownMenuItem>)}
       </DropdownMenuContent>
     </DropdownMenu>
   );
+  const leaf = (s: MediaNavItem) => {
+    const on = isMediaActive(s, path, search);
+    return (
+      <Link key={s.url} to={s.url} aria-current={on ? "page" : undefined} className={cn("flex h-8 items-center gap-2 rounded-md px-2 text-[13px]", on ? "bg-lime/25 font-semibold text-foreground" : "text-foreground hover:bg-muted")}>
+        <span className="min-w-0 flex-1 truncate">{s.title}</span>{!!n(s) && <span className="text-[11px] tabular opacity-70">{n(s)}</span>}
+      </Link>
+    );
+  };
   return (
     <div>
-      <div className={cn("flex h-11 items-center rounded-md text-sm font-medium", active && path === "/hibe/videos" ? "" : "")}>
+      <div className="flex h-11 items-center rounded-md text-sm font-medium">
         <NavLink to={item.url} end className={cn("flex h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 transition-colors", active ? "bg-lime/25 font-semibold" : "hover:bg-muted")}>
           <item.icon className={cn("h-5 w-5 shrink-0", active && "text-lime-strong")} strokeWidth={1.8} /><span className="truncate">{item.title}</span>
         </NavLink>
@@ -97,11 +103,13 @@ function MediaGroup({ item, collapsed }: { item: Item; collapsed: boolean }) {
       </div>
       {open && (
         <div className="ml-4 mt-0.5 flex flex-col gap-0.5 border-l border-border pl-2">
-          {MEDIA_SUB.map((s) => (
-            <NavLink key={s.url} to={s.url} end className={({ isActive }) => cn("flex h-8 items-center gap-2 rounded-md px-2 text-[13px]", isActive ? "bg-lime/25 font-semibold text-foreground" : "text-foreground hover:bg-muted")}>
-              <span className="min-w-0 flex-1 truncate">{s.title}</span>{!!n(s.status) && <span className="text-[11px] tabular opacity-70">{n(s.status)}</span>}
-            </NavLink>
-          ))}
+          {MEDIA_NAV.map((e) => isGroup(e) ? (
+            <div key={e.title} role="group" aria-label={e.title} className="flex flex-col gap-0.5">
+              <p className="px-2 pb-0.5 pt-2 text-[11px] font-semibold text-muted-foreground">{e.title}</p>
+              <div className="ml-2 flex flex-col gap-0.5 border-l border-border pl-1.5">{e.children.map(leaf)}</div>
+            </div>
+          ) : leaf(e))}
+          <div className="mt-1 border-t border-border pt-1">{leaf(MEDIA_TRASH)}</div>
         </div>
       )}
     </div>

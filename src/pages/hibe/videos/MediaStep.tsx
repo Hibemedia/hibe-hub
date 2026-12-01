@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download, Loader2 } from "lucide-react";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/StatsOverview";
 import { BoardItem, setVideoStatus, renameVideo, trashVideo } from "@/hooks/useVideos";
 import { invokeVideo, forgetResume } from "@/lib/r2Upload";
 import { startUpload } from "@/lib/uploadStore";
-import { STEPS, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf } from "@/lib/videos";
+import { STEPS, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL } from "@/lib/videos";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { MEDIA_SUB } from "@/components/AppSidebar";
+import { StepTabs, MediaNavSelect } from "@/components/videos/StepTabs";
 import { toast } from "sonner";
 import { deliverFile, prepareVideoZip, selectedZipVideos } from "@/lib/videoZip";
 
@@ -43,6 +43,9 @@ export default function MediaStep() {
   const trashView = step === "prullenbak";
   const status = statusFromSlug(step);
   const nav = useNavigate();
+  const [params] = useSearchParams();
+  /** Feedback is split by round, so editors and the CapCut person each see only their own. */
+  const kind = status === "feedback" ? kindFromParam(params.get("soort")) : null;
   const qc = useQueryClient();
   const m = useMedia(status === "archived" || trashView);
   const [f, setF] = useSavedFilters();
@@ -50,7 +53,7 @@ export default function MediaStep() {
   const [preparedZip, setPreparedZip] = useState<{ blob: Blob; name: string } | null>(null);
   const [zipProgress, setZipProgress] = useState<string | null>(null);
   const [savingEditors, setSavingEditors] = useState<Set<string>>(new Set());
-  useEffect(() => { setSel(new Set()); }, [step]);
+  useEffect(() => { setSel(new Set()); }, [step, kind]);
   useEffect(() => { setPreparedZip(null); }, [sel]);
   const editorSaving = (id: string, saving: boolean) => setSavingEditors((previous) => {
     const next = new Set(previous);
@@ -66,7 +69,7 @@ export default function MediaStep() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["video-items"] });
   const capcutBy = (i: BoardItem) => capcutEditorOf(i);
 
-  const stepItems = m.live.filter((i) => i.status === status);
+  const stepItems = m.live.filter((i) => i.status === status && (!kind || videoKind(i) === kind));
   const base = trashView ? m.trash : status === "scheduled" ? sortNewestFirst(stepItems) : status === "archived" ? sortArchived(stepItems) : stepItems;
   const filtering = f.client !== "all" || f.uploader !== "all" || !!f.q;
   const uploaders = useMemo(() => [...new Set(base.map((i) => i.uploader).filter(Boolean) as string[])], [base]);
@@ -124,17 +127,17 @@ export default function MediaStep() {
   };
 
   if (!status && !trashView) return <div className="p-8"><EmptyState text="Deze stap bestaat niet." /></div>;
-  const title = trashView ? "Prullenbak" : status === "archived" ? "Archief" : VIDEO_STATUS_LABEL[status!];
-  const hint = trashView ? "Video's worden na één maand in de prullenbak automatisch definitief verwijderd." : STEP_HINT[status!];
+  const title = trashView ? "Prullenbak" : status === "archived" ? "Archief" : kind ? (kind === "capcut" ? "Feedback: CapCut" : "Feedback: Edits") : VIDEO_STATUS_LABEL[status!];
+  const hint = trashView ? "Video's worden na één maand in de prullenbak automatisch definitief verwijderd." : kind === "capcut" ? "Feedback op de CapCut-versie: pas ondertiteling, titels of export aan en upload de nieuwe versie bij de video." : kind === "edit" ? "Feedback op de montage: bekijk de feedback, maak een nieuwe versie en upload die bij de video." : STEP_HINT[status!];
   const all = list.length > 0 && list.every((i) => sel.has(i.id));
 
   return (
     <div className="space-y-4 p-4 md:p-8" {...up.dropProps}>
       <PageHeader title={title} action={<PrimaryAction icon={Upload} onClick={up.openPicker}>Video uploaden</PrimaryAction>} />
-      <Select value={trashView ? "/hibe/videos/stap/prullenbak" : `/hibe/videos/stap/${step}`} onValueChange={(v) => nav(v)}>
-        <SelectTrigger aria-label="Kies stap" className="md:hidden"><SelectValue /></SelectTrigger>
-        <SelectContent>{MEDIA_SUB.map((s) => <SelectItem key={s.url} value={s.url}>{s.title}</SelectItem>)}</SelectContent>
-      </Select>
+      <MediaNavSelect />
+      {!trashView && status === "approved_internal" && <StepTabs set="production" />}
+      {!trashView && status === "feedback" && <StepTabs set="feedback" />}
+      {!trashView && (status === "approved_client" || status === "scheduled") && <StepTabs set="planned" />}
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-semibold">{title}</h1><p className="text-sm text-muted-foreground">{hint}</p></div>{trashView && <Button variant="outline" onClick={clearTrash} disabled={clearing || !m.trash.length}><Trash2 className="h-4 w-4" />{clearing ? "Prullenbak legen…" : "Prullenbak legen"}</Button>}</div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -178,7 +181,7 @@ export default function MediaStep() {
       <section className="overflow-hidden rounded-lg border border-border bg-card">
         {m.isLoading ? <EmptyState text="Laden…" /> : list.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted-foreground">
-            {status === "internal_review" ? "Niets te beoordelen. Zodra er een video is geüpload, verschijnt hij hier." : trashView ? "De prullenbak is leeg." : "Geen video's in deze stap."}
+            {status === "internal_review" ? "Niets te beoordelen. Zodra er een video is geüpload, verschijnt hij hier." : trashView ? "De prullenbak is leeg." : kind === "capcut" ? "Geen feedback op CapCut-versies." : kind === "edit" ? "Geen feedback op edits." : "Geen video's in deze stap."}
             {status === "internal_review" && <Button onClick={up.openPicker}><Upload />Video uploaden</Button>}
             {status !== "internal_review" && <Button variant="outline" onClick={() => nav("/hibe/videos")}>Open Media</Button>}
           </div>
@@ -197,8 +200,8 @@ export default function MediaStep() {
                   {m.mark(i.client_id, 24)}
                   <VideoThumb versionId={i.versionId} className="h-12 w-[27px]" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{i.title} <span className="text-muted-foreground">V{i.current_version}</span></p>
-                    <p className="truncate text-xs text-muted-foreground">{m.clientName(i.client_id)}{i.file_name ? ` · ${typeOf(i.mime_type, i.file_name)}` : ""}{i.size_bytes ? ` · ${fmtSize(i.size_bytes)}` : ""}{status === "client_review" && capcutBy(i) ? ` · CapCut door ${m.names[capcutBy(i)!] ?? "collega"}` : ""}{status === "approved_internal" && (i.uploader ?? i.editor_id) ? ` · Edit door ${m.names[(i.uploader ?? i.editor_id)!] ?? "collega"}` : ""}</p>
+                    <p className="flex min-w-0 items-center gap-2 text-sm font-medium"><span className="truncate">{i.title} <span className="text-muted-foreground">V{i.current_version}</span></span>{status === "internal_review" && !trashView && <Tag className={cn("shrink-0", videoKind(i) === "capcut" ? "ui-tag-info" : "ui-tag-neutral")}>{VIDEO_KIND_LABEL[videoKind(i)]}</Tag>}</p>
+                    <p className="truncate text-xs text-muted-foreground">{m.clientName(i.client_id)}{i.file_name ? ` · ${typeOf(i.mime_type, i.file_name)}` : ""}{i.size_bytes ? ` · ${fmtSize(i.size_bytes)}` : ""}{(status === "client_review" || kind === "capcut") && capcutBy(i) ? ` · CapCut door ${m.names[capcutBy(i)!] ?? "collega"}` : ""}{status === "approved_internal" && (i.uploader ?? i.editor_id) ? ` · Edit door ${m.names[(i.uploader ?? i.editor_id)!] ?? "collega"}` : ""}</p>
                   </div>
                   {status !== "approved_internal" && <span className={cn("hidden w-12 items-center gap-1 text-sm sm:flex", i.openComments ? "" : "text-muted-foreground/50")} title="Open opmerkingen"><MessageSquare className="h-4 w-4" />{i.openComments || ""}</span>}
                   {trashView ? <Tag variant="neutral">nog {trashDaysLeft(i.trashed_at)} dagen</Tag> : status === "client_review" ? <Tag className={WAIT_CLS[waitTone(waitDays(i.status_changed_at))]}>wacht {waitDays(i.status_changed_at)} dagen</Tag> : <span className={cn("hidden w-28 text-sm tabular sm:block", toneCls[ageTone(i.status_changed_at)])} title={status === "archived" ? "Gearchiveerd op" : "In deze stap sinds"}>{fmtStamp(status === "archived" ? archivedAt(i) : i.status_changed_at)}</span>}
@@ -229,7 +232,7 @@ export default function MediaStep() {
       </section>
       <input ref={verInput} type="file" accept="video/*" className="hidden" onChange={(e) => {
         const file = e.target.files?.[0]; e.target.value = "";
-        if (file && verFor) startUpload({ file, itemId: verFor.id, onDone: () => { refresh(); toast.success(`V${verFor.current_version + 1} van ${verFor.title} staat in ${verFor.status === "approved_internal" ? "Ter controle bij klant" : "Interne controle"}`); } });
+        if (file && verFor) startUpload({ file, itemId: verFor.id, onDone: () => { refresh(); toast.success(`V${verFor.current_version + 1} van ${verFor.title} staat in Interne controle`); } });
       }} />
       {up.ui}{sender.dialog}
       <Dialog open={!!styleFor} onOpenChange={(o) => { if (!o) setStyleFor(null); }}>

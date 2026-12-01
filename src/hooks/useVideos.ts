@@ -61,7 +61,7 @@ export const setVideoStatus = async (id: string, status: VideoStatus) => {
 };
 
 /** Overview rows: items + uploader + latest ready version + open comment count. */
-export type BoardItem = VideoItem & { editor_id: string | null; capcut_editor_id: string | null; uploader: string | null; versionId: string | null; openComments: number; archived_at: string | null; trashed_at: string | null; file_name: string | null; size_bytes: number | null; mime_type: string | null; source: string | null };
+export type BoardItem = VideoItem & { editor_id: string | null; capcut_editor_id: string | null; uploader: string | null; versionId: string | null; openComments: number; archived_at: string | null; trashed_at: string | null; file_name: string | null; size_bytes: number | null; mime_type: string | null; source: string | null; capcut: boolean };
 export function useVideoBoard(opts: { includeDone?: boolean } = {}) {
   return useQuery({
     queryKey: ["video-items", "board", !!opts.includeDone],
@@ -84,10 +84,11 @@ export function useVideoBoard(opts: { includeDone?: boolean } = {}) {
       }));
       const latest = new Map<string, any>();
       for (const v of vers) if (!latest.has(v.item_id) || latest.get(v.item_id).version < v.version) latest.set(v.item_id, v);
+      const capcut = new Set(vers.filter((v) => v.source === "capcut").map((v) => v.item_id));
       const counts = new Map<string, number>();
       for (const o of open) counts.set(o.item_id, (counts.get(o.item_id) ?? 0) + 1);
       return (items as any[]).map((i) => ({
-        ...i, uploader: latest.get(i.id)?.uploaded_by ?? i.created_by ?? null, versionId: latest.get(i.id)?.id ?? null, file_name: latest.get(i.id)?.file_name ?? null, size_bytes: latest.get(i.id)?.size_bytes ?? null, mime_type: latest.get(i.id)?.mime_type ?? null, source: latest.get(i.id)?.source ?? null, openComments: counts.get(i.id) ?? 0,
+        ...i, uploader: latest.get(i.id)?.uploaded_by ?? i.created_by ?? null, versionId: latest.get(i.id)?.id ?? null, file_name: latest.get(i.id)?.file_name ?? null, size_bytes: latest.get(i.id)?.size_bytes ?? null, mime_type: latest.get(i.id)?.mime_type ?? null, source: latest.get(i.id)?.source ?? null, capcut: capcut.has(i.id), openComments: counts.get(i.id) ?? 0,
       })) as BoardItem[];
     },
   });

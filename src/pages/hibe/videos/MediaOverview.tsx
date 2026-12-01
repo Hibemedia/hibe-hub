@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Upload, Send, ArrowUpDown, ArrowRight, Search, Clock, Check, ChevronRight } from "lucide-react";
+import { MediaNavSelect } from "@/components/videos/StepTabs";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
 import { useMedia, useSavedFilters, useUploader } from "@/components/videos/useMedia";
 import { MediaTabs } from "@/components/videos/MediaTabs";
@@ -69,6 +70,7 @@ export default function MediaOverview() {
   return (
     <div className="min-w-0 space-y-5 p-4 md:p-6" {...up.dropProps}>
       <PageHeader title="Media" action={<PrimaryAction icon={ArrowRight} to="/hibe/pipeline">Open productieboard</PrimaryAction>} />
+      <MediaNavSelect />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <MediaTabs value="overview" />
         <Button variant="outline" onClick={up.openPicker}><Upload />Video uploaden</Button>

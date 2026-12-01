@@ -5,3 +5,7 @@
 - Reuse CapcutStylePanel in the CapCut list and player; save clients.capcut_style and refresh ClientContext so Branding and all videos share the same style, with existing admin access and view-as read-only behavior.
 - Scheduled videos auto-archive nightly (archive_posted_videos via pg_cron) once their linked Socials post date has passed; status_changed_at is preserved so SLA still counts them — posted date has one source.
 - The Archief step orders videos newest-first through sortArchived (archived_at, step stamp breaking ties) and shows that same stamp per row, so order and displayed date always agree.
+
+- The Media menu order and its tab sets live in src/lib/mediaNav.ts (tested); Edits sits under Media, not as its own top-level item — one definition for sidebar, phone dropdown and page tabs.
+- Edit vs CapCut edit is derived by videoKind() (any ready version with source 'capcut'), never stored; the feedback step splits on it via ?soort=capcut so each group sees only its own feedback.
+- A version uploaded in the CapCut step lands in internal_review (source 'capcut'); approving there uses internalApproveTarget(kind): CapCut edit → client_review, montage → approved_internal — so CapCut work is always checked internally before the client sees it.

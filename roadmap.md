@@ -92,3 +92,7 @@
 - [x] Klantvideoarchief zichtbaar bij Video's en Branding & Archief, met zoeken en downloads van bestaande R2-video's.
 - [x] HIBE-dashboard als 12-kolomsraster + statusfilter op /hibe/videos (build OK, screenshots 1440px/390px, teller-link getest)
 - [x] Socials-checklist als weektabel (één tabel, "Deze week"-kolom, statuskleuren, 1-klik cyclus, rechtsklikmenu, weeknavigatie, filter, videokoppeling in eigen tabel); social_posts voor/na: 622/622
+
+## Media herindelen (1 dec)
+- [x] Media-menu in werkvolgorde: Overzicht, Productie & Edits (Edits / CapCut edits), Interne controle, Feedback verwerken (Edits / CapCut), Ter controle bij klant, Goedgekeurd / Ingepland, Archief, Prullenbak; tabbladen op de pagina's; label Edit / CapCut edit in Interne controle.
+- [x] CapCut-versie gaat na uploaden eerst naar Interne controle (label CapCut edit); goedkeuren stuurt hem naar Ter controle bij klant, afkeuren naar Feedback: CapCut.

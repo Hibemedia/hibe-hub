@@ -26,6 +26,12 @@ export function capcutEditorOf(i: { capcut_editor_id: string | null; source: str
   return i.capcut_editor_id ?? (versionSource(i.source) === "capcut" ? i.uploader : null);
 }
 
+/** Which round a video is in: the main montage ("edit") or the CapCut finish ("capcut"). Once a CapCut final exists, later versions stay CapCut work. */
+export type VideoKind = "edit" | "capcut";
+export const VIDEO_KIND_LABEL: Record<VideoKind, string> = { edit: "Edit", capcut: "CapCut edit" };
+export const videoKind = (i: { capcut?: boolean | null; source?: string | null }): VideoKind => (i.capcut || versionSource(i.source) === "capcut" ? "capcut" : "edit");
+export const kindFromParam = (p: string | null | undefined): VideoKind => (p === "capcut" ? "capcut" : "edit");
+
 /** Archive status is client-visible even when archiving also stamps archived_at. */
 export function clientArchive<T extends { client_id: string; status: VideoStatus; current_version: number; trashed_at?: string | null }>(items: T[], clientId: string | null) {
   return items.filter((item) => item.client_id === clientId && item.status === "archived" && item.current_version > 0 && !item.trashed_at);
@@ -40,8 +46,12 @@ export function clientsReadyToSend<T extends { client_id: string; status: VideoS
 }
 
 /** Where HIBE's "Goedkeuren" / "Feedback geven" buttons move a video. */
-export function hibeNext(status: VideoStatus, action: "approve" | "feedback"): VideoStatus | null {
+/** A CapCut edit that passes the internal check is finished and goes to the client; a montage goes on to CapCut. */
+export const internalApproveTarget = (kind: VideoKind): VideoStatus => (kind === "capcut" ? "client_review" : "approved_internal");
+
+export function hibeNext(status: VideoStatus, action: "approve" | "feedback", kind: VideoKind = "edit"): VideoStatus | null {
   if (action === "feedback") return status === "archived" ? null : "feedback";
+  if (status === "internal_review" || status === "feedback") return internalApproveTarget(kind);
   const map: Partial<Record<VideoStatus, VideoStatus>> = {
     internal_review: "approved_internal", feedback: "approved_internal", approved_internal: "client_review",
     ready_for_client: "client_review", client_review: "approved_client", approved_client: "scheduled",
@@ -150,7 +160,7 @@ export const statusFromSlug = (slug?: string) => (Object.keys(STEP_SLUG) as Vide
 export const STEP_HINT: Record<VideoStatus, string> = {
   internal_review: "Klaar met monteren? Upload je video hier.",
   feedback: "Bekijk de feedback, maak een nieuwe versie en upload die bij de video.",
-  approved_internal: "Intern goedgekeurd. Download de video, voeg in CapCut de ondertiteling toe en upload de final: die gaat direct naar Ter controle bij klant. Opnieuw beoordelen hoeft niet.",
+  approved_internal: "Intern goedgekeurd. Download de video, voeg in CapCut de ondertiteling toe en upload de CapCut-versie: die komt als CapCut edit in Interne controle en gaat na goedkeuring naar Ter controle bij klant.",
   ready_for_client: "Klaar om te versturen. Bij 3 video's per klant kan het setje naar de klant.",
   client_review: "Verstuurd naar de klant, wacht op reactie.",
   approved_client: "Goedgekeurd door de klant. Moet nog worden ingepland.",

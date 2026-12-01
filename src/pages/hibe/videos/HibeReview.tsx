@@ -17,7 +17,8 @@ import { EmptyState } from "@/components/StatsOverview";
 import { useVideoItem, useItemComments, usePlayUrl, setVideoStatus, VideoComment } from "@/hooks/useVideos";
 import { downloadVideo } from "./MediaStep";
 import { startUpload } from "@/lib/uploadStore";
-import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors } from "@/lib/videos";
+import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, internalApproveTarget, VIDEO_KIND_LABEL } from "@/lib/videos";
+import { feedbackUrl } from "@/lib/mediaNav";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -50,9 +51,10 @@ export default function HibeReview() {
   const stepRef = useRef<{ id?: string; status?: VideoStatus }>({});
   if (item && stepRef.current.id !== item.id) stepRef.current = { id: item.id, status: item.status };
   const step = stepRef.current.status ?? item?.status;
-  const back = step ? `/hibe/videos/stap/${STEP_SLUG[step]}` : "/hibe/videos";
+  const kind = videoKind({ capcut: versions.some((v) => versionSource(v.source) === "capcut") });
+  const back = step ? (step === "feedback" ? feedbackUrl(kind) : `/hibe/videos/stap/${STEP_SLUG[step]}`) : "/hibe/videos";
 
-  const siblings = useMemo(() => m.live.filter((i) => i.status === step && i.id !== id), [m.live, step, id]);
+  const siblings = useMemo(() => m.live.filter((i) => i.status === step && i.id !== id && (step !== "feedback" || videoKind(i) === kind)), [m.live, step, id, kind]);
   const verOf = (c: VideoComment) => versions.find((v) => v.id === c.version_id)?.version ?? 0;
   const shown = all.filter((c) => c.version_id === version?.id || (!c.resolved && verOf(c) < (version?.version ?? 0)));
   const prev = all.filter((c) => verOf(c) < (version?.version ?? 0) && verOf(c) === (version?.version ?? 0) - 1);
@@ -81,7 +83,7 @@ export default function HibeReview() {
     setBusy(true);
     try {
       await setVideoStatus(item.id, to);
-      toast.success(to === "feedback" ? `Teruggestuurd naar ${editorName}` : "Goedgekeurd, naar CapCut");
+      toast.success(to === "feedback" ? `Teruggestuurd naar ${editorName}` : to === "client_review" ? "Goedgekeurd, naar Ter controle bij klant" : "Goedgekeurd, naar CapCut");
       reload();
       const next = siblings[0];
       nav(next ? `/hibe/videos/${next.id}` : back);
@@ -101,13 +103,13 @@ export default function HibeReview() {
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs text-muted-foreground">{m.clientName(item.client_id)}</p>
           <p className="flex min-w-0 items-center gap-2"><span className="truncate font-semibold">{item.title}</span><span className="text-sm text-muted-foreground">V{version?.version ?? item.current_version}</span>
-            <StatusLabel status={item.status} label={VIDEO_STATUS_LABEL[item.status]} /></p>
+            <StatusLabel status={item.status} label={VIDEO_STATUS_LABEL[item.status]} />{!quiet && <Tag className={cn("shrink-0", kind === "capcut" ? "ui-tag-info" : "ui-tag-neutral")}>{VIDEO_KIND_LABEL[kind]}</Tag>}</p>
         </div>
         {!quiet && (
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
           <FeedbackEditor key={item.id} itemId={item.id} title={item.title} editorId={item.editor_id} disabled={busy} onSavingChange={setEditorSaving} />
           <Button variant="outline" className="max-w-full border-destructive/40 bg-destructive/10 font-semibold text-destructive hover:bg-destructive/15 hover:text-destructive" disabled={busy || editorSaving || !item.editor_id || openCount === 0} title={!item.editor_id ? "Kies eerst een editor" : openCount === 0 ? "Plaats eerst minstens één opmerking" : undefined} onClick={() => decide("feedback")}><Undo2 /><span className="truncate">{editorName ? `Afkeuren naar ${editorName}` : "Afkeuren naar editor"}</span></Button>
-          <Button disabled={busy || editorSaving} onClick={() => decide("approved_internal")}>Goedkeuren</Button>
+          <Button disabled={busy || editorSaving} onClick={() => decide(internalApproveTarget(kind))}>{kind === "capcut" ? "Goedkeuren, naar klant" : "Goedkeuren"}</Button>
         </div>
         )}
       </header>

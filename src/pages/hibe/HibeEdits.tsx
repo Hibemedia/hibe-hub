@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { UserAuth } from "@/context/AuthContext.jsx";
 import { useClient } from "@/context/ClientContext";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
+import { StepTabs, MediaNavSelect } from "@/components/videos/StepTabs";
 import { useClientLogos, ClientMark } from "@/components/videos/parts";
 import { validVideos } from "@/components/videos/UploadDialog";
 import { startUpload, useUploads } from "@/lib/uploadStore";
@@ -156,6 +157,8 @@ export default function HibeEdits() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-8">
       <PageHeader title="Edits" action={<PrimaryAction icon={Plus} onClick={() => setCreating(true)}>Nieuwe edit</PrimaryAction>} />
+      <MediaNavSelect />
+      <StepTabs set="production" />
       <div className="flex flex-wrap items-center gap-2 pb-1">
         <FSelect label="Klant" value={f.client} onChange={(v) => setF({ client: v })} options={[["all", "Alle klanten"], ...clients.map((c) => [c.id, c.name] as [string, string])]} />
         <FSelect label="Editor" value={f.editor} onChange={(v) => setF({ editor: v })} options={[["all", "Alle editors"], ["none", "Geen editor"], ...team.map((t) => [t.id, t.name] as [string, string])]} />

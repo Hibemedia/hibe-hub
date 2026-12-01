@@ -129,3 +129,48 @@ describe("who did the CapCut", () => {
     expect(capcutEditorOf(item({ uploader: "merlijn" }))).toBeNull();
   });
 });
+
+import { videoKind, kindFromParam, internalApproveTarget } from "./videos";
+import { MEDIA_NAV, isGroup, isMediaActive, feedbackUrl, stepUrl, mediaLeaves } from "./mediaNav";
+
+describe("edit or CapCut edit", () => {
+  it("is a CapCut edit once a CapCut final exists, also after a later re-upload", () => {
+    expect(videoKind({ source: "upload", capcut: false })).toBe("edit");
+    expect(videoKind({ source: "capcut" })).toBe("capcut");
+    expect(videoKind({ source: "upload", capcut: true })).toBe("capcut");
+    expect(videoKind({ source: null })).toBe("edit");
+  });
+  it("splits feedback so each group sees only its own", () => {
+    const items = [{ id: "a", source: "upload", capcut: false }, { id: "b", source: "capcut", capcut: true }];
+    expect(items.filter((i) => videoKind(i) === kindFromParam(null)).map((i) => i.id)).toEqual(["a"]);
+    expect(items.filter((i) => videoKind(i) === kindFromParam("capcut")).map((i) => i.id)).toEqual(["b"]);
+  });
+});
+
+describe("CapCut edit gets an internal check before the client", () => {
+  it("approving a CapCut edit sends it to the client, a montage goes to CapCut", () => {
+    expect(internalApproveTarget("capcut")).toBe("client_review");
+    expect(internalApproveTarget("edit")).toBe("approved_internal");
+    expect(hibeNext("internal_review", "approve", "capcut")).toBe("client_review");
+    expect(hibeNext("feedback", "approve", "capcut")).toBe("client_review");
+    expect(hibeNext("internal_review", "feedback", "capcut")).toBe("feedback");
+  });
+});
+
+describe("Media menu order", () => {
+  it("follows the workflow: production, internal check, feedback, client, planned, archive", () => {
+    expect(MEDIA_NAV.map((e) => e.title)).toEqual(["Overzicht", "Productie & Edits", "Interne controle", "Feedback verwerken", "Ter controle bij klant", "Goedgekeurd / Ingepland", "Archief"]);
+    const groups = MEDIA_NAV.filter(isGroup).map((g) => g.children.map((c) => c.title));
+    expect(groups).toEqual([["Edits", "CapCut edits"], ["Feedback: Edits", "Feedback: CapCut"]]);
+    expect(mediaLeaves().at(-1)?.title).toBe("Prullenbak");
+  });
+  it("marks only the matching feedback tab and covers both planned pages", () => {
+    const leaves = mediaLeaves();
+    const active = (path: string, search = "") => leaves.filter((l) => isMediaActive(l, path, search)).map((l) => l.title);
+    expect(active(stepUrl("feedback"))).toEqual(["Feedback: Edits"]);
+    expect(active(stepUrl("feedback"), "?soort=capcut")).toEqual(["Feedback: CapCut"]);
+    expect(feedbackUrl("capcut")).toContain("soort=capcut");
+    expect(active(stepUrl("scheduled"))).toEqual(["Goedgekeurd / Ingepland"]);
+    expect(active(stepUrl("approved_client"))).toEqual(["Goedgekeurd / Ingepland"]);
+  });
+});
