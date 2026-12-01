@@ -9,6 +9,11 @@ describe("feedback recipient", () => {
     expect(missingFeedbackEditors([assigned])).toEqual([]);
     expect(missingFeedbackEditors([assigned, unassigned])).toEqual([unassigned]);
   });
+  it("lets a video that is with the client go back to feedback without an editor", () => {
+    const atClient = { id: "c", editor_id: null, status: "client_review" as const };
+    const internal = { id: "i", editor_id: null, status: "internal_review" as const };
+    expect(missingFeedbackEditors([atClient, internal])).toEqual([internal]);
+  });
 });
 
 describe("client video archive", () => {

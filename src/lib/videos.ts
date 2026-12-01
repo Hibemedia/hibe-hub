@@ -8,9 +8,9 @@ export const VIDEO_STATUS_LABEL: Record<VideoStatus, string> = Object.fromEntrie
 export const CLIENT_VISIBLE: VideoStatus[] = ["client_review", "approved_client", "scheduled", "archived"];
 export const isClientVisible = (s: VideoStatus) => CLIENT_VISIBLE.includes(s);
 
-/** Feedback needs a saved recipient, including when moving several videos at once. */
-export function missingFeedbackEditors<T extends { editor_id: string | null }>(items: T[]) {
-  return items.filter((item) => !item.editor_id);
+/** Feedback needs a saved recipient, including when moving several videos at once. A video that is already with the client can always be put back, editor or not. */
+export function missingFeedbackEditors<T extends { editor_id: string | null; status?: VideoStatus }>(items: T[]) {
+  return items.filter((item) => !item.editor_id && item.status !== "client_review");
 }
 
 /** Where a version came from: a normal upload, or the final that was finished in CapCut. */
