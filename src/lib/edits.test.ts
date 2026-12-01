@@ -27,3 +27,25 @@ describe("edits", () => {
     expect(progressLabel([e({ status: "delivered" }), e({}), e({})])).toBe("1 van 3 ingeleverd");
   });
 });
+
+import { upcomingForCapcut } from "./edits";
+describe("edits that still have to be CapCut", () => {
+  test("a new edit shows up right away, and leaves once its video is in CapCut", () => {
+    const edits = [
+      e({ id: "new" }),
+      e({ id: "busy", status: "editing", editor_id: "u" }),
+      e({ id: "check", status: "delivered", video_item_id: "v1" }),
+      e({ id: "fb", status: "delivered", video_item_id: "v2" }),
+      e({ id: "incapcut", status: "delivered", video_item_id: "v3" }),
+      e({ id: "capcutcheck", status: "delivered", video_item_id: "v4" }),
+      e({ id: "gone", status: "delivered", video_item_id: "missing" }),
+    ];
+    const videos = [
+      { id: "v1", status: "internal_review" }, { id: "v2", status: "feedback" },
+      { id: "v3", status: "approved_internal" }, { id: "v4", status: "internal_review", capcut: true },
+    ];
+    expect(upcomingForCapcut(edits, videos).map((u) => [u.edit.id, u.stage])).toEqual([
+      ["new", "Editor aanwijzen"], ["busy", "Wordt gemonteerd"], ["check", "Interne controle"], ["fb", "Feedback verwerken"],
+    ]);
+  });
+});

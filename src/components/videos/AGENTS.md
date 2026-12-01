@@ -9,3 +9,4 @@
 - The Media menu is one flat list in src/lib/mediaNav.ts (tested): paired pages (Edits/CapCut edits, feedback kinds, Goedgekeurd/Ingepland) share one item via `also` and switch with StepTabs on the page — keeps the sidebar short.
 - Edit vs CapCut edit is derived by videoKind() (any ready version with source 'capcut'), never stored; the feedback step splits on it via ?soort=capcut so each group sees only its own feedback.
 - A version uploaded in the CapCut step lands in internal_review (source 'capcut'); approving there uses internalApproveTarget(kind): CapCut edit → client_review, montage → approved_internal — so CapCut work is always checked internally before the client sees it.
+- The CapCut edits page lists edits that have not reached CapCut yet ("Komt eraan") via upcomingForCapcut() in src/lib/edits.ts — derived from edits + video status, never a stored status.

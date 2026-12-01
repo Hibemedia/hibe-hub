@@ -24,3 +24,19 @@ export function filterEdits(list: Edit[], f: EditFilters, me: string | null) {
 }
 
 export const progressLabel = (list: Edit[]) => `${list.filter((e) => e.status === "delivered").length} van ${list.length} ingeleverd`;
+
+/** Edits that still have to reach CapCut, with where they are now. Derived from edits + their video, never stored. */
+export type CapcutUpcoming = { edit: Edit; stage: string; videoId: string | null };
+export function upcomingForCapcut(edits: Edit[], videos: { id: string; status: string; capcut?: boolean; source?: string | null }[]): CapcutUpcoming[] {
+  const byId = new Map(videos.map((v) => [v.id, v]));
+  const out: CapcutUpcoming[] = [];
+  for (const edit of edits) {
+    if (!edit.video_item_id) { if (edit.status !== "delivered") out.push({ edit, stage: EDIT_STATUS_LABEL[edit.status], videoId: null }); continue; }
+    const v = byId.get(edit.video_item_id);
+    // Only the montage round counts: once it is in CapCut (or further) it is on the normal list.
+    if (!v || v.capcut || v.source === "capcut") continue;
+    if (v.status === "internal_review") out.push({ edit, stage: "Interne controle", videoId: v.id });
+    else if (v.status === "feedback") out.push({ edit, stage: "Feedback verwerken", videoId: v.id });
+  }
+  return out;
+}

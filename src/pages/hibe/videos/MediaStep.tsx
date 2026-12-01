@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Edit, upcomingForCapcut } from "@/lib/edits";
 import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download, Loader2 } from "lucide-react";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
 import { useMedia, useSavedFilters, useUploader } from "@/components/videos/useMedia";
@@ -69,6 +72,10 @@ export default function MediaStep() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["video-items"] });
   const capcutBy = (i: BoardItem) => capcutEditorOf(i);
 
+  const { data: edits = [] } = useQuery({
+    queryKey: ["edits", "capcut-upcoming"], enabled: status === "approved_internal",
+    queryFn: async () => { const { data, error } = await (supabase as any).from("edits").select("id,client_id,title,editor_id,status,deadline,notes,video_item_id,shoot_date,created_at").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as Edit[]; },
+  });
   const stepItems = m.live.filter((i) => i.status === status && (!kind || videoKind(i) === kind));
   const base = trashView ? m.trash : status === "scheduled" ? sortNewestFirst(stepItems) : status === "archived" ? sortArchived(stepItems) : stepItems;
   const filtering = f.client !== "all" || f.uploader !== "all" || !!f.q;
@@ -181,7 +188,7 @@ export default function MediaStep() {
       <section className="overflow-hidden rounded-lg border border-border bg-card">
         {m.isLoading ? <EmptyState text="Laden…" /> : list.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted-foreground">
-            {status === "internal_review" ? "Niets te beoordelen. Zodra er een video is geüpload, verschijnt hij hier." : trashView ? "De prullenbak is leeg." : kind === "capcut" ? "Geen feedback op CapCut-versies." : kind === "edit" ? "Geen feedback op edits." : "Geen video's in deze stap."}
+            {status === "internal_review" ? "Niets te beoordelen. Zodra er een video is geüpload, verschijnt hij hier." : trashView ? "De prullenbak is leeg." : kind === "capcut" ? "Geen feedback op CapCut-versies." : kind === "edit" ? "Geen feedback op edits." : status === "approved_internal" ? "Nog niets klaar voor CapCut. Wat eraan komt, staat hieronder." : "Geen video's in deze stap."}
             {status === "internal_review" && <Button onClick={up.openPicker}><Upload />Video uploaden</Button>}
             {status !== "internal_review" && <Button variant="outline" onClick={() => nav("/hibe/videos")}>Open Media</Button>}
           </div>
@@ -230,6 +237,26 @@ export default function MediaStep() {
           </ul>
         )}
       </section>
+      {status === "approved_internal" && !trashView && (() => {
+        const upcoming = upcomingForCapcut(edits, m.live).filter((u) => (f.client === "all" || u.edit.client_id === f.client) && (!f.q || u.edit.title.toLowerCase().includes(f.q.toLowerCase())));
+        if (!upcoming.length) return null;
+        return (
+          <section aria-label="Komt eraan voor CapCut" className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="px-4 py-3"><h2 className="text-sm font-semibold">Komt eraan · {upcoming.length}</h2><p className="text-xs text-muted-foreground">Edits die nog niet klaar zijn voor CapCut. Zodra een edit intern is goedgekeurd, staat hij hierboven.</p></div>
+            <ul className="divide-y divide-border border-t border-border">
+              {upcoming.map((u) => (
+                <li key={u.edit.id}>
+                  <Link to={u.videoId ? `/hibe/videos/${u.videoId}` : `/hibe/edits?edit=${u.edit.id}`} className="flex items-center gap-3 px-4 py-2.5 !no-underline hover:bg-muted/50">
+                    {m.mark(u.edit.client_id, 24)}
+                    <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{u.edit.title}</span><span className="block truncate text-xs text-muted-foreground">{m.clientName(u.edit.client_id)}{u.edit.editor_id ? ` · Edit door ${m.names[u.edit.editor_id] ?? "collega"}` : " · nog geen editor"}</span></span>
+                    <Tag variant="neutral" className="shrink-0">{u.stage}</Tag>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
       <input ref={verInput} type="file" accept="video/*" className="hidden" onChange={(e) => {
         const file = e.target.files?.[0]; e.target.value = "";
         if (file && verFor) startUpload({ file, itemId: verFor.id, onDone: () => { refresh(); toast.success(`V${verFor.current_version + 1} van ${verFor.title} staat in Interne controle`); } });
