@@ -1,22 +1,32 @@
-/** Steps of the one-time client tour; a video-only client gets the locked pages as one "more options" step. */
-export type TourStep = { key: string; title: string; text: string; points?: string[] };
+/** Steps of the one-time client tour: one part at a time, each pointing at its menu item (target = menu url). */
+export type TourArt = "approve" | "ask" | "send";
+export type TourStep = { key: string; title: string; text: string; target?: string; art?: TourArt; locked?: boolean };
+
+export const TOUR_LOCKED_NOTE = "Dit onderdeel is nog niet aan je account toegevoegd, omdat je niet het volledige pakket hebt.";
 
 export function tourSteps(videoOnly: boolean): TourStep[] {
-  const steps: TourStep[] = [
-    { key: "welcome", title: "Welkom in je HIBE-omgeving", text: "Hier volg je alles wat HIBE voor je maakt. In een paar stappen laten we zien waar je wat vindt." },
-    { key: "home", title: "Home", text: "Je startpagina. Hier zie je in één oogopslag wat er op je wacht.", points: ["Video's die klaarstaan om te beoordelen", "Je eerstvolgende contentmomenten"] },
-    { key: "videos", title: "Video's", text: "Alle video's die HIBE voor je heeft klaargezet. Het cijfer in het menu laat zien hoeveel er nog op je beoordeling wachten.", points: ["Ter controle: wacht op jouw beoordeling", "Goedgekeurd: klaar om geplaatst te worden", "Je kunt elke video ook downloaden"] },
-    { key: "review", title: "Een video beoordelen", text: "Open een video, bekijk hem en kies daarna één van de twee knoppen onder de video.", points: ["Goedkeuren: de video is goed en mag door", "Wijziging vragen: er moet nog iets anders"] },
-    { key: "feedback", title: "Wijzigingen doorsturen", text: "Bij Wijziging vragen pauzeert de video op het moment waar je bent, zodat HIBE precies weet wat je bedoelt.", points: ["Typ wat er anders moet en kies Opmerking plaatsen", "Herhaal dit voor elk punt in de video", "Klik als laatste op Verstuur wijzigingen: pas dan gaat je feedback naar HIBE", "Staat de aangepaste versie klaar, dan zie je je eerdere feedback erbij terug"] },
-    { key: "moments", title: "Contentmomenten", text: "De geplande draaidagen en andere contentmomenten, met datum, tijd en locatie." },
-    { key: "scripts", title: "Scripts", text: "De scripts die HIBE met je deelt, zodat je vooraf weet wat er wordt opgenomen." },
-    { key: "branding", title: "Branding & Archief", text: "Je logo's, huisstijl en andere bestanden op één plek, plus de video's die al geplaatst zijn." },
+  // Video-only clients still get these explained, marked as not part of their package; their menu lists them last.
+  const socials: TourStep[] = [
+    { key: "planning", target: "/planning", title: "Planning", text: "Hier zie je in een kalender wat er wanneer online komt, per kanaal." },
+    { key: "performance", target: "/performance", title: "Resultaten", text: "Hier volg je hoe je content presteert: volgers, weergaven en bereik per kanaal." },
+    { key: "medals", target: "/medals", title: "Medailles", text: "Hier vier je de mijlpalen van je kanalen, zoals een nieuw aantal volgers of weergaven." },
+  ].map((s) => ({ ...s, locked: videoOnly }));
+  const own: TourStep[] = [
+    { key: "moments", target: "/content-moments", title: "Contentmomenten", text: "Hier staan de geplande draaidagen, met datum, tijd en locatie." },
+    { key: "scripts", target: "/scripts", title: "Scripts", text: "Hier lees je de scripts die HIBE met je deelt, zodat je weet wat er wordt opgenomen." },
+    { key: "branding", target: "/branding", title: "Branding & Archief", text: "Hier vind je je logo's, huisstijl en de video's die al geplaatst zijn." },
   ];
-  steps.push(videoOnly
-    ? { key: "more", title: "Meer mogelijkheden", text: "Planning, Resultaten en Medailles staan in het menu met een slotje. Die horen bij een uitgebreider pakket; klik erop om te zien wat ze bieden." }
-    : { key: "socials", title: "Planning, Resultaten en Medailles", text: "Volg wat er online komt en hoe het presteert.", points: ["Planning: wat er wanneer geplaatst wordt", "Resultaten: volgers, weergaven en bereik per kanaal", "Medailles: de mijlpalen die je kanalen behalen"] });
-  steps.push({ key: "done", title: "Je bent er klaar voor", text: "Onderaan het menu vind je Mijn account voor je gegevens en profielfoto. Vragen? Je contactpersoon bij HIBE helpt je graag." });
-  return steps;
+  return [
+    { key: "welcome", title: "Welkom in je HIBE-omgeving", text: "We lopen kort langs elk onderdeel van het menu, zodat je weet waar je wat doet." },
+    { key: "home", target: "/", title: "Home", text: "Je startpagina. Hier zie je meteen wat er op je wacht." },
+    { key: "videos", target: "/videos", title: "Video's", text: "Hier staan alle video's die HIBE voor je maakt. Het cijfer laat zien hoeveel er op je beoordeling wachten." },
+    { key: "approve", target: "/videos", art: "approve", title: "Goedkeuren", text: "Open een video en bekijk hem. Is hij goed? Klik dan op Goedkeuren." },
+    { key: "ask", target: "/videos", art: "ask", title: "Wijziging vragen", text: "Moet er iets anders? Klik op Wijziging vragen, typ wat je anders wilt en kies Opmerking plaatsen." },
+    { key: "send", target: "/videos", art: "send", title: "Wijzigingen versturen", text: "Klaar met je opmerkingen? Klik op Verstuur wijzigingen. Pas dan gaat je feedback naar HIBE." },
+    ...(videoOnly ? [...own, ...socials] : [...socials, ...own]),
+    { key: "account", target: "/settings", title: "Mijn account", text: "Hier pas je je gegevens en profielfoto aan." },
+    { key: "done", title: "Je bent er klaar voor", text: "Vragen? Je contactpersoon bij HIBE helpt je graag." },
+  ];
 }
 
 /** The tour shows once: only for a client user whose settings were read and who has not seen it yet. */

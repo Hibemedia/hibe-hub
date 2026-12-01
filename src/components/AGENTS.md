@@ -1,2 +1,2 @@
 
-- Client tour (src/components/ClientTour.tsx, steps in src/lib/clientTour.ts, tested) mounts only in ClientEnv and shows once per user via profiles_settings.tour_seen_at — stored server-side so it does not repeat on another device, and never appears for admins or in view-as.
+- Client tour (src/components/ClientTour.tsx, steps in src/lib/clientTour.ts, tested) mounts only in ClientEnv and shows once per user via profiles_settings.tour_seen_at — stored server-side so it does not repeat on another device, and never appears for admins or in view-as. It spotlights one menu item per step through the data-tour attributes on the AppSidebar links (bottom-bar "Meer" as phone fallback); video-only clients get the locked pages explained with TOUR_LOCKED_NOTE.

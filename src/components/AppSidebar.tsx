@@ -154,7 +154,7 @@ function Badge({ n }: { n?: number }) {
 function SideLink({ item, collapsed, badge }: { item: Item; collapsed: boolean; badge?: number }) {
   const active = useActive(item);
   const link = (
-    <NavLink to={item.url} end aria-label={collapsed ? item.title : undefined}
+    <NavLink to={item.url} end data-tour={item.url} aria-label={collapsed ? item.title : undefined}
       className={cn("relative flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
         active ? "bg-lime/25 font-semibold text-foreground" : "text-foreground hover:bg-muted")}>
       <item.icon className={cn("h-5 w-5 shrink-0", active && "text-lime-strong", item.locked && !active && "text-muted-foreground")} strokeWidth={1.8} />
@@ -247,7 +247,7 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
       <nav aria-label="Hoofdmenu" className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-popover pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="grid grid-cols-6">
           {primary.map((i) => <BottomLink key={i.url} item={i} badge={badgeFor(i)} />)}
-          <button onClick={() => setMore(true)} className="flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium text-muted-foreground">
+          <button onClick={() => setMore(true)} data-tour="more" className="flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium text-muted-foreground">
             <MoreHorizontal className="h-5 w-5" /><span className="max-w-full truncate">Meer</span>
           </button>
         </div>
@@ -271,7 +271,7 @@ function BottomLink({ item, badge }: { item: Item; badge?: number }) {
   const active = useActive(item);
   const short = item.title.replace("-checklist", "").replace(" & Archief", "").replace("Contentmomenten", "Momenten");
   return (
-    <NavLink to={item.url} end className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium", active ? "text-foreground" : "text-muted-foreground")}>
+    <NavLink to={item.url} end data-tour={item.url} className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium", active ? "text-foreground" : "text-muted-foreground")}>
       <span className={cn("flex h-7 w-11 items-center justify-center rounded-md", active && "bg-lime/25 text-lime-strong")}><item.icon className="h-5 w-5" strokeWidth={1.8} /></span>
       <span className="max-w-full truncate">{short}</span>
       {item.locked && <Lock className="absolute right-[calc(50%-22px)] top-2 h-3 w-3 text-muted-foreground" aria-label="Niet in je pakket" />}
