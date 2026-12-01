@@ -414,6 +414,13 @@
       "when": 1796136760371,
       "tag": "0058_client_invite_links",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796168882125,
+      "tag": "0059_lock_user_client_and_review_action",
+      "breakpoints": true
     }
   ]
 }
