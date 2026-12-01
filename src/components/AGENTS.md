@@ -1,2 +1,3 @@
 
 - Client tour (src/components/ClientTour.tsx, steps in src/lib/clientTour.ts, tested) mounts only in ClientEnv and shows once per user via profiles_settings.tour_seen_at — stored server-side so it does not repeat on another device, and never appears for admins or in view-as. It spotlights one menu item per step through the data-tour attributes on the AppSidebar links (bottom-bar "Meer" as phone fallback); video-only clients get the locked pages explained with TOUR_LOCKED_NOTE.
+- HibbyFloat positions its button and panel in JS via src/lib/hibbyPosition.ts (tested): default bottom right above the phone's bottom menu (measured from nav[data-bottom-nav]), hold HOLD_MS then drag to move, remembered per device in browser storage — the button must never cover the bottom menu.

@@ -244,7 +244,7 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
         </div>
       </aside>
 
-      <nav aria-label="Hoofdmenu" className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-popover pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Hoofdmenu" data-bottom-nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-popover pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="grid grid-cols-6">
           {primary.map((i) => <BottomLink key={i.url} item={i} badge={badgeFor(i)} />)}
           <button onClick={() => setMore(true)} data-tour="more" className="flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium text-muted-foreground">

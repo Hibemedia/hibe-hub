@@ -10,8 +10,73 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMessages, useRooms, useUnread, markRoomRead } from "@/hooks/useChat";
 import { isSendKey } from "@/lib/chat";
 import { toast } from "sonner";
+import { clampFab, defaultFab, panelPlacement, loadFab, saveFab, HOLD_MS, type Point, type Bounds } from "@/lib/hibbyPosition";
 
 const db = supabase as any;
+
+/** Screen size and where the phone's bottom menu starts (the button must stay above it). */
+function readBounds(): Bounds {
+  const nav = document.querySelector('nav[data-bottom-nav]');
+  const r = nav?.getBoundingClientRect();
+  // Until the bottom menu is on screen, assume its usual height on phone widths.
+  const fallback = window.innerWidth < 768 ? window.innerHeight - 64 : window.innerHeight;
+  return { width: window.innerWidth, height: window.innerHeight, floor: r && r.height > 0 ? r.top : fallback };
+}
+
+/** Button position: default bottom right above the bottom menu; hold and drag to move, remembered per device. */
+function useFabPosition() {
+  const [saved, setSaved] = useState<Point | null>(loadFab);
+  const [bounds, setBounds] = useState<Bounds>(readBounds);
+  const [dragging, setDragging] = useState(false);
+  const hold = useRef<{ timer: number; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  useEffect(() => {
+    const update = () => setBounds(readBounds());
+    update();
+    const timers = [100, 600, 2000].map((ms) => window.setTimeout(update, ms)); // the bottom menu can mount after Hibby
+    window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
+    return () => { timers.forEach((t) => window.clearTimeout(t)); window.removeEventListener("resize", update); window.removeEventListener("orientationchange", update); };
+  }, []);
+  const pos = saved ? clampFab(saved, bounds) : defaultFab(bounds);
+  const posRef = useRef(pos); posRef.current = pos;
+
+  const end = (e: React.PointerEvent) => {
+    const h = hold.current; if (!h) return;
+    window.clearTimeout(h.timer); hold.current = null;
+    if (dragging) {
+      setDragging(false);
+      suppressClick.current = true;
+      saveFab(posRef.current);
+      try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+    }
+  };
+  const handlers = {
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      suppressClick.current = false;
+      const el = e.currentTarget, id = e.pointerId;
+      const timer = window.setTimeout(() => {
+        if (!hold.current) return;
+        try { el.setPointerCapture(id); } catch { /* pointer already gone */ }
+        setBounds(readBounds());
+        setDragging(true);
+        navigator.vibrate?.(15);
+      }, HOLD_MS);
+      hold.current = { timer, sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
+      const h = hold.current; if (!h) return;
+      const dx = e.clientX - h.sx, dy = e.clientY - h.sy;
+      if (!dragging) { if (Math.hypot(dx, dy) > 10) { window.clearTimeout(h.timer); hold.current = null; } return; }
+      setSaved(clampFab({ x: h.ox + dx, y: h.oy + dy }, bounds));
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
+  return { pos, bounds, dragging, handlers, suppressClick };
+}
 
 /** Floating personal-assistant button: opens the private Hibby conversation in a small panel, on every HIBE page. */
 export function HibbyFloat() {
@@ -27,6 +92,7 @@ export function HibbyFloat() {
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const { pos, bounds, dragging, handlers, suppressClick } = useFabPosition();
 
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: "end", behavior: "instant" as ScrollBehavior }); }, [open, msgs.length]);
 
@@ -46,6 +112,7 @@ export function HibbyFloat() {
   };
 
   const toggle = async () => {
+    if (suppressClick.current) { suppressClick.current = false; return; }
     if (open) return setOpen(false);
     if (room) setOpen(true); // open immediately: no network wait before the animation
     const id = room?.id ?? await ensureRoom();
@@ -71,11 +138,13 @@ export function HibbyFloat() {
   };
 
   const count = room ? unread[room.id] ?? 0 : 0;
+  const panelSize = { width: Math.min(352, bounds.width - 32), height: Math.min(480, bounds.height * 0.7) };
+  const panel = panelPlacement(pos, panelSize, bounds);
 
   return (
     <>
       {open && room && (
-        <section aria-label="Gesprek met Hibby" className="hibby-genie fixed bottom-20 right-4 z-[70] flex h-[30rem] max-h-[70dvh] w-[22rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-lg">
+        <section aria-label="Gesprek met Hibby" style={{ left: panel.x, top: panel.y, width: panelSize.width, height: panelSize.height, transformOrigin: `${pos.x + 28 - panel.x}px ${pos.y + 28 - panel.y}px` }} className="hibby-genie fixed z-[70] flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-lg">
           <header className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border px-3">
             <HibbyAvatar size={26} thinking={busy} />
             <div className="min-w-0 flex-1">
@@ -111,7 +180,7 @@ export function HibbyFloat() {
           </div>
         </section>
       )}
-      <button onClick={toggle} aria-label="Hibby, je persoonlijke assistent" data-open={open || undefined} className="hibby-fab fixed bottom-4 right-4 z-[70] flex h-14 w-14 items-center justify-center rounded-full">
+      <button onClick={toggle} {...handlers} aria-label="Hibby, je persoonlijke assistent" title="Houd ingedrukt om te verplaatsen" data-open={open || undefined} data-dragging={dragging || undefined} style={{ left: pos.x, top: pos.y, touchAction: "none", WebkitTouchCallout: "none" } as React.CSSProperties} className="hibby-fab fixed z-[70] flex h-14 w-14 select-none items-center justify-center rounded-full [&_img]:pointer-events-none">
         <HibbyAvatar size={56} className="hibby-bob ring-2 ring-lime" thinking={busy} />
         {!open && count > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-foreground px-1 text-center text-[11px] font-bold leading-5 text-background tabular" aria-label={`${count} ongelezen`}>{count}</span>}
       </button>
