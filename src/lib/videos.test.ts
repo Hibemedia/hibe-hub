@@ -159,12 +159,12 @@ describe("CapCut edit gets an internal check before the client", () => {
 
 describe("Media menu order", () => {
   it("is one flat list in workflow order, with Prullenbak last", () => {
-    expect(MEDIA_NAV.map((e) => e.title)).toEqual(["Overzicht", "Edits", "Interne controle", "CapCut edits", "Feedback verwerken", "Ter controle bij klant", "Goedgekeurd / Ingepland", "Archief", "Prullenbak"]);
+    expect(MEDIA_NAV.map((e) => e.title)).toEqual(["Overzicht", "Edits", "Interne controle", "CapCut", "Feedback verwerken", "Ter controle bij klant", "Goedgekeurd / Ingepland", "Archief", "Prullenbak"]);
   });
   it("one item covers both pages of a pair, whichever tab is open", () => {
     const active = (path: string, search = "") => MEDIA_NAV.filter((l) => isMediaActive(l, path, search)).map((l) => l.title);
     expect(active("/hibe/edits")).toEqual(["Edits"]);
-    expect(active(stepUrl("approved_internal"))).toEqual(["CapCut edits"]);
+    expect(active(stepUrl("approved_internal"))).toEqual(["CapCut"]);
     expect(active(stepUrl("feedback"))).toEqual(["Feedback verwerken"]);
     expect(active(stepUrl("feedback"), "?soort=capcut")).toEqual(["Feedback verwerken"]);
     expect(feedbackUrl("capcut")).toContain("soort=capcut");

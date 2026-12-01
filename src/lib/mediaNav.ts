@@ -12,7 +12,7 @@ export const MEDIA_NAV: MediaNavItem[] = [
   { title: "Overzicht", url: "/hibe/videos" },
   { title: "Edits", url: EDITS_URL },
   { title: "Interne controle", url: stepUrl("internal_review"), count: "internal_review" },
-  { title: "CapCut edits", url: stepUrl("approved_internal"), count: "approved_internal" },
+  { title: "CapCut", url: stepUrl("approved_internal"), count: "approved_internal" },
   { title: "Feedback verwerken", url: stepUrl("feedback"), count: "feedback" },
   { title: "Ter controle bij klant", url: stepUrl("client_review"), count: "client_review" },
   { title: "Goedgekeurd / Ingepland", url: stepUrl("approved_client"), also: [stepUrl("scheduled")], count: "approved_client" },
