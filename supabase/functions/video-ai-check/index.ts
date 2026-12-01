@@ -9,7 +9,8 @@ import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
 
 const URL_ = Deno.env.get('SUPABASE_URL')!
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-const Body = z.object({ version_id: z.string().uuid() })
+// light: the browser uploaded a smaller copy of a large video; watch that one instead of the original.
+const Body = z.object({ version_id: z.string().uuid(), light: z.boolean().optional() })
 // The model takes the video inline, not by link; this is the largest file the function can hold in memory and send.
 const MAX_BYTES = 52 * 1024 * 1024
 const CATEGORIES = ['ondertiteling', 'tekst', 'montage', 'geluid', 'beeld', 'stijl', 'overig'] as const
@@ -38,8 +39,10 @@ async function toDataUrl(url: string, mime: string) {
   const file = await fetch(url)
   if (!file.ok || !file.body) throw new Error(`download ${file.status}`)
   const parts: string[] = [`data:${mime};base64,`]
-  let rest = new Uint8Array(0)
+  let rest = new Uint8Array(0), total = 0
   for await (const chunk of file.body) {
+    total += chunk.length
+    if (total > MAX_BYTES) throw new TooLarge()
     const buf = new Uint8Array(rest.length + chunk.length)
     buf.set(rest); buf.set(chunk, rest.length)
     const whole = buf.length - (buf.length % 3) // base64 works in groups of 3 bytes
@@ -50,7 +53,10 @@ async function toDataUrl(url: string, mime: string) {
   return parts.join('')
 }
 
+class TooLarge extends Error {}
+
 function errorText(e: unknown) {
+  if (e instanceof TooLarge) return 'Deze video is ook na verkleinen te groot voor de AI-check.'
   if (e instanceof GatewayError) {
     if (e.httpStatus === 402) return 'AI-tegoed is op.'
     if (e.httpStatus === 429) return 'De AI is even te druk. Probeer het zo opnieuw.'
@@ -74,7 +80,8 @@ Deno.serve(async (req) => {
 
   const { data: ver } = await db.from('video_versions').select('id,item_id,version,upload_status,source,size_bytes,mime_type').eq('id', p.data.version_id).maybeSingle()
   if (!ver || ver.upload_status !== 'ready') return json({ error: 'Versie niet gevonden' }, 404)
-  if ((ver.size_bytes ?? 0) > MAX_BYTES) return json({ error: `Deze video is ${Math.round((ver.size_bytes ?? 0) / 1048576)} MB. De AI-check kan nu video's tot ${Math.round(MAX_BYTES / 1048576)} MB bekijken.` }, 413)
+  const light = p.data.light === true
+  if (!light && (ver.size_bytes ?? 0) > MAX_BYTES) return json({ error: `Deze video is ${Math.round((ver.size_bytes ?? 0) / 1048576)} MB. De AI-check kan nu video's tot ${Math.round(MAX_BYTES / 1048576)} MB bekijken.` }, 413)
   const { data: item } = await db.from('video_items').select('title,client_id').eq('id', ver.item_id).maybeSingle()
   if (!item) return json({ error: 'Video niet gevonden' }, 404)
   // One check at a time per version: a second click must not start (and bill) a second run.
@@ -83,7 +90,7 @@ Deno.serve(async (req) => {
   const { data: client } = await db.from('clients').select('name,capcut_style').eq('id', item.client_id).maybeSingle()
 
   // Short-lived signed link from the existing video function, with the caller's own session.
-  const play = await fetch(`${URL_}/functions/v1/r2-video`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth }, body: JSON.stringify({ action: 'play_url', version_id: ver.id }) })
+  const play = await fetch(`${URL_}/functions/v1/r2-video`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth }, body: JSON.stringify({ action: light ? 'ai_copy_url' : 'play_url', version_id: ver.id }) })
   const { url } = await play.json().catch(() => ({ url: null }))
   if (!play.ok || !url) return json({ error: 'Video kon niet worden geopend' }, 502)
 
@@ -97,7 +104,7 @@ CapCut-stijl van de klant: ${client?.capcut_style || 'niet vastgelegd'}`
 
   const run = async () => {
     try {
-      const data = await toDataUrl(url, ver.mime_type || 'video/mp4')
+      const data = await toDataUrl(url, light ? 'video/mp4' : ver.mime_type || 'video/mp4')
       const stream = await streamChatCompletion({
         model: 'google/gemini-3.8-flash',
         messages: [

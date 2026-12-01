@@ -16,6 +16,9 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("abort"), version_id: uuid }),
   z.object({ action: z.literal("play_url"), version_id: uuid, download: z.boolean().optional() }),
   z.object({ action: z.literal("delete_item"), item_id: uuid }),
+  // Lighter copy of a large video for the AI-check: the browser makes it and uploads it here.
+  z.object({ action: z.literal("ai_copy_put"), version_id: uuid }),
+  z.object({ action: z.literal("ai_copy_url"), version_id: uuid }),
 ]);
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -24,6 +27,7 @@ function r2() {
   if (!acc || !id || !sec || !bucket) throw new Error("Videoopslag is nog niet ingesteld (R2-sleutels ontbreken)");
   return { aws: new AwsClient({ accessKeyId: id, secretAccessKey: sec, service: "s3", region: "auto" }), base: `https://${acc}.r2.cloudflarestorage.com/${bucket}` };
 }
+const aiCopyKey = (versionId: string) => `ai-copies/${versionId}.mp4`;
 const enc = (k: string) => k.split("/").map(encodeURIComponent).join("/");
 async function presign(method: string, key: string, params: Record<string, string> = {}, expires = 21600) {
   const { aws, base } = r2();
@@ -91,6 +95,10 @@ Deno.serve(async (req) => {
 
     const { data: ver } = await admin.from("video_versions").select("*").eq("id", (b as { version_id?: string }).version_id ?? "00000000-0000-0000-0000-000000000000").maybeSingle();
 
+    if (b.action === "ai_copy_put" || b.action === "ai_copy_url") {
+      if (!ver || ver.upload_status !== "ready") return json({ error: "Video niet gevonden" }, 404);
+      return json({ url: await presign(b.action === "ai_copy_put" ? "PUT" : "GET", aiCopyKey(ver.id), {}, 900) });
+    }
     if (b.action === "sign_parts") {
       // Stale resume (upload deleted or already finished): tell the browser to start fresh.
       if (!ver || ver.upload_status !== "uploading") return json({ gone: true });
@@ -123,11 +131,12 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
     if (b.action === "delete_item") {
-      const { data: vs, error: versionError } = await admin.from("video_versions").select("r2_key,upload_id,upload_status").eq("item_id", b.item_id);
+      const { data: vs, error: versionError } = await admin.from("video_versions").select("id,r2_key,upload_id,upload_status").eq("item_id", b.item_id);
       if (versionError) throw versionError;
       for (const v of vs ?? []) {
         if (v.upload_id) await call("DELETE", v.r2_key, `?uploadId=${encodeURIComponent(v.upload_id)}`, undefined, true);
         await call("DELETE", v.r2_key, "", undefined, true);
+        await call("DELETE", aiCopyKey(v.id), "", undefined, true);
       }
       const { error: deleteError } = await admin.from("video_items").delete().eq("id", b.item_id);
       if (deleteError) throw deleteError;

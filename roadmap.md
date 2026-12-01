@@ -101,3 +101,4 @@
 - [x] Proef: knop "AI-check starten" op het tabblad AI bij een video; suggesties staan los van interne en klantopmerkingen, alleen voor HIBE; getest op echte video's van 23, 42 en 51 MB.
 - [ ] Video's boven 52 MB (ongeveer 7 van de 10 uploads): eerst automatisch een lichte kopie maken, zodat de AI die ook kan bekijken. Wacht op akkoord van de gebruiker.
 - [ ] AI-check vanzelf bij elke upload. Wacht op het oordeel van de gebruiker over de proef.
+- [ ] Feedbackroute: video direct naar Feedback verwerken zodra HIBE feedback schrijft; verwerkte feedback → CapCut → opnieuw Interne controle
