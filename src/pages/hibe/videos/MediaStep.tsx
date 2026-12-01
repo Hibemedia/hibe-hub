@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/StatsOverview";
 import { BoardItem, setVideoStatus, renameVideo, trashVideo } from "@/hooks/useVideos";
 import { invokeVideo, forgetResume } from "@/lib/r2Upload";
 import { startUpload } from "@/lib/uploadStore";
-import { STEPS, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL } from "@/lib/videos";
+import { STEPS, STEP_SLUG, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL } from "@/lib/videos";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -77,6 +77,9 @@ export default function MediaStep() {
     queryFn: async () => { const { data, error } = await (supabase as any).from("edits").select("id,client_id,title,editor_id,status,deadline,notes,video_item_id,shoot_date,created_at").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as Edit[]; },
   });
   const stepItems = m.live.filter((i) => i.status === status && (!kind || videoKind(i) === kind));
+  // The other tab of a split step: an empty tab points to it, so nothing waits unseen.
+  const otherKindCount = kind && !trashView ? m.live.filter((i) => i.status === status && videoKind(i) !== kind).length : 0;
+  const stepKindUrl = (st: VideoStatus, k: "edit" | "capcut") => `/hibe/videos/stap/${STEP_SLUG[st]}${k === "capcut" ? "?soort=capcut" : ""}`;
   const base = trashView ? m.trash : status === "scheduled" ? sortNewestFirst(stepItems) : status === "archived" ? sortArchived(stepItems) : stepItems;
   const filtering = f.client !== "all" || f.uploader !== "all" || !!f.q;
   const uploaders = useMemo(() => [...new Set(base.map((i) => i.uploader).filter(Boolean) as string[])], [base]);
@@ -189,7 +192,8 @@ export default function MediaStep() {
         {m.isLoading ? <EmptyState text="Laden…" /> : list.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted-foreground">
             {status === "internal_review" ? (kind === "capcut" ? "Geen CapCut edits te beoordelen. Zodra er een CapCut-versie is geüpload, verschijnt hij hier." : "Geen edits te beoordelen. Zodra er een edit is geüpload, verschijnt hij hier.") : trashView ? "De prullenbak is leeg." : kind === "capcut" ? "Geen feedback op CapCut-versies." : kind === "edit" ? "Geen feedback op edits." : status === "approved_internal" ? "Nog niets klaar voor CapCut. Wat eraan komt, staat hieronder." : "Geen video's in deze stap."}
-            {status === "internal_review" && <Button onClick={up.openPicker}><Upload />Video uploaden</Button>}
+            {otherKindCount > 0 && kind && <Button onClick={() => nav(kind === "capcut" ? stepKindUrl(status!, "edit") : stepKindUrl(status!, "capcut"))}>{kind === "capcut" ? `Bekijk ${otherKindCount} edit${otherKindCount === 1 ? "" : "s"}` : `Bekijk ${otherKindCount} CapCut edit${otherKindCount === 1 ? "" : "s"}`}</Button>}
+            {status === "internal_review" && <Button variant={otherKindCount > 0 ? "outline" : "default"} onClick={up.openPicker}><Upload />Video uploaden</Button>}
             {status !== "internal_review" && <Button variant="outline" onClick={() => nav("/hibe/videos")}>Open Media</Button>}
           </div>
         ) : (
