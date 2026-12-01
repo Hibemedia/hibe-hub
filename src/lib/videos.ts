@@ -56,6 +56,11 @@ export function clientsReadyToSend<T extends { client_id: string; status: VideoS
 /** A CapCut edit that passes the internal check is finished and goes to the client; a montage goes on to CapCut. */
 export const internalApproveTarget = (kind: VideoKind): VideoStatus => (kind === "capcut" ? "client_review" : "approved_internal");
 
+/** Only selected active videos waiting for client approval belong in this batch. */
+export function clientApprovalBatch<T extends { id: string; status: VideoStatus; trashed_at?: string | null; archived_at?: string | null }>(items: T[], selected: ReadonlySet<string>) {
+  return items.filter(i => selected.has(i.id) && i.status === "client_review" && !i.trashed_at && !i.archived_at);
+}
+
 export function hibeNext(status: VideoStatus, action: "approve" | "feedback", kind: VideoKind = "edit"): VideoStatus | null {
   if (action === "feedback") return status === "archived" ? null : "feedback";
   if (status === "internal_review" || status === "feedback") return internalApproveTarget(kind);

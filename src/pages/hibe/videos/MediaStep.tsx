@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/StatsOverview";
 import { BoardItem, setVideoStatus, renameVideo, trashVideo } from "@/hooks/useVideos";
 import { invokeVideo, forgetResume } from "@/lib/r2Upload";
 import { startUpload } from "@/lib/uploadStore";
-import { STEPS, STEP_SLUG, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL, hibeNext } from "@/lib/videos";
+import { STEPS, STEP_SLUG, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL, hibeNext, clientApprovalBatch } from "@/lib/videos";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -53,6 +53,7 @@ export default function MediaStep() {
   const m = useMedia(status === "archived" || trashView);
   const [f, setF] = useSavedFilters();
   const [sel, setSel] = useState<Set<string>>(new Set());
+  const [approvingBatch, setApprovingBatch] = useState(false);
   const [preparedZip, setPreparedZip] = useState<{ blob: Blob; name: string } | null>(null);
   const [zipProgress, setZipProgress] = useState<string | null>(null);
   const [savingEditors, setSavingEditors] = useState<Set<string>>(new Set());
@@ -107,6 +108,24 @@ export default function MediaStep() {
     const target = hibeNext(i.status, "approve", videoKind(i));
     if (i.status !== "client_review" || target !== "approved_client") return;
     if (window.confirm(`Heeft de klant akkoord gegeven op “${i.title}”? Je keurt deze video namens de klant goed.`)) void move([i.id], target);
+  };
+  const approveSelection = async () => {
+    if (approvingBatch) return;
+    const batch = clientApprovalBatch(m.live, sel);
+    if (!batch.length || batch.length !== sel.size) return toast.error("Niet alle geselecteerde video's staan nog bij Ter controle bij klant. Vernieuw de pagina.");
+    if (batch.some(i => savingEditors.has(i.id))) return toast.error("Wacht tot de editor is opgeslagen");
+    if (!window.confirm(`Hebben de klanten akkoord gegeven op alle ${batch.length} geselecteerde video's? Je keurt deze batch namens hen goed en verplaatst die naar Goedgekeurd.`)) return;
+    setApprovingBatch(true);
+    const completed = new Set<string>();
+    try {
+      for (const i of batch) { await setVideoStatus(i.id, "approved_client"); completed.add(i.id); }
+      toast.success(`${completed.size} video's namens klant goedgekeurd`);
+    } catch (e: any) { toast.error(`${completed.size} van ${batch.length} goedgekeurd. ${e.message}`); }
+    finally {
+      setSel(previous => new Set([...previous].filter(id => !completed.has(id))));
+      refresh();
+      setApprovingBatch(false);
+    }
   };
   const rename = async (i: BoardItem) => { const t = window.prompt("Nieuwe titel", i.title)?.trim(); if (!t || t === i.title) return; try { await renameVideo(i.id, t); refresh(); } catch (e: any) { toast.error(e.message); } };
   const trash = async (i: BoardItem, on: boolean) => { try { await trashVideo(i.id, on); toast.success(on ? "Naar prullenbak" : "Teruggezet"); refresh(); } catch (e: any) { toast.error(e.message); } };
@@ -163,16 +182,17 @@ export default function MediaStep() {
         <Select value={f.uploader} onValueChange={(v) => setF({ uploader: v })}><SelectTrigger aria-label="Filter op uploader" className="h-9 w-auto min-w-40"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="all">Alle uploaders</SelectItem>{(f.uploader !== "all" && !uploaders.includes(f.uploader) ? [...uploaders, f.uploader] : uploaders).map((u) => <SelectItem key={u} value={u}>{m.names[u] ?? "Onbekend"}</SelectItem>)}</SelectContent></Select>
         {sel.size > 0 && (
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex max-w-full flex-wrap items-center gap-2">
             <span className="text-sm">{sel.size} geselecteerd</span>
             {preparedZip ? (
               <Button size="sm" variant="outline" onClick={() => { void deliverFile(preparedZip.blob, preparedZip.name); }}><Download />ZIP downloaden</Button>
             ) : (
-              <Button size="sm" variant="outline" disabled={zipProgress !== null} onClick={() => void prepareZip()} aria-live="polite">
+              <Button size="sm" variant="outline" disabled={zipProgress !== null || approvingBatch} onClick={() => void prepareZip()} aria-live="polite">
                 {zipProgress ? <Loader2 className="animate-spin" /> : <Download />}{zipProgress ?? "Download als ZIP"}
               </Button>
             )}
-            <Select disabled={zipProgress !== null} onValueChange={(v) => move([...sel], v as VideoStatus)}><SelectTrigger aria-label="Verplaats selectie" className="h-9 w-auto min-w-44"><SelectValue placeholder="Verplaats naar…" /></SelectTrigger>
+            {!trashView && status === "client_review" && <Button size="sm" disabled={approvingBatch || zipProgress !== null || [...sel].some(id => savingEditors.has(id))} onClick={() => void approveSelection()}>{approvingBatch ? <Loader2 className="animate-spin" /> : <Check />}{approvingBatch ? "Batch goedkeuren…" : "Selectie goedkeuren namens klant"}</Button>}
+            <Select disabled={zipProgress !== null || approvingBatch} onValueChange={(v) => move([...sel], v as VideoStatus)}><SelectTrigger aria-label="Verplaats selectie" className="h-9 w-auto min-w-44"><SelectValue placeholder="Verplaats naar…" /></SelectTrigger>
               <SelectContent>{ALL.filter((s) => s !== status).map((s) => <SelectItem key={s} value={s}>{VIDEO_STATUS_LABEL[s]}</SelectItem>)}</SelectContent></Select>
           </div>
         )}
@@ -204,7 +224,7 @@ export default function MediaStep() {
         ) : (
           <ul className="divide-y divide-border">
             <li className="flex items-center gap-3 px-4 py-2 text-xs text-muted-foreground">
-              <Checkbox checked={all} disabled={zipProgress !== null} onCheckedChange={(v) => setSel(v ? new Set(list.map((i) => i.id)) : new Set())} aria-label="Alles selecteren" />
+              <Checkbox checked={all} disabled={zipProgress !== null || approvingBatch} onCheckedChange={(v) => setSel(v ? new Set(list.map((i) => i.id)) : new Set())} aria-label="Alles selecteren" />
               {status && !trashView && <Tag className={WORKFLOW[status].cls}>{VIDEO_STATUS_LABEL[status]}</Tag>}
               <span>{(filtering || !trashView) && status !== "archived" ? `${list.length} video${list.length === 1 ? "" : "'s"} · ` : ""}{trashView ? "nieuwst weggegooid bovenaan" : status === "scheduled" ? "nieuwst ingepland bovenaan" : status === "archived" ? "nieuwst gearchiveerd bovenaan" : "nieuwste bovenaan"}</span>
             </li>
@@ -212,7 +232,7 @@ export default function MediaStep() {
               const a = status && !trashView ? STEP_ACTION[status] : undefined;
               return (
                 <li key={i.id} onClick={() => nav(`/hibe/videos/${i.id}`)} className="flex cursor-pointer flex-wrap items-center gap-3 px-4 py-2.5 hover:bg-muted/50">
-                  <span onClick={(e) => e.stopPropagation()}><Checkbox checked={sel.has(i.id)} disabled={zipProgress !== null} onCheckedChange={(v) => setSel((s) => { const n = new Set(s); v ? n.add(i.id) : n.delete(i.id); return n; })} aria-label={`Selecteer ${i.title}`} /></span>
+                  <span onClick={(e) => e.stopPropagation()}><Checkbox checked={sel.has(i.id)} disabled={zipProgress !== null || approvingBatch} onCheckedChange={(v) => setSel((s) => { const n = new Set(s); v ? n.add(i.id) : n.delete(i.id); return n; })} aria-label={`Selecteer ${i.title}`} /></span>
                   {m.mark(i.client_id, 24)}
                   <VideoThumb versionId={i.versionId} className="h-12 w-[27px]" />
                   <div className="min-w-0 flex-1">

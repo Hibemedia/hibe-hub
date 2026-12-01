@@ -1,6 +1,6 @@
 // @ts-ignore bun types not installed in app tsconfig
 import { describe, expect, it } from "bun:test";
-import { clientSees, clientWaiting, clientVersion } from "./videos";
+import { clientSees, clientWaiting, clientVersion, clientApprovalBatch } from "./videos";
 import { VIDEO_STATUSES, VIDEO_STATUS_LABEL, clientsReadyToSend, isClientVisible, hibeNext, fmtTime, fmtStamp, clientArchive, missingFeedbackEditors, capcutEditorOf } from "./videos";
 
 describe("feedback recipient", () => {
@@ -31,6 +31,18 @@ describe("client video archive", () => {
 });
 
 describe("videos", () => {
+  it("batch approval includes only checked videos waiting for the client, never trash or other steps", () => {
+    const items = [
+      { id: "a", status: "client_review" as const },
+      { id: "b", status: "client_review" as const },
+      { id: "unchecked", status: "client_review" as const },
+      { id: "trash", status: "client_review" as const, trashed_at: "2026-12-01" },
+      { id: "internal", status: "internal_review" as const },
+    ];
+    const batch = clientApprovalBatch(items, new Set(["a", "b", "trash", "internal"]));
+    expect(batch.map(i => i.id)).toEqual(["a", "b"]);
+    expect(batch.map(i => hibeNext(i.status, "approve"))).toEqual(["approved_client", "approved_client"]);
+  });
   it("statuses are in the agreed board order", () => {
     expect(VIDEO_STATUSES.map((s) => VIDEO_STATUS_LABEL[s])).toEqual([
       "Interne controle", "Feedback verwerken", "CapCut", "Mag naar klant",

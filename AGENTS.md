@@ -17,6 +17,7 @@
 - The HIBE Socials checklist (/hibe/socials) reads and writes the HIBE Review Hub social_* tables live via the admin-only socials-proxy function — one shared source so both sites always match; never copy that data locally.
 - Video's (review board) store files in Cloudflare R2, never Lovable storage: browser uploads multipart via presigned URLs from the r2-video function and plays via short-lived signed GETs — keeps multi-GB files off the backend.
 - Video status order and client visibility live in src/lib/videos.ts (tested); clients only change status via video_client_action() and never see internal comments (RLS).
+- HIBE batch approval selects active client-review items via clientApprovalBatch and reuses setVideoStatus; retain unsuccessful selections so partial failures can be retried.
 - App frame: pages render their title and single primary action through <PageHeader>/<PrimaryAction> (portals into the fixed top bar) instead of in-page headings — keeps the main button in the same place on every page.
 - Media Management (HIBE video's) is step-based: one page per status at /hibe/videos/stap/:step, overview /hibe/videos, review /hibe/videos/:id; trash = video_items.archived_at (no extra status).
 - Client-scope routes use :videoId for nested video pages so they never shadow /hibe/klant/:id.
