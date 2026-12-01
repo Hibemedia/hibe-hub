@@ -4,13 +4,17 @@ import { createChatSound } from "./chatSound";
 
 function setup(legacy = false, noContext = false) {
   const events = new EventTarget();
-  const state = { resumes: 0, sources: 0, tones: 0, plays: 0, blocked: false };
+  const state = { resumes: 0, sources: 0, tones: 0, plays: 0, blocked: false, resumeStalled: false, playbackStalled: false };
   class FakeContext {
     state = "suspended";
     sampleRate = 44100;
     currentTime = 0;
     destination = {};
-    async resume() { state.resumes++; this.state = "running"; }
+    async resume() {
+      state.resumes++;
+      if (state.resumeStalled) await new Promise<void>(() => {});
+      this.state = "running";
+    }
     createBuffer() { return {}; }
     createBufferSource() { return { connect() {}, start() { state.sources++; } }; }
     createOscillator() {
@@ -21,7 +25,11 @@ function setup(legacy = false, noContext = false) {
   class FakeAudio {
     muted = false;
     currentTime = 0;
-    async play() { if (state.blocked) throw new Error("NotAllowedError"); state.plays++; }
+    async play() {
+      if (state.blocked) throw new Error("NotAllowedError");
+      if (state.playbackStalled) await new Promise<void>(() => {});
+      state.plays++;
+    }
     pause() {}
   }
   const host = {
@@ -85,5 +93,22 @@ describe("chat sound browser compatibility", () => {
     cleanup();
     events.dispatchEvent(new Event("click"));
     expect(state.sources).toBe(0);
+  });
+  it("falls back when the browser never resolves resume", async () => {
+    const { engine, events, state } = setup();
+    state.resumeStalled = true;
+    events.dispatchEvent(new Event("click"));
+    expect(await engine.play(2000)).toBe(true);
+    expect(state.tones).toBe(0);
+    expect(state.plays).toBe(2);
+  });
+  it("allows future sounds after a stalled fallback", async () => {
+    const { engine, events, state } = setup(false, true);
+    events.dispatchEvent(new Event("click"));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    state.playbackStalled = true;
+    expect(await engine.play(2000)).toBe(false);
+    state.playbackStalled = false;
+    expect(await engine.play(2000)).toBe(true);
   });
 });

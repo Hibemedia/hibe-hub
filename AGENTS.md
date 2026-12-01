@@ -22,7 +22,7 @@
 - Client-scope routes use :videoId for nested video pages so they never shadow /hibe/klant/:id.
 - Edits (/hibe/edits) is admin-only montageplanning in the edits table; delivering reuses the r2-video flow (uploader_id = editor) and links edits.video_item_id — the Feedback label derives from that video's status, never stored.
 - Team chat (/hibe/chat) uses chat_rooms/chat_members/chat_messages with membership RLS via is_chat_member() (admin + member); one realtime subscription lives in NotificationBell (useChatLive) and chat alerts go to chat_notifications, not hibe_notifications (that table requires a client).
-- Chat sound uses a gesture-unlocked Web Audio engine with a local WAV fallback and resumes after browser interruptions; autoplay failures stay isolated from chat delivery.
+- Chat sound uses gesture-unlocked Web Audio with a local WAV fallback, bounded playback/resume attempts and interruption recovery; autoplay failures stay isolated from chat delivery.
 - "Bekijk als klant" (/hibe/als/:id) renders the client pages inside ViewAsProvider: the start_view_as() RPC checks admin server-side and writes view_as_log; pages read useViewAs() to stay read-only and to apply client visibility (isClientVisible) because admin RLS can read everything.
 - Shoot-day crew lives in moment_crew (admin-only RLS); clients get only first name + photo via client_moment_crew() and only when content_moments.show_crew_to_client — keeps roles and contact details private.
 - Profile photos are 256px PNGs in the private avatars bucket, stored on users.avatar_url as "storage:avatars/<uid>/..."; every avatar renders via <UserAvatar> (signed URL or fixed-colour initials) and names/photos come from visible_profiles() so clients see HIBE photos without reading users.

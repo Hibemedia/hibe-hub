@@ -12,8 +12,12 @@ export function createChatSound(host: SoundWindow) {
   let last = -Infinity;
   let pending = false;
 
+  const bounded = (operation: Promise<void>) => new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Audio playback timed out")), 1000);
+    operation.then(() => { clearTimeout(timer); resolve(); }, error => { clearTimeout(timer); reject(error); });
+  });
   const resume = async () => {
-    if (ctx && ctx.state !== "running" && ctx.state !== "closed") await ctx.resume();
+    if (ctx && ctx.state !== "running" && ctx.state !== "closed") await bounded(ctx.resume());
   };
   const recover = () => { if (unlocked) void resume().catch(() => {}); };
   const unlock = () => {
@@ -37,7 +41,7 @@ export function createChatSound(host: SoundWindow) {
         // Prime the HTML audio fallback within the same user gesture, silently.
         audio.muted = true;
         const primed = audio;
-        void primed.play().then(() => {
+        void bounded(primed.play()).then(() => {
           primed.pause();
           primed.currentTime = 0;
           primed.muted = false;
@@ -79,7 +83,7 @@ export function createChatSound(host: SoundWindow) {
           if (!audio) return false;
           audio.muted = false;
           audio.currentTime = 0;
-          await audio.play();
+          await bounded(audio.play());
         }
         last = now;
         return true;
