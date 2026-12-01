@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     const fullName = body.full_name ? String(body.full_name).slice(0, 200) : null;
     const role = body.role === "admin" ? "admin" : "client";
     const clientId = role === "client" ? (body.client_id ?? null) : null;
-    const ALLOWED = [/^https:\/\/hibe-hub\.lovable\.app$/, /^https:\/\/[a-z0-9-]+\.lovable\.app$/, /^https:\/\/[a-z0-9-]+\.lovableproject\.com$/, /^http:\/\/localhost(:\d+)?$/];
+    const ALLOWED = [/^https:\/\/(www\.)?hibespace\.com$/, /^https:\/\/hibe-hub\.lovable\.app$/, /^https:\/\/[a-z0-9-]+\.lovable\.app$/, /^https:\/\/[a-z0-9-]+\.lovableproject\.com$/, /^http:\/\/localhost(:\d+)?$/];
     let redirectTo: string | undefined;
     if (typeof body.redirect_to === "string") {
       try { const url = new URL(body.redirect_to); if (ALLOWED.some((r) => r.test(url.origin))) redirectTo = url.origin + url.pathname; } catch { /* ignore */ }
