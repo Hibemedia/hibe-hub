@@ -267,6 +267,51 @@ export type Database = {
         }
         Relationships: []
       }
+      client_invite_links: {
+        Row: {
+          client_id: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          max_uses: number
+          revoked_at: string | null
+          token: string
+          used_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          max_uses?: number
+          revoked_at?: string | null
+          token: string
+          used_count?: number
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          max_uses?: number
+          revoked_at?: string | null
+          token?: string
+          used_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_invite_links_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           archived_at: string | null
@@ -1524,6 +1569,7 @@ export type Database = {
           unread: number
         }[]
       }
+      claim_invite_link: { Args: { _token: string }; Returns: string }
       client_moment_crew: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1554,6 +1600,7 @@ export type Database = {
         Args: { _room: string; _user: string }
         Returns: boolean
       }
+      release_invite_link: { Args: { _token: string }; Returns: undefined }
       review_action: {
         Args: {
           _action: string

@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import GebruikersBeheer from "./pages/GebruikersBeheer";
 import ResetPassword from "./pages/ResetPassword";
+import InviteLink from "./pages/InviteLink";
 import Klanten from "./pages/Klanten";
 import HibeDashboard from "./pages/hibe/HibeDashboard";
 import HibeKlanten from "./pages/hibe/HibeKlanten";
@@ -63,6 +64,7 @@ const App = () => (
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/uitnodiging/:token" element={<InviteLink />} />
               <Route path="/home" element={<Navigate to="/" replace />} />
 
               <Route path="/hibe/als/:id" element={<ViewAsEnv />}>{clientPages}</Route>
