@@ -40,13 +40,13 @@ const queryClient = new QueryClient();
 const clientPages = (
   <>
     <Route index element={<Dashboard />} />
-    <Route path="performance" element={<FullClientOnly><Performance /></FullClientOnly>} />
-    <Route path="planning" element={<FullClientOnly><Planning /></FullClientOnly>} />
+    <Route path="performance" element={<FullClientOnly feature="performance"><Performance /></FullClientOnly>} />
+    <Route path="planning" element={<FullClientOnly feature="planning"><Planning /></FullClientOnly>} />
     <Route path="video-approval" element={<Navigate to="../videos" relative="path" replace />} />
     <Route path="content-moments" element={<ContentMoments />} />
     <Route path="scripts" element={<Scripts />} />
     <Route path="branding" element={<Branding />} />
-    <Route path="medals" element={<FullClientOnly><Medals /></FullClientOnly>} />
+    <Route path="medals" element={<FullClientOnly feature="medals"><Medals /></FullClientOnly>} />
     <Route path="videos" element={<ClientVideos />} />
     <Route path="videos/:videoId" element={<ClientReview />} />
   </>

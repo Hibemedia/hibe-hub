@@ -11,7 +11,7 @@ import { FrameTopBar, ClientScopeBar } from "@/components/TopBar";
 import { PageHeaderProvider } from "@/components/PageHeader";
 import { HibbyFloat } from "@/components/HibbyFloat";
 import { PageTransition } from "@/components/PageTransition";
-import { useBase } from "@/lib/paths";
+import { LockedFeature, type LockedKey } from "@/components/LockedFeature";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 const Loading = () => <div className="p-6 text-sm text-muted-foreground">Laden…</div>;
@@ -99,10 +99,9 @@ export function ViewAsEnv() {
   );
 }
 
-/** Video-only clients (HIBE doesn't post for them) never see statistics pages; send them to Video's. */
-export function FullClientOnly({ children }: { children: JSX.Element }) {
+/** Video-only clients (HIBE doesn't post for them) see these pages locked: a preview of what a larger package offers. */
+export function FullClientOnly({ feature, children }: { feature: LockedKey; children: JSX.Element }) {
   const { client } = useClient();
-  const base = useBase();
-  if (client?.video_only) return <Navigate to={`${base}/videos`} replace />;
+  if (client?.video_only) return <LockedFeature feature={feature} />;
   return children;
 }

@@ -1,7 +1,7 @@
 import hibeLogoUrl from "@/assets/hibe-logo.png";
 const hibeLogo = { url: hibeLogoUrl };
 import { useState } from "react";
-import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, type LucideIcon } from "lucide-react";
+import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, Lock, type LucideIcon } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -18,8 +18,9 @@ import { useUnread } from "@/hooks/useChat";
 import { useViewAs, ReadOnlyTip } from "@/context/ViewAs";
 import { useBase } from "@/lib/paths";
 import { User } from "lucide-react";
+import { LOCKED_URLS } from "@/components/LockedFeature";
 
-type Item = { title: string; url: string; icon: LucideIcon; prefix?: string };
+type Item = { title: string; url: string; icon: LucideIcon; prefix?: string; locked?: boolean };
 export const CLIENT_MENU: Item[] = [
   { title: "Home", url: "/", icon: Home },
   { title: "Video's", url: "/videos", icon: Film, prefix: "/videos/" },
@@ -30,8 +31,6 @@ export const CLIENT_MENU: Item[] = [
   { title: "Scripts", url: "/scripts", icon: FileText },
   { title: "Branding & Archief", url: "/branding", icon: Archive },
 ];
-/** Klanten waarvoor HIBE niet post: alleen video's goedkeuren/downloaden, geen cijfers. */
-export const VIDEO_ONLY_URLS = ["/", "/videos", "/content-moments", "/scripts", "/branding"];
 const HIBE_MENU: Item[] = [
   { title: "Dashboard", url: "/hibe", icon: LayoutGrid },
   { title: "Media", url: "/hibe/videos", icon: Film, prefix: "/hibe/videos" },
@@ -158,9 +157,9 @@ function SideLink({ item, collapsed, badge }: { item: Item; collapsed: boolean; 
     <NavLink to={item.url} end aria-label={collapsed ? item.title : undefined}
       className={cn("relative flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
         active ? "bg-lime/25 font-semibold text-foreground" : "text-foreground hover:bg-muted")}>
-      <item.icon className={cn("h-5 w-5 shrink-0", active && "text-lime-strong")} strokeWidth={1.8} />
-      {!collapsed && <span className="truncate">{item.title}</span>}
-      {!collapsed ? <Badge n={badge} /> : !!badge && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-lime" aria-label={`${badge} wachtend`} />}
+      <item.icon className={cn("h-5 w-5 shrink-0", active && "text-lime-strong", item.locked && !active && "text-muted-foreground")} strokeWidth={1.8} />
+      {!collapsed && <span className={cn("truncate", item.locked && "text-muted-foreground")}>{item.title}</span>}
+      {item.locked ? <Lock className={cn("h-3.5 w-3.5 shrink-0 text-muted-foreground", collapsed ? "absolute right-1.5 top-1.5 h-3 w-3" : "ml-auto")} aria-label="Niet in je pakket" /> : !collapsed ? <Badge n={badge} /> : !!badge && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-lime" aria-label={`${badge} wachtend`} />}
     </NavLink>
   );
   if (!collapsed) return link;
@@ -209,7 +208,8 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
   const viewAs = useViewAs();
   const base = useBase();
   const { client } = useClient();
-  const clientMenu = client?.video_only ? CLIENT_MENU.filter((i) => VIDEO_ONLY_URLS.includes(i.url)) : CLIENT_MENU;
+  // Video-only clients keep every tab; the ones outside their package move to the end with a lock.
+  const clientMenu = client?.video_only ? [...CLIENT_MENU.filter((i) => !LOCKED_URLS.includes(i.url)), ...CLIENT_MENU.filter((i) => LOCKED_URLS.includes(i.url)).map((i) => ({ ...i, locked: true }))] : CLIENT_MENU;
   const items = variant === "hibe" ? HIBE_MENU : clientMenu.map((i) => ({ ...i, url: i.url === "/" ? base || "/" : base + i.url, prefix: i.prefix ? base + i.prefix : undefined }));
   const settings: Item = variant === "hibe" ? { title: "Instellingen", url: "/hibe/instellingen", icon: Settings } : { title: "Mijn account", url: "/settings", icon: User };
   const { data: chatUnread = {} } = useUnread(variant === "hibe");
@@ -274,6 +274,7 @@ function BottomLink({ item, badge }: { item: Item; badge?: number }) {
     <NavLink to={item.url} end className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium", active ? "text-foreground" : "text-muted-foreground")}>
       <span className={cn("flex h-7 w-11 items-center justify-center rounded-md", active && "bg-lime/25 text-lime-strong")}><item.icon className="h-5 w-5" strokeWidth={1.8} /></span>
       <span className="max-w-full truncate">{short}</span>
+      {item.locked && <Lock className="absolute right-[calc(50%-22px)] top-2 h-3 w-3 text-muted-foreground" aria-label="Niet in je pakket" />}
       {!!badge && <span className="absolute right-[calc(50%-24px)] top-2 min-w-4 rounded-full bg-lime px-1 text-center text-[10px] font-bold leading-4 text-lime-foreground tabular">{badge}</span>}
     </NavLink>
   );
