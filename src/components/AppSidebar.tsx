@@ -5,7 +5,7 @@ import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Bui
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MEDIA_NAV, MEDIA_TRASH, MediaNavItem, isGroup, isMediaActive, mediaLeaves } from "@/lib/mediaNav";
+import { MEDIA_NAV, MediaNavItem, isMediaActive, mediaLeaves } from "@/lib/mediaNav";
 import { useQuery } from "@tanstack/react-query";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -102,15 +102,7 @@ function MediaGroup({ item, collapsed }: { item: Item; collapsed: boolean }) {
         <button onClick={toggle} aria-label={open ? "Stappen inklappen" : "Stappen uitklappen"} aria-expanded={open} className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none"><ChevronDown className={cn("h-4 w-4 transition-transform", !open && "-rotate-90")} /></button>
       </div>
       {open && (
-        <div className="ml-4 mt-0.5 flex flex-col gap-0.5 border-l border-border pl-2">
-          {MEDIA_NAV.map((e) => isGroup(e) ? (
-            <div key={e.title} role="group" aria-label={e.title} className="flex flex-col gap-0.5">
-              <p className="px-2 pb-0.5 pt-2 text-[11px] font-semibold text-muted-foreground">{e.title}</p>
-              <div className="ml-2 flex flex-col gap-0.5 border-l border-border pl-1.5">{e.children.map(leaf)}</div>
-            </div>
-          ) : leaf(e))}
-          <div className="mt-1 border-t border-border pt-1">{leaf(MEDIA_TRASH)}</div>
-        </div>
+        <div className="mt-0.5 flex flex-col gap-0.5 pl-9">{MEDIA_NAV.map(leaf)}</div>
       )}
     </div>
   );

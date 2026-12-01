@@ -131,7 +131,7 @@ describe("who did the CapCut", () => {
 });
 
 import { videoKind, kindFromParam, internalApproveTarget } from "./videos";
-import { MEDIA_NAV, isGroup, isMediaActive, feedbackUrl, stepUrl, mediaLeaves } from "./mediaNav";
+import { MEDIA_NAV, isMediaActive, feedbackUrl, stepUrl } from "./mediaNav";
 
 describe("edit or CapCut edit", () => {
   it("is a CapCut edit once a CapCut final exists, also after a later re-upload", () => {
@@ -158,19 +158,16 @@ describe("CapCut edit gets an internal check before the client", () => {
 });
 
 describe("Media menu order", () => {
-  it("follows the workflow: production, internal check, feedback, client, planned, archive", () => {
-    expect(MEDIA_NAV.map((e) => e.title)).toEqual(["Overzicht", "Productie & Edits", "Interne controle", "Feedback verwerken", "Ter controle bij klant", "Goedgekeurd / Ingepland", "Archief"]);
-    const groups = MEDIA_NAV.filter(isGroup).map((g) => g.children.map((c) => c.title));
-    expect(groups).toEqual([["Edits", "CapCut edits"], ["Feedback: Edits", "Feedback: CapCut"]]);
-    expect(mediaLeaves().at(-1)?.title).toBe("Prullenbak");
+  it("is one flat list in workflow order, with Prullenbak last", () => {
+    expect(MEDIA_NAV.map((e) => e.title)).toEqual(["Overzicht", "Productie & Edits", "Interne controle", "Feedback verwerken", "Ter controle bij klant", "Goedgekeurd / Ingepland", "Archief", "Prullenbak"]);
   });
-  it("marks only the matching feedback tab and covers both planned pages", () => {
-    const leaves = mediaLeaves();
-    const active = (path: string, search = "") => leaves.filter((l) => isMediaActive(l, path, search)).map((l) => l.title);
-    expect(active(stepUrl("feedback"))).toEqual(["Feedback: Edits"]);
-    expect(active(stepUrl("feedback"), "?soort=capcut")).toEqual(["Feedback: CapCut"]);
+  it("one item covers both pages of a pair, whichever tab is open", () => {
+    const active = (path: string, search = "") => MEDIA_NAV.filter((l) => isMediaActive(l, path, search)).map((l) => l.title);
+    expect(active("/hibe/edits")).toEqual(["Productie & Edits"]);
+    expect(active(stepUrl("approved_internal"))).toEqual(["Productie & Edits"]);
+    expect(active(stepUrl("feedback"))).toEqual(["Feedback verwerken"]);
+    expect(active(stepUrl("feedback"), "?soort=capcut")).toEqual(["Feedback verwerken"]);
     expect(feedbackUrl("capcut")).toContain("soort=capcut");
     expect(active(stepUrl("scheduled"))).toEqual(["Goedgekeurd / Ingepland"]);
-    expect(active(stepUrl("approved_client"))).toEqual(["Goedgekeurd / Ingepland"]);
   });
 });
