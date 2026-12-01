@@ -7,8 +7,7 @@ import { Tag } from "@/components/ui/tag";
 import { errorMessage } from "@/lib/functions";
 import { fmtStamp, fmtTime } from "@/lib/videos";
 import { toast } from "sonner";
-import { invokeVideo } from "@/lib/r2Upload";
-import { makeLightCopy, needsLightCopy } from "@/lib/lightVideo";
+import { prepareAiVideo } from "@/lib/aiCopy";
 
 export type AiSuggestion = { time_seconds: number; category: string; text: string };
 type Review = { id: string; status: string; summary: string | null; suggestions: AiSuggestion[]; error: string | null; created_at: string };
@@ -37,18 +36,7 @@ export function AiSuggestions({ versionId, versionNo, onSeek, onAdopt }: { versi
     setStarting(true);
     try {
       // Large videos: make a lighter copy in the browser first, so the AI can still watch the whole video.
-      const { data: ver, error: verError } = await supabase.from("video_versions").select("size_bytes").eq("id", versionId).maybeSingle();
-      if (verError) throw verError;
-      const light = needsLightCopy(ver?.size_bytes);
-      if (light) {
-        setShrink(0);
-        const { url } = await invokeVideo<{ url: string }>({ action: "play_url", version_id: versionId });
-        const copy = await makeLightCopy(url, setShrink);
-        const put = await invokeVideo<{ url: string }>({ action: "ai_copy_put", version_id: versionId });
-        const up = await fetch(put.url, { method: "PUT", body: copy });
-        if (!up.ok) throw new Error("De verkleinde video kon niet worden klaargezet.");
-        setShrink(null);
-      }
+      const light = await prepareAiVideo(versionId, setShrink);
       const { data, error } = await supabase.functions.invoke("video-ai-check", { body: { version_id: versionId, light } });
       if (error) throw new Error(await errorMessage(error));
       if (data?.error) throw new Error(data.error);

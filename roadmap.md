@@ -109,3 +109,6 @@
 - [ ] Video's boven 52 MB (ongeveer 7 van de 10 uploads): eerst automatisch een lichte kopie maken, zodat de AI die ook kan bekijken. Wacht op akkoord van de gebruiker.
 - [ ] AI-check vanzelf bij elke upload. Wacht op het oordeel van de gebruiker over de proef.
 - [x] Feedbackroute: opmerking in Interne controle zet video direct bij Feedback verwerken; verwerkte edit → CapCut → Interne controle (route getest met proefvideo, opmerking-stap niet aangeklikt om geen mail te sturen).
+
+## Captionsuggestie bij Goedgekeurd
+- [x] Tab Caption bij goedgekeurde/ingeplande video's: drie captions plus online opgezochte hashtags; ingelogd getest met een echte goedgekeurde video (starten, resultaat, kopiëren), build OK. Grote video (lichtere kopie) niet via dit tabblad getest.

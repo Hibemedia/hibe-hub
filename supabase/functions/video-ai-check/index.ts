@@ -5,14 +5,12 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { z } from 'npm:zod@3'
 import { streamChatCompletion, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.1.19'
 import type {} from '../_shared/ai-gateway/models.d.ts'
-import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
+import { toDataUrl, TooLarge, MAX_VIDEO_BYTES as MAX_BYTES } from '../_shared/videoDataUrl.ts'
 
 const URL_ = Deno.env.get('SUPABASE_URL')!
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 // light: the browser uploaded a smaller copy of a large video; watch that one instead of the original.
 const Body = z.object({ version_id: z.string().uuid(), light: z.boolean().optional() })
-// The model takes the video inline, not by link; this is the largest file the function can hold in memory and send.
-const MAX_BYTES = 52 * 1024 * 1024
 const CATEGORIES = ['ondertiteling', 'tekst', 'montage', 'geluid', 'beeld', 'stijl', 'overig'] as const
 
 const SCHEMA = {
@@ -33,27 +31,6 @@ Bekijk de hele video met beeld en geluid en geef concrete, controleerbare verbet
 Let op: spel- en typfouten in ondertiteling en titels (Nederlands en Engels), ondertiteling die niet gelijk loopt met wat er gezegd wordt of buiten beeld valt, haperende of te late cuts, zwarte of bevroren beelden, lange stiltes, geluid dat te hard, te zacht of ongelijk is, muziek die de stem overstemt, een zwakke eerste drie seconden, en afwijkingen van de CapCut-stijl van de klant.
 Regels: noem alleen wat je echt ziet of hoort, met het tijdstip in seconden. Verzin niets. Geen algemene tips, geen complimenten in de lijst. Maximaal 12 punten, de belangrijkste eerst op tijdstip. Is er niets aan te merken, geef dan een lege lijst.
 Schrijf kort en in het Nederlands. De samenvatting is één of twee zinnen met je totaalindruk.`
-
-/** Download and base64-encode piece by piece, so the whole file is never held in memory twice. */
-async function toDataUrl(url: string, mime: string) {
-  const file = await fetch(url)
-  if (!file.ok || !file.body) throw new Error(`download ${file.status}`)
-  const parts: string[] = [`data:${mime};base64,`]
-  let rest = new Uint8Array(0), total = 0
-  for await (const chunk of file.body) {
-    total += chunk.length
-    if (total > MAX_BYTES) throw new TooLarge()
-    const buf = new Uint8Array(rest.length + chunk.length)
-    buf.set(rest); buf.set(chunk, rest.length)
-    const whole = buf.length - (buf.length % 3) // base64 works in groups of 3 bytes
-    parts.push(encodeBase64(buf.subarray(0, whole)))
-    rest = buf.slice(whole)
-  }
-  if (rest.length) parts.push(encodeBase64(rest))
-  return parts.join('')
-}
-
-class TooLarge extends Error {}
 
 function errorText(e: unknown) {
   if (e instanceof TooLarge) return 'Deze video is ook na verkleinen te groot voor de AI-check.'

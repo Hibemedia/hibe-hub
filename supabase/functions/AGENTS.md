@@ -8,3 +8,4 @@
 
 - video-ai-check (admin only) lets a video-capable Gateway model watch one version via a short signed link and writes to video_ai_reviews in the background; AI suggestions never go into video_comments, so team and client feedback stay separate and clients cannot read them.
 - video-ai-check sends the video inline (the model rejects links) and is capped at 52 MB: 51 MB passed and 61 MB hit the function memory limit — raise the cap only after making a lighter copy of the video first.
+- video-caption (admin only) writes caption and hashtag suggestions to video_captions in two steps: a video-capable model describes the video, then a web-search model writes the captions — the video model cannot search and the search model cannot watch. Inline-video helpers shared with video-ai-check live in _shared/videoDataUrl.ts.

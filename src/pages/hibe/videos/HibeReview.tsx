@@ -20,7 +20,8 @@ import { startUpload } from "@/lib/uploadStore";
 import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, hibeNext, VIDEO_KIND_LABEL } from "@/lib/videos";
 import { feedbackUrl, internalUrl } from "@/lib/mediaNav";
 import { AiSuggestions, AiSuggestion } from "@/components/videos/AiSuggestions";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Hash } from "lucide-react";
+import { CaptionSuggestions } from "@/components/videos/CaptionSuggestions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const db = supabase as any;
+const CAPTION_STATUSES: VideoStatus[] = ["approved_client", "scheduled", "archived"];
 
 export default function HibeReview() {
   const { id } = useParams();
@@ -43,7 +45,7 @@ export default function HibeReview() {
   const { data: all = [] } = useItemComments(id);
   const player = useRef<PlayerHandle>(null);
   const file = useRef<HTMLInputElement>(null);
-  const [tab, setTab] = useState<"internal" | "client" | "ai">("internal");
+  const [tab, setTab] = useState<"internal" | "client" | "ai" | "caption">("internal");
   const [text, setText] = useState(""); const [stamp, setStamp] = useState<number | null>(null);
   const [side, setSide] = useState(() => localStorage.getItem("hibe.review.side") !== "0");
   const [busy, setBusy] = useState(false);
@@ -65,6 +67,9 @@ export default function HibeReview() {
   // CapCut-final: intern al goedgekeurd, dus hier alleen kijken — geen beoordelingsknoppen en geen opmerkingenpaneel.
   const quiet = item?.status === "approved_internal";
   const approveTarget = item ? hibeNext(item.status, "approve", kind) : null;
+  // Approved videos are about to be posted: that is where the caption suggestion lives, and it opens first.
+  const captionReady = !!item && CAPTION_STATUSES.includes(item.status);
+  useEffect(() => setTab(captionReady ? "caption" : "internal"), [id, captionReady]);
 
   const reload = () => { qc.invalidateQueries({ queryKey: ["video-item", id] }); qc.invalidateQueries({ queryKey: ["video-items"] }); qc.invalidateQueries({ queryKey: ["video-comments"] }); };
   const typing = (v: string) => {
@@ -166,15 +171,16 @@ export default function HibeReview() {
 
         {!quiet && (
         <aside className="hidden min-h-0 w-[360px] shrink-0 flex-col border-l border-border bg-card md:flex">
-          <div className="grid grid-cols-3 border-b border-border" role="tablist">
+          <div className={cn("grid border-b border-border", captionReady ? "grid-cols-4" : "grid-cols-3")} role="tablist">
             {(["internal", "client"] as const).map((t) => {
               const n = shown.filter((c) => (t === "internal" ? c.internal : !c.internal) && !c.resolved).length;
               return <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("flex h-11 items-center justify-center gap-1.5 text-sm font-medium", tab === t ? "border-b-2 border-foreground" : "text-muted-foreground")}>
                 {t === "internal" && <Lock className="h-3.5 w-3.5" aria-label="Niet zichtbaar voor klant" />}{t === "internal" ? "Intern" : "Klant"}<Tag className=" tabular">{n}</Tag></button>;
             })}
             <button role="tab" aria-selected={tab === "ai"} onClick={() => setTab("ai")} className={cn("flex h-11 items-center justify-center gap-1.5 text-sm font-medium", tab === "ai" ? "border-b-2 border-foreground" : "text-muted-foreground")}><Sparkles className="h-3.5 w-3.5" />AI</button>
+            {captionReady && <button role="tab" aria-selected={tab === "caption"} onClick={() => setTab("caption")} className={cn("flex h-11 items-center justify-center gap-1.5 text-sm font-medium", tab === "caption" ? "border-b-2 border-foreground" : "text-muted-foreground")}><Hash className="h-3.5 w-3.5" />Caption</button>}
           </div>
-          {tab === "ai" ? (version ? <AiSuggestions key={version.id} versionId={version.id} versionNo={version.version} onSeek={(t) => player.current?.seek(t)} onAdopt={adoptAi} /> : <p className="p-3 text-sm text-muted-foreground">Nog geen versie om te bekijken.</p>) : <>
+          {tab === "caption" ? (version ? <CaptionSuggestions key={item.id} itemId={item.id} versionId={version.id} /> : <p className="p-3 text-sm text-muted-foreground">Nog geen versie om te bekijken.</p>) : tab === "ai" ? (version ? <AiSuggestions key={version.id} versionId={version.id} versionNo={version.version} onSeek={(t) => player.current?.seek(t)} onAdopt={adoptAi} /> : <p className="p-3 text-sm text-muted-foreground">Nog geen versie om te bekijken.</p>) : <>
           {prev.length > 0 && <p className="border-b border-border px-4 py-2 text-xs"><b>{prev.filter((c) => c.resolved).length} van {prev.length}</b> opmerkingen uit de vorige versie verwerkt</p>}
           <ol className="min-h-0 space-y-2 overflow-y-auto p-3">
             {list.length === 0 && <li className="text-sm text-muted-foreground">{tab === "internal" ? "Nog geen interne opmerkingen. Begin te typen; de video pauzeert." : "Nog geen opmerkingen van de klant."}</li>}

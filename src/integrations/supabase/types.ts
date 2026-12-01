@@ -1187,6 +1187,64 @@ export type Database = {
           },
         ]
       }
+      video_captions: {
+        Row: {
+          captions: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          error: string | null
+          finished_at: string | null
+          hashtags: NonNullable<Json>
+          id: string
+          item_id: string
+          note: string | null
+          status: string
+          version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          captions?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          finished_at?: string | null
+          hashtags?: NonNullable<Json>
+          id?: string
+          item_id: string
+          note?: string | null
+          status?: string
+          version_id: string
+        }
+        Update: {
+          captions?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          finished_at?: string | null
+          hashtags?: NonNullable<Json>
+          id?: string
+          item_id?: string
+          note?: string | null
+          status?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_captions_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "video_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_captions_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "video_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       video_comments: {
         Row: {
           created_at: string
