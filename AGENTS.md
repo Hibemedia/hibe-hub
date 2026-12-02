@@ -51,3 +51,8 @@
 - Video-only clients keep every client tab: the ones outside their package (LOCKED_URLS in src/components/LockedFeature.tsx) show a lock and render <LockedFeature> via FullClientOnly instead of redirecting — an upsell preview, no data is loaded.
 - Edits page lists every active client (also without edits) whenever no editor/status/mine filter is set, each with its own add button — a new client must be able to get its first edit from the page.
 - Tenant safety: users.client_id/brandid change only via admins/server code (users_protect_tenant); definer tenant checks coalesce NULL to false.
+- Role helpers has_role/is_beheerder/is_chat_member are not callable by anon; is_beheerder and is_chat_member answer only about the caller (or for server code without a session) — no probing of other accounts.
+- A chat room's creator reaches it without membership only while it has no members (chat_room_claimable()) — leaving a room really removes access.
+- Private chat images and library previews load via useStorageBlobUrl (authenticated download, no signed link); downloads use a 60 s signed link — access ends when membership ends.
+- r2-video stores only allowed video types (limits.ts, tested), refuses a multipart upload larger than announced on 'complete', and signs the AI-copy PUT with fixed type and exact length.
+- metricool-proxy: everything except scheduledPosts is admin-only — agency-wide Metricool data never reaches a client session.

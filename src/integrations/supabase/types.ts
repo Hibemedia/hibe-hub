@@ -1562,6 +1562,7 @@ export type Database = {
         Returns: number
       }
       chat_open_dm: { Args: { _other: string }; Returns: string }
+      chat_room_claimable: { Args: { _room: string }; Returns: boolean }
       chat_unread: {
         Args: Record<PropertyKey, never>
         Returns: {

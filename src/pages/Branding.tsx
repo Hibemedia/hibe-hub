@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Download, Trash2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useStorageBlobUrl } from "@/hooks/useStorageBlobUrl";
 import { useClient } from "@/context/ClientContext";
 import { UserAuth } from "@/context/AuthContext.jsx";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,11 @@ const fmtSize = (b: number | null) => (b == null ? "" : b > 1e6 ? `${(b / 1e6).t
 const isImg = (f: LibFile) => (f.mime_type ?? "").startsWith("image/");
 const isPdf = (f: LibFile) => f.mime_type === "application/pdf";
 
+function LibThumb({ path }: { path: string }) {
+  const url = useStorageBlobUrl("library", path);
+  return url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <span className="h-full w-full animate-pulse bg-muted" />;
+}
+
 export default function Branding() {
   const { clientId, isAdmin, ready, client, refreshClients } = useClient();
   const viewAs = useViewAs();
@@ -39,31 +45,27 @@ export default function Branding() {
     queryFn: async () => {
       const { data, error } = await supabase.from("library_files").select("*").eq("client_id", clientId!).order("created_at", { ascending: false });
       if (error) throw error;
-      const files = (data ?? []) as LibFile[];
-      const thumbs = files.filter(isImg);
-      const urls: Record<string, string> = {};
-      if (thumbs.length) {
-        const { data: s } = await supabase.storage.from("library").createSignedUrls(thumbs.map((f) => f.storage_path), 3600);
-        thumbs.forEach((f, i) => { if (s?.[i]?.signedUrl) urls[f.id] = s[i].signedUrl; });
-      }
-      return { files, urls };
+      return { files: (data ?? []) as LibFile[] };
     },
   });
   const files = data?.files ?? [];
   const shown = cat === "all" ? files : files.filter((f) => f.category === cat);
 
   const open = async (f: LibFile) => {
-    const { data } = await supabase.storage.from("library").createSignedUrl(f.storage_path, 3600);
-    if (data?.signedUrl) setPreview({ f, url: data.signedUrl });
+    // Loaded with the signed-in session instead of a shareable link.
+    const { data, error } = await supabase.storage.from("library").download(f.storage_path);
+    if (error || !data) return toast.error("Openen lukt niet");
+    setPreview({ f, url: URL.createObjectURL(data) });
   };
   const download = async (f: LibFile) => {
-    const { data, error } = await supabase.storage.from("library").createSignedUrl(f.storage_path, 300, { download: f.file_name });
+    const { data, error } = await supabase.storage.from("library").createSignedUrl(f.storage_path, 60, { download: f.file_name });
     if (error || !data) return toast.error("Downloaden lukt niet");
     window.location.href = data.signedUrl;
   };
   const remove = async (f: LibFile) => {
     if (!confirm(`"${f.file_name}" verwijderen?`)) return;
     await supabase.storage.from("library").remove([f.storage_path]);
+    qc.removeQueries({ queryKey: ["storage-blob", "library", f.storage_path] });
     const { error } = await supabase.from("library_files").delete().eq("id", f.id);
     if (error) return toast.error(error.message);
     toast.success("Bestand verwijderd");
@@ -98,7 +100,7 @@ export default function Branding() {
           {shown.map((f) => (
             <li key={f.id} className="flex flex-col gap-3 rounded-lg bg-card p-3">
               <button onClick={() => (isImg(f) || isPdf(f) ? open(f) : download(f))} className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md bg-muted text-sm font-semibold uppercase text-muted-foreground" aria-label={`Bekijk ${f.file_name}`}>
-                {data?.urls[f.id] ? <img src={data.urls[f.id]} alt="" loading="lazy" className="h-full w-full object-cover" /> : (f.file_name.split(".").pop() ?? "bestand")}
+                {isImg(f) ? <LibThumb path={f.storage_path} /> : (f.file_name.split(".").pop() ?? "bestand")}
               </button>
               <div className="px-1">
                 <p className="truncate font-semibold" title={f.file_name}>{f.file_name}</p>
@@ -115,7 +117,7 @@ export default function Branding() {
       )}
 
       {preview && (
-        <Dialog open onOpenChange={(o) => !o && setPreview(null)}>
+        <Dialog open onOpenChange={(o) => { if (!o) { URL.revokeObjectURL(preview.url); setPreview(null); } }}>
           <DialogContent className="max-w-4xl">
             <DialogHeader><DialogTitle className="truncate pr-6">{preview.f.file_name}</DialogTitle></DialogHeader>
             {isPdf(preview.f)

@@ -14,8 +14,8 @@ export async function prepareAiVideo(versionId: string, onProgress: (p: number |
   try {
     const { url } = await invokeVideo<{ url: string }>({ action: "play_url", version_id: versionId });
     const copy = await makeLightCopy(url, onProgress);
-    const put = await invokeVideo<{ url: string }>({ action: "ai_copy_put", version_id: versionId });
-    const up = await fetch(put.url, { method: "PUT", body: copy });
+    const put = await invokeVideo<{ url: string; content_type: string }>({ action: "ai_copy_put", version_id: versionId, size: copy.size });
+    const up = await fetch(put.url, { method: "PUT", body: copy, headers: { "Content-Type": put.content_type } });
     if (!up.ok) throw new Error("De verkleinde video kon niet worden klaargezet.");
   } finally { onProgress(null); }
   return true;

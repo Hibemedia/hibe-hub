@@ -18,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useStorageBlobUrl } from "@/hooks/useStorageBlobUrl";
 
 const db = supabase as any;
 const HIBBY_ID = "00000000-0000-4000-8000-00000000b1bb";
@@ -116,11 +117,17 @@ function Section({ title, onAdd, addLabel, children }: { title: string; onAdd: (
 }
 
 function ChatImage({ path }: { path: string }) {
-  const { data: url } = useQuery({ queryKey: ["chat-image", path], staleTime: 50 * 60_000, queryFn: async () => (await supabase.storage.from("chat-images").createSignedUrl(path, 3600)).data?.signedUrl ?? null });
+  // No long-lived links: images load with the signed-in session, other files get a one-minute link on click.
+  const url = useStorageBlobUrl("chat-images", path, isImagePath(path));
+  const download = async () => {
+    const { data, error } = await supabase.storage.from("chat-images").createSignedUrl(path, 60, { download: fileNameOf(path) });
+    if (error || !data) return toast.error("Downloaden lukt niet");
+    window.location.href = data.signedUrl;
+  };
   if (!isImagePath(path)) return (
-    <a href={url ?? undefined} download={fileNameOf(path)} target="_blank" rel="noreferrer" className="mt-1 flex max-w-sm items-center gap-3 rounded-md border border-border bg-card px-3 py-2 text-sm hover:bg-muted">
+    <button type="button" onClick={download} className="mt-1 flex max-w-sm items-center gap-3 rounded-md border border-border bg-card px-3 py-2 text-left text-sm hover:bg-muted">
       <FileText className="h-5 w-5 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1 truncate font-medium">{fileNameOf(path)}</span><Download className="h-4 w-4 shrink-0 text-muted-foreground" />
-    </a>
+    </button>
   );
   if (!url) return <div className="h-40 w-56 animate-pulse rounded-md bg-muted" />;
   return <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Afbeelding" className="mt-1 max-h-72 max-w-full rounded-md border border-border object-contain" /></a>;

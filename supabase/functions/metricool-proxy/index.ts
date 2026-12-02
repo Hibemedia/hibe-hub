@@ -80,6 +80,14 @@ Deno.serve(async (req) => {
       }).sort((a, b) => String(a.date).localeCompare(String(b.date)));
       return new Response(JSON.stringify({ posts }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+    // Everything below reads agency-wide Metricool data: HIBE staff only.
+    const { data: isAdmin } = await callerClient.rpc("has_role", { _user_id: user.id, _role: "admin" });
+    if (!isAdmin) {
+      return new Response(JSON.stringify({ error: "Geen toegang" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const buildEndpoint = ENDPOINTS[apiDef];
     if (!buildEndpoint) {
       return new Response(JSON.stringify({ error: `Unknown apiDef: ${apiDef}` }), {

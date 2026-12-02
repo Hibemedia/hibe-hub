@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { uploadTarget } from "./target.ts";
+import { videoType, AI_COPY_MAX, AI_COPY_TYPE } from "./limits.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { AwsClient } from "npm:aws4fetch@1.0.20";
 import { z } from "npm:zod@3";
@@ -18,7 +19,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("play_url"), version_id: uuid, download: z.boolean().optional() }),
   z.object({ action: z.literal("delete_item"), item_id: uuid }),
   // Lighter copy of a large video for the AI-check: the browser makes it and uploads it here.
-  z.object({ action: z.literal("ai_copy_put"), version_id: uuid }),
+  z.object({ action: z.literal("ai_copy_put"), version_id: uuid, size: z.number().int().positive().max(AI_COPY_MAX) }),
   z.object({ action: z.literal("ai_copy_url"), version_id: uuid }),
 ]);
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -30,17 +31,18 @@ function r2() {
 }
 const aiCopyKey = (versionId: string) => `ai-copies/${versionId}.mp4`;
 const enc = (k: string) => k.split("/").map(encodeURIComponent).join("/");
-async function presign(method: string, key: string, params: Record<string, string> = {}, expires = 21600) {
+// `headers` are signed into the URL: storage refuses a request that sends a different type or length.
+async function presign(method: string, key: string, params: Record<string, string> = {}, expires = 21600, headers?: Record<string, string>) {
   const { aws, base } = r2();
   const u = new URL(`${base}/${enc(key)}`);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   u.searchParams.set("X-Amz-Expires", String(expires));
-  const s = await aws.sign(new Request(u, { method }), { aws: { signQuery: true } });
+  const s = await aws.sign(new Request(u, { method, headers }), { aws: { signQuery: true, allHeaders: !!headers } });
   return s.url;
 }
-async function call(method: string, key: string, query = "", body?: string, allowMissing = false) {
+async function call(method: string, key: string, query = "", body?: string, allowMissing = false, headers?: Record<string, string>) {
   const { aws, base } = r2();
-  const res = await aws.fetch(`${base}/${enc(key)}${query}`, { method, body });
+  const res = await aws.fetch(`${base}/${enc(key)}${query}`, { method, body, headers });
   const text = await res.text();
   if (!res.ok && !(allowMissing && res.status === 404 && /NoSuchKey|NoSuchUpload/.test(text))) throw new Error(`Opslag gaf fout ${res.status}: ${text.slice(0, 300)}`);
   return text;
@@ -71,6 +73,9 @@ Deno.serve(async (req) => {
 
 
     if (b.action === "create") {
+      // Only video files: the stored type is chosen here, never taken from the browser.
+      const type = videoType(b.file_name, b.mime);
+      if (!type) return json({ error: "Alleen videobestanden (mp4, mov, m4v, webm, mkv, avi) kunnen worden geüpload" }, 400);
       let itemId = b.item_id, clientId = b.client_id;
       const uploader = b.uploader_id ?? u.user.id;
       if (itemId) {
@@ -86,10 +91,10 @@ Deno.serve(async (req) => {
       const version = (last?.version ?? 0) + 1;
       const safe = b.file_name.replace(/[^\w.\-]+/g, "_").slice(-120);
       const key = `${clientId}/${itemId}/v${version}-${crypto.randomUUID().slice(0, 8)}-${safe}`;
-      const xml = await call("POST", key, "?uploads");
+      const xml = await call("POST", key, "?uploads", undefined, false, { "content-type": type });
       const uploadId = xml.match(/<UploadId>([^<]+)<\/UploadId>/)?.[1];
       if (!uploadId) throw new Error("Upload kon niet starten");
-      const { data: ver, error } = await admin.from("video_versions").insert({ item_id: itemId, version, r2_key: key, file_name: b.file_name, size_bytes: b.size, mime_type: b.mime ?? null, upload_id: uploadId, uploaded_by: uploader }).select("id").single();
+      const { data: ver, error } = await admin.from("video_versions").insert({ item_id: itemId, version, r2_key: key, file_name: b.file_name, size_bytes: b.size, mime_type: type, upload_id: uploadId, uploaded_by: uploader }).select("id").single();
       if (error) throw error;
       return json({ item_id: itemId, version_id: ver.id, version, ...(await signAll(key, uploadId, b.size)) });
     }
@@ -98,7 +103,9 @@ Deno.serve(async (req) => {
 
     if (b.action === "ai_copy_put" || b.action === "ai_copy_url") {
       if (!ver || ver.upload_status !== "ready") return json({ error: "Video niet gevonden" }, 404);
-      return json({ url: await presign(b.action === "ai_copy_put" ? "PUT" : "GET", aiCopyKey(ver.id), {}, 900) });
+      if (b.action === "ai_copy_url") return json({ url: await presign("GET", aiCopyKey(ver.id), {}, 900) });
+      // The upload link only accepts an mp4 of exactly the announced size (capped at what the AI-check can read).
+      return json({ url: await presign("PUT", aiCopyKey(ver.id), {}, 900, { "content-type": AI_COPY_TYPE, "content-length": String(b.size) }), content_type: AI_COPY_TYPE });
     }
     if (b.action === "sign_parts") {
       // Stale resume (upload deleted or already finished): tell the browser to start fresh.
@@ -112,6 +119,16 @@ Deno.serve(async (req) => {
     }
     if (b.action === "complete") {
       if (!ver || ver.upload_status !== "uploading") return json({ error: "Upload niet gevonden" }, 404);
+      // The uploaded bytes may not exceed the size announced (and capped) at the start: otherwise the upload is thrown away.
+      const listed = await call("GET", ver.r2_key, `?uploadId=${encodeURIComponent(ver.upload_id)}&max-parts=10000`);
+      const stored = [...listed.matchAll(/<Size>(\d+)<\/Size>/g)].reduce((n, m) => n + Number(m[1]), 0);
+      if (stored > Math.min(Number(ver.size_bytes ?? 0), MAX)) {
+        await call("DELETE", ver.r2_key, `?uploadId=${encodeURIComponent(ver.upload_id)}`, undefined, true);
+        await admin.from("video_versions").delete().eq("id", ver.id);
+        const { count } = await admin.from("video_versions").select("id", { count: "exact", head: true }).eq("item_id", ver.item_id);
+        if (!count) await admin.from("video_items").delete().eq("id", ver.item_id);
+        return json({ error: "Het geüploade bestand is groter dan opgegeven; de upload is verwijderd" }, 400);
+      }
       const parts = [...b.parts].sort((a, c) => a.PartNumber - c.PartNumber).map((x) => `<Part><PartNumber>${x.PartNumber}</PartNumber><ETag>${x.ETag.replace(/[<>&]/g, "")}</ETag></Part>`).join("");
       await call("POST", ver.r2_key, `?uploadId=${encodeURIComponent(ver.upload_id)}`, `<CompleteMultipartUpload>${parts}</CompleteMultipartUpload>`);
       // A version uploaded in the CapCut step (approved_internal) is marked as CapCut work and gets an internal check before it goes to the client.
