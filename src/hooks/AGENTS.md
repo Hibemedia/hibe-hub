@@ -1,0 +1,1 @@
+- Private chat images and library previews load via useStorageBlobUrl (authenticated download, no signed link); downloads use a 60 s signed link — access ends when membership ends.
