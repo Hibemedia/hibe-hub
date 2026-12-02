@@ -1,6 +1,6 @@
 // @ts-ignore bun types not installed in app tsconfig
 import { describe, expect, it } from "bun:test";
-import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialLinkStatus, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
+import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialLinkStatus, autoWeekItems, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
 describe("socials", () => {
   it("monday of a sunday is the previous monday", () => expect(ymd(mondayOf(new Date(2026, 10, 15)))).toBe("2026-11-09"));
   it("monday of a monday is itself", () => expect(ymd(mondayOf(new Date(2026, 10, 9)))).toBe("2026-11-09"));
@@ -119,5 +119,18 @@ describe("socials", () => {
     expect(filterPickableVideos(all, "", names, "Banaan").map((v) => v.id)).toEqual(["v2"]);
     expect(filterPickableVideos(all, "reel", names, "Banaan")).toEqual([]);
     expect(filterPickableVideos(all, "", names, "banaan ").map((v) => v.id)).toEqual(["v2"]);
+  });
+  it("weekly clients count videos automatically in the week they went to the client", () => {
+    const hibe = [{ id: "h1", name: "Rocketshot" }, { id: "h2", name: "Nargis" }];
+    const vids = [
+      { id: "a", client_id: "h1", title: "A", status: "approved_client", client_review_at: "2026-11-26T10:00:00" },
+      { id: "b", client_id: "h1", title: "B", status: "client_review", client_review_at: "2026-11-29T23:00:00" },
+      { id: "c", client_id: "h1", title: "C", status: "feedback", client_review_at: "2026-11-24T09:00:00" },
+      { id: "d", client_id: "h1", title: "D", status: "archived", client_review_at: "2026-11-30T09:00:00" },
+      { id: "e", client_id: "h2", title: "E", status: "scheduled", client_review_at: "2026-11-26T10:00:00" },
+    ];
+    const items = autoWeekItems({ name: "Rocketshot (niet inplannen)" }, "2026-11-23", vids, hibe);
+    expect(items.map((i) => [i.videoId, i.status])).toEqual([["a", "scheduled"], ["b", "client_check"], ["c", "in_progress"]]);
+    expect(autoWeekItems({ name: "Onbekend" }, "2026-11-23", vids, hibe)).toEqual([]);
   });
 });

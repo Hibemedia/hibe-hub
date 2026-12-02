@@ -6,10 +6,11 @@ import { Section, EmptyState } from "@/components/StatsOverview";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useVideoItems } from "@/hooks/useVideos";
 import { cn } from "@/lib/utils";
+import { useClient } from "@/context/ClientContext";
 import { openChecklistRows } from "@/lib/dashboard-view";
 import { Button } from "@/components/ui/button";
 import {
-  callSocials, cellCls, socialPreviewRows, statusOf, useSocialVideoLinks, useSocialEdits, weekDates,
+  callSocials, cellCls, socialPreviewRows, autoWeekItems, useDeliveredVideos, statusOf, useSocialVideoLinks, useSocialEdits, weekDates,
   type Post, type SClient, type Week,
 } from "@/lib/socials";
 
@@ -26,13 +27,15 @@ export function SocialsChecklistPreview({ className }: { className?: string }) {
   const { data: links = [] } = useSocialVideoLinks();
   const { data: videos = [] } = useVideoItems();
   const { data: edits = [] } = useSocialEdits();
+  const { data: delivered = [] } = useDeliveredVideos();
+  const { clients: hibeClients } = useClient();
   const p = useMemo(
     () => {
-      const all = socialPreviewRows(data?.clients ?? [], data?.posts ?? [], data?.weeks ?? [], links, videos, ds, ds[0], Number.MAX_SAFE_INTEGER, edits);
+      const all = socialPreviewRows(data?.clients ?? [], data?.posts ?? [], data?.weeks ?? [], links, videos, ds, ds[0], Number.MAX_SAFE_INTEGER, edits, (c, ws) => autoWeekItems(c, ws, delivered, hibeClients));
       const open = openChecklistRows(all.rows);
       return { ...all, rows: open.slice(0, MAX_ROWS), hidden: Math.max(0, open.length - MAX_ROWS) };
     },
-    [data, links, videos, edits, ds],
+    [data, links, videos, edits, ds, delivered, hibeClients],
   );
 
   return (

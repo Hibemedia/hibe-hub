@@ -51,11 +51,45 @@ export function isoWeek(d: Date): number {
 
 export type SClient = { id: string; name: string; abbreviation: string; category: string; is_active: boolean; tracking_mode: string; weekly_target: number };
 export type Post = { client_id: string; post_date: string; status: PostStatus; note: string | null; title: string | null };
-export type Item = { id: string; title: string; status: PostStatus; note: string };
+export type Item = { id: string; title: string; status: PostStatus; note: string; videoId?: string };
 export type Week = { client_id: string; week_start: string; count: number; items: Item[] | null };
 
 /** Weekly videos: stored items, or the legacy count of already delivered ones. */
 export const weekItems = (w?: Week): Item[] => w?.items?.length ? w.items : Array.from({ length: w?.count ?? 0 }, (_, i) => ({ id: `legacy-${i}`, title: "", status: "scheduled" as PostStatus, note: "" }));
+
+/** Videos that have been sent to the client, the source for the automatic "Afleveren" count. */
+export type DeliveredVideo = { id: string; client_id: string; title: string; status: string; client_review_at: string };
+
+/** The checklist and Video's keep their own client ids; names match once a trailing note like "(niet inplannen)" is dropped. */
+export const socialNameKey = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+
+/**
+ * Automatic items of a weekly-tracked client: its videos count in the week they first went
+ * to the client and read as delivered once the client approved them. Derived at read time, never stored.
+ */
+export function autoWeekItems(c: Pick<SClient, "name">, weekStart: string, videos: DeliveredVideo[], hibeClients: { id: string; name: string }[]): Item[] {
+  const key = socialNameKey(c.name);
+  const ids = new Set(hibeClients.filter((h) => socialNameKey(h.name) === key).map((h) => h.id));
+  if (ids.size === 0) return [];
+  return videos
+    .filter((v) => ids.has(v.client_id) && v.client_review_at && ymd(mondayOf(new Date(v.client_review_at))) === weekStart)
+    .map((v) => ({
+      id: `auto-${v.id}`, videoId: v.id, title: v.title, note: "",
+      status: (v.status === "approved_client" || v.status === "scheduled" || v.status === "archived" ? "scheduled" : v.status === "client_review" ? "client_check" : "in_progress") as PostStatus,
+    }));
+}
+
+export function useDeliveredVideos() {
+  return useQuery({
+    queryKey: ["social-delivered-videos"],
+    refetchInterval: 30000,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("video_items").select("id,client_id,title,status,client_review_at").not("client_review_at", "is", null).is("trashed_at", null);
+      if (error) throw error;
+      return (data ?? []) as DeliveredVideo[];
+    },
+  });
+}
 
 /** Cell colours, shared by the checklist page and the dashboard card. Same soft pastels as Review Hub. */
 export const cellCls = (s: PostStatus) =>
@@ -164,12 +198,13 @@ export function socialPreviewRows(
   weekFrom: string,
   limit: number,
   edits: SocialEdit[] = [],
+  auto: (c: SClient, weekStart: string) => Item[] = () => [],
 ): { rows: PreviewRow[]; hidden: number; done: number; planned: number } {
   const rows = clients.filter((c) => c.is_active).map((c) => {
     let cells: PreviewCell[];
     if (c.tracking_mode === "weekly") {
       const w = weeks.find((x) => x.client_id === c.id && x.week_start === weekFrom);
-      const items = weekItems(w);
+      const items = [...auto(c, weekFrom), ...weekItems(w)];
       cells = [...items.map((it) => ({ date: weekFrom, status: it.status, linked: false })),
         ...Array.from({ length: Math.max(0, c.weekly_target - items.length) }, () => ({ date: weekFrom, status: "none" as PostStatus, linked: false }))];
     } else {

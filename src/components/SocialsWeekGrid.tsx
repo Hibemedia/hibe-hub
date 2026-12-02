@@ -4,6 +4,7 @@ import { Tag } from "@/components/ui/tag";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Link2, Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EmptyState } from "@/components/StatsOverview";
@@ -15,7 +16,7 @@ import { cn } from "@/lib/utils";
 import {
   Item, Post, PostStatus, SClient, STATUSES, WEEKLY, Week,
   callSocials, cellCls, isoWeek, linkSocialVideo, linkSocialEdit, mondayOf, monthWeeks, statusOf, unlinkSocialVideo,
-  useSocialVideoLinks, useSocialEdits, socialLinkStatus, weekDates, weekItems, ymd,
+  useSocialVideoLinks, useSocialEdits, socialLinkStatus, weekDates, weekItems, ymd, autoWeekItems, useDeliveredVideos,
 } from "@/lib/socials";
 
 const DAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
@@ -74,6 +75,10 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
   const { data: links = [] } = useSocialVideoLinks();
   const { data: videos = [] } = useVideoItems();
   const { data: edits = [] } = useSocialEdits();
+  const { data: delivered = [] } = useDeliveredVideos();
+  /** Automatic items (videos sent to the client that week) followed by the hand-made ones. */
+  const autoFor = (c: SClient, ws: string) => autoWeekItems(c, ws, delivered, hibeClients);
+  const allItems = (c: SClient, ws: string) => [...autoFor(c, ws), ...weekItems(weeks.get(`${c.id}_${ws}`))];
 
   const posts = useMemo(() => new Map((data?.posts ?? []).map((p) => [`${p.client_id}_${p.post_date}`, p])), [data]);
   const weeks = useMemo(() => new Map((data?.weeks ?? []).map((w) => [`${w.client_id}_${w.week_start}`, w])), [data]);
@@ -127,7 +132,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
   const progress = (c: SClient): [number, number] => {
     if (c.tracking_mode === "weekly") {
       const ws = view === "week" ? [from] : rangeWeeks;
-      const done = ws.reduce((n, w) => n + weekItems(weeks.get(`${c.id}_${w}`)).filter((i) => i.status === "scheduled").length, 0);
+      const done = ws.reduce((n, w) => n + allItems(c, w).filter((i) => i.status === "scheduled").length, 0);
       return [done, c.weekly_target * ws.length];
     }
     const sts = dates.map((d) => effStatus(c.id, d));
@@ -206,14 +211,31 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
     );
   };
 
-  /** Week view: the editable item slots of a weekly-tracked client. */
+  /** Week view: automatic videos first (read-only, open the video), then the editable hand-made slots. */
   const weekBar = (c: SClient) => {
+    const auto = autoFor(c, from);
     const items = weekItems(weeks.get(`${c.id}_${from}`));
-    const slots = Math.max(c.weekly_target, items.length);
+    const slots = Math.max(c.weekly_target, auto.length + items.length);
+    const fresh = (patch: Partial<Item>): Item => ({ id: crypto.randomUUID(), title: "", status: "in_progress", note: "", ...patch });
+    /** Change slot idx; an empty slot becomes a new item. */
+    const patchItem = (idx: number, patch: Partial<Item>) =>
+      saveWeek(c.id, from, idx < items.length ? items.map((v, j) => j === idx ? { ...v, ...patch } : v) : [...items, fresh(patch)]);
     return (
       <td colSpan={7} className="border border-border p-0">
         <div className="grid" style={{ gridTemplateColumns: `repeat(${slots + 1}, minmax(0, 1fr))` }}>
-          {Array.from({ length: slots }, (_, idx) => {
+          {auto.map((it) => {
+            const st = statusOf(it.status);
+            return (
+              <Link key={it.id} to={`/hibe/videos/${it.videoId}`}
+                title={`${it.title} — ${it.status === "scheduled" ? "Afgeleverd" : st.label} (automatisch uit Media)`}
+                className={cn("relative flex h-9 w-full min-w-0 flex-col items-center justify-center font-bold leading-none transition hover:brightness-95", cellCls(it.status))}>
+                <span>{st.symbol}</span>
+                <span className="mt-0.5 max-w-full truncate px-1 text-[8px] font-medium opacity-80">{it.title}</span>
+                <Link2 className="absolute right-0.5 top-0.5 h-2.5 w-2.5" aria-hidden />
+              </Link>
+            );
+          })}
+          {Array.from({ length: slots - auto.length }, (_, idx) => {
             const it = items[idx];
             const st = it ? statusOf(it.status) : null;
             const k = `week_${c.id}_${idx}`;
@@ -222,8 +244,9 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
                 <PopoverTrigger asChild>
                   <button
                     title={it ? `${it.title || "Video"} — ${st?.label}` : "Video toevoegen"}
+                    aria-label={it ? `${c.name} video ${auto.length + idx + 1}: ${st?.label}` : `${c.name} video ${auto.length + idx + 1}: leeg`}
                     onClick={() => setMenu(k)}
-                    className={cn("relative flex h-9 w-full flex-col items-center justify-center leading-none transition hover:brightness-95",
+                    className={cn("relative flex h-9 w-full min-w-0 flex-col items-center justify-center leading-none transition hover:brightness-95",
                       it ? cn("font-bold", cellCls(it.status)) : "bg-background/50")}>
                     {it ? (
                       <>
@@ -234,30 +257,30 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-72 space-y-3">
-                  <p className="text-sm font-semibold">{c.name} · video {idx + 1}</p>
+                  <p className="text-sm font-semibold">{c.name} · video {auto.length + idx + 1}</p>
                   <div className="overflow-hidden rounded-md border border-border">
                     {WEEKLY.map((s) => { const x = statusOf(s); return (
-                      <button key={s} onClick={() => saveWeek(c.id, from, items.map((v, j) => j === idx ? { ...v, status: s } : v))}
+                      <button key={s} onClick={() => { patchItem(idx, { status: s }); if (!it) setMenu(null); }}
                         className={cn("flex w-full items-center gap-2 border-l-4 px-3 py-2 text-left text-sm transition hover:bg-muted/60", statusBarCls(s), it?.status === s ? "bg-muted font-semibold" : "bg-card")}>
                         <b className="w-4 text-center">{x.symbol || "–"}</b>{s === "scheduled" ? "Afgeleverd" : x.label}
                       </button>); })}
                   </div>
-                  <PostFields title={it?.title ?? ""} note={it?.note ?? ""} onSave={(t, n) => saveWeek(c.id, from, items.map((v, j) => j === idx ? { ...v, title: t, note: n } : v))} />
+                  <PostFields title={it?.title ?? ""} note={it?.note ?? ""} onSave={(t, n) => patchItem(idx, { title: t, note: n })} />
                   {it && <button onClick={() => { saveWeek(c.id, from, items.filter((_, j) => j !== idx)); setMenu(null); }} className="inline-flex items-center gap-1 text-xs text-destructive"><Trash2 className="h-3 w-3" />Verwijderen</button>}
                 </PopoverContent>
               </Popover>
             );
           })}
-          <button aria-label="Video toevoegen" onClick={() => saveWeek(c.id, from, [...items, { id: crypto.randomUUID(), title: "", status: "in_progress", note: "" }])}
+          <button aria-label="Video toevoegen" onClick={() => saveWeek(c.id, from, [...items, fresh({})])}
             className="flex h-9 items-center justify-center text-muted-foreground transition hover:bg-background/60"><Plus className="h-3.5 w-3.5" /></button>
         </div>
       </td>
     );
   };
 
-  /** Month view: one read-only summary cell per week for a weekly-tracked client, spanning that week's days in the month. */
+  /** Month view: one summary cell per week; a click opens that week to fill it in. Cell for a weekly-tracked client, spanning that week's days in the month. */
   const monthWeekCell = (c: SClient, ws: string) => {
-    const items = weekItems(weeks.get(`${c.id}_${ws}`));
+    const items = allItems(c, ws);
     const done = items.filter((i) => i.status === "scheduled").length;
     const target = c.weekly_target;
     const monday = new Date(ws + "T00:00:00");
@@ -270,7 +293,9 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
       : "bg-[hsl(var(--social-blue-bg))] text-[hsl(var(--social-blue-fg))]";
     return (
       <td key={ws} colSpan={span} className={cn("border border-border p-0", weekStart(ws) && "border-l-2 border-l-foreground/25")} title={`Week van ${monday.getDate()} ${monday.toLocaleString("nl-NL", { month: "short" })}: ${done} van ${target} afgeleverd`}>
-        <div className={cn("flex min-h-[28px] w-full items-center justify-center text-[11px] font-bold tabular", cls)}>{done}/{target}</div>
+        <button type="button" aria-label={`${c.name} week van ${monday.getDate()} ${monday.toLocaleString("nl-NL", { month: "short" })}: ${done} van ${target} afgeleverd, openen`}
+          onClick={() => { setView("week"); setOffset(Math.round((monday.getTime() - mondayOf(new Date()).getTime()) / (7 * 86400000))); }}
+          className={cn("flex min-h-[28px] w-full items-center justify-center text-[11px] font-bold tabular transition hover:brightness-95", cls)}>{done}/{target}</button>
       </td>
     );
   };
@@ -354,7 +379,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">Klik op een vakje voor status, titel en het koppelen van een video.</p>
+      <p className="text-xs text-muted-foreground">Klik op een vakje voor status, titel en het koppelen van een video. Bij Afleveren tellen video’s automatisch mee in de week waarin ze naar de klant gingen; klik op een weekvakje om zelf iets toe te voegen.</p>
       <SocialsCellPanel
         cell={cell}
         cellLabel={cellLabel}
