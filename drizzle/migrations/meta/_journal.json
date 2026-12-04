@@ -428,6 +428,13 @@
       "when": 1796210711300,
       "tag": "0060_harden_role_helpers_and_chat_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796373196613,
+      "tag": "0061_feedback_kind_and_tasks",
+      "breakpoints": true
     }
   ]
 }

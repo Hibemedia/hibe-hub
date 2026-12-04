@@ -12,3 +12,4 @@
 - invite-link serves the shareable client invite (client_invite_links, one active per client, made by beheerders on the Klanten pages, opened at /uitnodiging/:token): 'info'/'accept' are public and trust only the token; role and client always come from the link row, and accept claims a use atomically via claim_invite_link() before creating the confirmed account — the link is the invitation, so no confirmation mail.
 - r2-video stores only allowed video types (limits.ts, tested), refuses a multipart upload larger than announced on 'complete', and signs the AI-copy PUT with fixed type and exact length.
 - metricool-proxy: everything except scheduledPosts is admin-only — agency-wide Metricool data never reaches a client session.
+- notify-feedback mails the assignees of the video's open feedback tasks (tasks.video_item_id), falling back to editor_id when there are none — the mail and the task list always name the same people.

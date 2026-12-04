@@ -17,7 +17,8 @@ import { EmptyState } from "@/components/StatsOverview";
 import { useVideoItem, useItemComments, usePlayUrl, setVideoStatus, VideoComment } from "@/hooks/useVideos";
 import { downloadVideo } from "./MediaStep";
 import { startUpload } from "@/lib/uploadStore";
-import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, hibeNext, VIDEO_KIND_LABEL } from "@/lib/videos";
+import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, hibeNext, VIDEO_KIND_LABEL, FEEDBACK_KIND_LABEL, feedbackKindOf, type FeedbackKind } from "@/lib/videos";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { feedbackUrl, internalUrl } from "@/lib/mediaNav";
 import { AiSuggestions, AiSuggestion } from "@/components/videos/AiSuggestions";
 import { Sparkles, Hash } from "lucide-react";
@@ -46,6 +47,7 @@ export default function HibeReview() {
   const player = useRef<PlayerHandle>(null);
   const file = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<"internal" | "client" | "ai" | "caption">("internal");
+  const [about, setAbout] = useState<FeedbackKind | null>(null);
   const [text, setText] = useState(""); const [stamp, setStamp] = useState<number | null>(null);
   const [side, setSide] = useState(() => localStorage.getItem("hibe.review.side") !== "0");
   const [busy, setBusy] = useState(false);
@@ -77,9 +79,11 @@ export default function HibeReview() {
     if (!v.trim()) setStamp(null);
     setText(v);
   };
+  // What the comment is about decides who gets the task: the editor or the CapCut person.
+  const defaultAbout: FeedbackKind = kind === "capcut" ? "subtitle" : "edit";
   const send = async () => {
     if (!text.trim() || !version || !item) return;
-    const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? 0) * 100) / 100, text: text.trim(), internal: tab === "internal" });
+    const { error } = await db.from("video_comments").insert({ kind: about ?? defaultAbout, item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? 0) * 100) / 100, text: text.trim(), internal: tab === "internal" });
     if (error) return toast.error(error.message);
     setText(""); setStamp(null); await autoFeedback(); reload();
   };
@@ -92,7 +96,7 @@ export default function HibeReview() {
   };
   const adoptAi = async (s: AiSuggestion) => {
     if (!version || !item) return false;
-    const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round(s.time_seconds * 100) / 100, text: s.text, internal: true });
+    const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round(s.time_seconds * 100) / 100, text: s.text, internal: true, kind: defaultAbout });
     if (error) { toast.error(error.message); return false; }
     toast.success("Toegevoegd aan interne opmerkingen"); await autoFeedback(); reload(); return true;
   };
@@ -189,7 +193,7 @@ export default function HibeReview() {
                 <div className="flex items-start gap-2">
                   <UserAvatar userId={c.user_id} name={m.names[c.user_id]} size={24} className="mt-0.5" />
                   <button onClick={() => player.current?.seek(c.time_seconds)} className="min-w-0 flex-1 text-left">
-                    <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><b className="text-foreground">{m.names[c.user_id] ?? (c.internal ? "HIBE" : m.clientName(item.client_id))}</b><Tag className=" tabular">{fmtTime(c.time_seconds)}</Tag>{verOf(c) !== version?.version && <Tag className="">V{verOf(c)}</Tag>}<span className="tabular">{fmtStamp(c.created_at)}</span></span>
+                    <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><b className="text-foreground">{m.names[c.user_id] ?? (c.internal ? "HIBE" : m.clientName(item.client_id))}</b><Tag className=" tabular">{fmtTime(c.time_seconds)}</Tag><Tag className="">{FEEDBACK_KIND_LABEL[feedbackKindOf(c, kind)]}</Tag>{verOf(c) !== version?.version && <Tag className="">V{verOf(c)}</Tag>}<span className="tabular">{fmtStamp(c.created_at)}</span></span>
                     <p className={cn("mt-1 whitespace-pre-wrap break-words text-sm", c.resolved && "line-through")}>{c.text}</p>
                   </button>
                   <span className="flex shrink-0 flex-col items-end gap-1">
@@ -202,6 +206,7 @@ export default function HibeReview() {
           </ol>
           {version && (
             <form className="shrink-0 space-y-2 border-t border-border bg-card p-3 md:pb-20" onSubmit={(e) => { e.preventDefault(); send(); }}>
+              <SegmentedControl label="Opmerking gaat over" className="flex w-full [&>*]:flex-1" value={about ?? defaultAbout} onChange={(v) => setAbout(v as FeedbackKind)} options={[{ value: "edit", label: "Edit" }, { value: "subtitle", label: "Ondertiteling" }]} />
               <Tag className=" tabular">{stamp === null ? "Tijdcode bij typen" : fmtTime(stamp)}</Tag>
               <Textarea value={text} onChange={(e) => typing(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); }} maxLength={4000} placeholder={tab === "internal" ? "Interne opmerking…" : "Opmerking voor de klant…"} aria-label="Opmerking" className="min-h-20" />
               <Button type="submit" className="w-full" disabled={!text.trim()}>Plaatsen{tab === "internal" ? " (intern)" : ""}</Button>

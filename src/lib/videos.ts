@@ -36,6 +36,11 @@ export function capcutEditorOf(i: { capcut_editor_id: string | null; source: str
 export type VideoKind = "edit" | "capcut";
 export const VIDEO_KIND_LABEL: Record<VideoKind, string> = { edit: "Edit", capcut: "CapCut edit" };
 export const videoKind = (i: { capcut?: boolean | null; source?: string | null }): VideoKind => (i.capcut || versionSource(i.source) === "capcut" ? "capcut" : "edit");
+/** What a comment is about: decides who gets the task — the editor ("edit") or the CapCut person ("subtitle"). */
+export type FeedbackKind = "edit" | "subtitle";
+export const FEEDBACK_KIND_LABEL: Record<FeedbackKind, string> = { edit: "Edit", subtitle: "Ondertiteling" };
+/** A comment without a kind follows the round the video is in (same fallback as video_feedback_tasks in the database). */
+export const feedbackKindOf = (c: { kind?: string | null }, video: VideoKind): FeedbackKind => (c.kind === "edit" || c.kind === "subtitle" ? c.kind : video === "capcut" ? "subtitle" : "edit");
 export const kindFromParam = (p: string | null | undefined): VideoKind => (p === "capcut" ? "capcut" : "edit");
 
 /** Archive status is client-visible even when archiving also stamps archived_at. */

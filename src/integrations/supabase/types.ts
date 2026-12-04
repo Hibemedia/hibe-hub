@@ -1037,6 +1037,7 @@ export type Database = {
           moment_id: string | null
           notes: string | null
           title: string
+          video_item_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1051,6 +1052,7 @@ export type Database = {
           moment_id?: string | null
           notes?: string | null
           title: string
+          video_item_id?: string | null
         }
         Update: {
           assignee_id?: string
@@ -1064,6 +1066,7 @@ export type Database = {
           moment_id?: string | null
           notes?: string | null
           title?: string
+          video_item_id?: string | null
         }
         Relationships: [
           {
@@ -1078,6 +1081,13 @@ export type Database = {
             columns: ["moment_id"]
             isOneToOne: false
             referencedRelation: "content_moments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_video_item_id_fkey"
+            columns: ["video_item_id"]
+            isOneToOne: false
+            referencedRelation: "video_items"
             referencedColumns: ["id"]
           },
         ]
@@ -1296,6 +1306,7 @@ export type Database = {
           id: string
           internal: boolean
           item_id: string
+          kind: string | null
           number: number
           resolved: boolean
           text: string
@@ -1309,6 +1320,7 @@ export type Database = {
           id?: string
           internal?: boolean
           item_id: string
+          kind?: string | null
           number?: number
           resolved?: boolean
           text: string
@@ -1321,6 +1333,7 @@ export type Database = {
           id?: string
           internal?: boolean
           item_id?: string
+          kind?: string | null
           number?: number
           resolved?: boolean
           text?: string
@@ -1691,6 +1704,7 @@ export type Database = {
       }
       video_client_max_version: { Args: { _item_id: string }; Returns: number }
       video_client_visible: { Args: { _item_id: string }; Returns: boolean }
+      video_feedback_tasks: { Args: { _item_id: string }; Returns: undefined }
       visible_profiles: {
         Args: Record<PropertyKey, never>
         Returns: {

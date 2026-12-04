@@ -10,10 +10,11 @@ import { useClient } from "@/context/ClientContext";
 import { useBase } from "@/lib/paths";
 import { useVideoBoard, useVideoItem, usePlayUrl, useItemComments, getDownloadUrl } from "@/hooks/useVideos";
 import { Player, PlayerHandle } from "@/components/videos/Player";
-import { fmtStamp, fmtTime, clientSees, clientWaiting, clientVersion, CLIENT_WAITING_LABEL } from "@/lib/videos";
+import { fmtStamp, fmtTime, clientSees, clientWaiting, clientVersion, CLIENT_WAITING_LABEL, FEEDBACK_KIND_LABEL, type FeedbackKind } from "@/lib/videos";
 import { useViewAs, ReadOnlyTip } from "@/context/ViewAs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -80,6 +81,7 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
   const box = useRef<HTMLTextAreaElement>(null);
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState(""); const [stamp, setStamp] = useState<number | null>(null);
+  const [kind, setKind] = useState<FeedbackKind | null>(null);
   const [busy, setBusy] = useState(false);
   const canAct = !readOnly && item?.status === "client_review";
   const viewAs = useViewAs();
@@ -100,8 +102,8 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
 
   const ask = () => { player.current?.pause(); setAsking(true); setStamp(player.current?.time() ?? 0); setTimeout(() => box.current?.focus(), 0); };
   const post = async () => {
-    if (!text.trim() || !version) return;
-    const { error } = await db.from("video_comments").insert({ item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? player.current?.time() ?? 0) * 100) / 100, text: text.trim(), internal: false });
+    if (!text.trim() || !version || !kind) return;
+    const { error } = await db.from("video_comments").insert({ kind, item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? player.current?.time() ?? 0) * 100) / 100, text: text.trim(), internal: false });
     if (error) return toast.error(error.message);
     setText(""); setStamp(null); qc.invalidateQueries({ queryKey: ["video-comments"] });
   };
@@ -150,7 +152,7 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
             <ol className="space-y-2">
               {mine.map((c) => (
                 <li key={c.id}><button onClick={() => player.current?.seek(c.time_seconds)} className="w-full rounded-md border border-border bg-background p-2.5 text-left">
-                  <UserAvatar userId={c.user_id} size={22} className="mr-2 inline-flex align-middle" /><Tag className=" tabular">{fmtTime(c.time_seconds)}</Tag><span className="ml-2 text-xs tabular text-muted-foreground">{fmtStamp(c.created_at)}</span>{c.resolved && <span className="ml-2 text-xs text-muted-foreground">Verwerkt</span>}
+                  <UserAvatar userId={c.user_id} size={22} className="mr-2 inline-flex align-middle" /><Tag className=" tabular">{fmtTime(c.time_seconds)}</Tag>{c.kind && <Tag className="ml-1.5">{FEEDBACK_KIND_LABEL[c.kind]}</Tag>}<span className="ml-2 text-xs tabular text-muted-foreground">{fmtStamp(c.created_at)}</span>{c.resolved && <span className="ml-2 text-xs text-muted-foreground">Verwerkt</span>}
                   <p className="mt-1 whitespace-pre-wrap break-words text-sm">{c.text}</p></button></li>
               ))}
             </ol>
@@ -170,9 +172,14 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
           )}
           {canAct && (asking || mine.length > 0) && (
             <form className="mt-auto space-y-2" onSubmit={(e) => { e.preventDefault(); post(); }}>
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium">Waar gaat je opmerking over?</p>
+                <SegmentedControl label="Waar gaat je opmerking over?" className="flex w-full [&>*]:flex-1" value={(kind ?? "") as FeedbackKind} onChange={(v) => setKind(v as FeedbackKind)} options={[{ value: "edit", label: "De edit" }, { value: "subtitle", label: "De ondertiteling" }]} />
+              </div>
               <Tag className=" tabular">{fmtTime(stamp ?? 0)}</Tag>
               <Textarea ref={box} value={text} onFocus={() => { if (stamp === null) { player.current?.pause(); setStamp(player.current?.time() ?? 0); } }} onChange={(e) => setText(e.target.value)} placeholder="Wat moet er anders?" aria-label="Opmerking" maxLength={4000} className="min-h-20" />
-              <Button type="submit" variant="outline" className="w-full" disabled={!text.trim()}>Opmerking plaatsen</Button>
+              <Button type="submit" variant="outline" className="w-full" disabled={!text.trim() || !kind}>Opmerking plaatsen</Button>
+              {text.trim() && !kind && <p className="text-xs text-muted-foreground">Kies eerst of het over de edit of de ondertiteling gaat.</p>}
               <Button type="button" className={cn("w-full")} disabled={busy || mine.length === 0} onClick={() => action("feedback")}>Verstuur wijzigingen{mine.length ? ` (${mine.length})` : ""}</Button>
             </form>
           )}

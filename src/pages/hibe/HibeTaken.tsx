@@ -2,7 +2,7 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { Tag } from "@/components/ui/tag";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Check, Scissors } from "lucide-react";
+import { Plus, Check, Scissors, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useClient } from "@/context/ClientContext";
@@ -79,6 +79,7 @@ export default function HibeTaken() {
                     <p className={cn("truncate text-sm font-medium", t.done_at && "text-muted-foreground line-through")}>{t.title}</p>
                     {(client || t.notes) && <p className="truncate text-xs text-muted-foreground">{[client, t.notes].filter(Boolean).join(" · ")}</p>}
                   </button>
+                  {t.video_item_id && <Link to={`/hibe/videos/${t.video_item_id}`} aria-label="Open de video" title="Open de video" className="round-btn h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"><Play className="h-4 w-4" /></Link>}
                   {t.due_date && <Tag className={cn("shrink-0 rounded-tag px-2.5 py-0.5 text-xs", isOverdue(t, today) ? "bg-destructive/15 text-destructive" : t.due_date === today ? "bg-tag-success text-foreground" : "bg-muted text-muted-foreground")}>{t.due_date === today ? "Vandaag" : fmt(t.due_date)}{t.due_time ? ` ${t.due_time.slice(0, 5)}` : ""}</Tag>}
                 </li>
               );
