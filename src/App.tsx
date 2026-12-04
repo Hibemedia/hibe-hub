@@ -35,6 +35,7 @@ import { ClientProvider } from "@/context/ClientContext";
 import { ClientEnv, HibeEnv, HibeClientScope, ViewAsEnv, FullClientOnly } from "@/components/EnvRoutes";
 import Planning from "./pages/Planning";
 import Scripts from "./pages/Scripts";
+import Wrapped from "./pages/Wrapped";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ const clientPages = (
     <Route path="scripts" element={<Scripts />} />
     <Route path="branding" element={<Branding />} />
     <Route path="medals" element={<FullClientOnly feature="medals"><Medals /></FullClientOnly>} />
+    <Route path="wrapped" element={<FullClientOnly feature="wrapped"><Wrapped /></FullClientOnly>} />
     <Route path="videos" element={<ClientVideos />} />
     <Route path="videos/:videoId" element={<ClientReview />} />
   </>

@@ -1,7 +1,8 @@
 import { Tag } from "@/components/ui/tag";
 import { PageHeader } from "@/components/PageHeader";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Check, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Gift, Play } from "lucide-react";
+import { wrappedYear } from "@/lib/wrapped";
 import { KpiBand, EmptyState, DailyChart, NetworkBreakdown, TopVideoList } from "@/components/StatsOverview";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -37,6 +38,7 @@ export default function Dashboard() {
   const n = pending.data ?? 0;
   const best = video.data;
   const { client } = useClient();
+  const wrapYear = wrappedYear(new Date());
   const noStats = !!client?.video_only || (!isLoading && !isError && !stats.length);
 
   return (
@@ -53,6 +55,14 @@ export default function Dashboard() {
         </div>
         <Button asChild className="shrink-0 bg-lime text-lime-foreground hover:bg-lime/90"><Link to={n ? `${base}/videos/beoordelen` : `${base}/videos`}>{n ? <><Play aria-hidden />Start beoordelen</> : <><Check aria-hidden />Bekijk video's</>}</Link></Button>
       </section>
+
+      {wrapYear !== null && !noStats && (
+        <Link to={`${base}/wrapped`} className="flex items-center gap-4 rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted md:p-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-lime text-lime-foreground"><Gift className="h-5 w-5" aria-hidden /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold">Je Wrapped {wrapYear} staat klaar</span><span className="block text-sm text-muted-foreground">Bekijk je jaar in video: je best bekeken, meest gelikete en meest gedeelde video.</span></span>
+          <ArrowRight className="h-5 w-5 shrink-0" aria-hidden />
+        </Link>
+      )}
 
       {(noStats) ? <StatsComing /> : isError ? (
         <EmptyState text="De cijfers konden niet worden geladen. Probeer het later opnieuw." />
