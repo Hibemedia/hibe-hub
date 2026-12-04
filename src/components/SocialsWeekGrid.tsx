@@ -386,6 +386,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
         eff={cellEff}
         post={cellPost}
         link={cellLink}
+        links={links}
         video={cellVideo}
         videos={videos}
         edits={edits}

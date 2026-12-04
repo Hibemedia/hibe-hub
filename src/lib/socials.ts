@@ -116,8 +116,9 @@ export const videoToPostStatus = (s: string): PostStatus =>
 export type SocialVideoLink = { id: string; social_client_id: string; post_date: string; video_item_id: string | null; edit_id?: string | null };
 export type SocialEdit = { id: string; client_id: string; title: string; status: string; video_item_id: string | null };
 
-export function filterPickableEdits(edits: SocialEdit[], query: string, clientName: (id: string) => string, onlyClientName?: string | null) {
-  return filterPickableVideos(edits.filter((e) => e.status !== "delivered" && !e.video_item_id), query, clientName, onlyClientName);
+export function filterPickableEdits(edits: SocialEdit[], query: string, clientName: (id: string) => string, onlyClientName?: string | null, links: SocialVideoLink[] = []) {
+  const reserved = new Set(links.map((l) => l.edit_id).filter(Boolean));
+  return filterPickableVideos(edits.filter((e) => e.status !== "delivered" && !e.video_item_id && !reserved.has(e.id)), query, clientName, onlyClientName);
 }
 
 /** Until delivery, a reserved edit stays in montage, not approved or published. */
@@ -150,12 +151,19 @@ export function filterPickableVideos<T extends { id: string; client_id: string; 
   query: string,
   clientName: (id: string) => string,
   onlyClientName?: string | null,
+  links: SocialVideoLink[] = [],
+  edits: SocialEdit[] = [],
 ): T[] {
   const q = query.trim().toLowerCase();
-  const only = onlyClientName?.trim().toLowerCase();
+  const only = onlyClientName ? socialNameKey(onlyClientName) : null;
+  const reserved = new Set(links.flatMap((l) => {
+    const deliveredId = edits.find((e) => e.id === l.edit_id)?.video_item_id;
+    return [l.video_item_id, deliveredId].filter((id): id is string => !!id);
+  }));
   return videos.filter((v) =>
     v.status !== "archived"
-    && (!only || clientName(v.client_id).trim().toLowerCase() === only)
+    && !reserved.has(v.id)
+    && (!only || socialNameKey(clientName(v.client_id)) === only)
     && (!q || v.title.toLowerCase().includes(q) || clientName(v.client_id).toLowerCase().includes(q)),
   );
 }

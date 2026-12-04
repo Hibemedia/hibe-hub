@@ -120,6 +120,33 @@ describe("socials", () => {
     expect(filterPickableVideos(all, "reel", names, "Banaan")).toEqual([]);
     expect(filterPickableVideos(all, "", names, "banaan ").map((v) => v.id)).toEqual(["v2"]);
   });
+  it("a checklist cell selects only its own client's videos and edits, also with a trailing note", () => {
+    const all = [vid("v1", "a", "Reel"), vid("v2", "b", "Loop")];
+    expect(filterPickableVideos(all, "", names, "Appelboom (niet inplannen)").map((v) => v.id)).toEqual(["v1"]);
+    const edits = all.map((v) => ({ ...v, status: "editing", video_item_id: null }));
+    expect(filterPickableEdits(edits, "", names, "Appelboom (niet inplannen)").map((e) => e.id)).toEqual(["v1"]);
+  });
+  it("a video reserved on any checklist date disappears until the reservation is removed", () => {
+    const videos = [vid("v1", "a", "Reserved"), vid("v2", "a", "Available")];
+    const links: SocialVideoLink[] = [{ id: "l", social_client_id: "social-a", post_date: "2027-01-12", video_item_id: "v1" }];
+    expect(filterPickableVideos(videos, "", names, "Appelboom", links).map((v) => v.id)).toEqual(["v2"]);
+    expect(filterPickableVideos(videos, "", names, null, links).map((v) => v.id)).toEqual(["v2"]);
+    expect(filterPickableVideos(videos, "", names, "Appelboom", []).map((v) => v.id)).toEqual(["v1", "v2"]);
+  });
+  it("a reserved edit and its subsequently delivered video cannot be picked again", () => {
+    const edits = [
+      { ...vid("e1", "a", "Reserved edit", "editing"), video_item_id: null },
+      { ...vid("e2", "a", "Available edit", "todo"), video_item_id: null },
+      { ...vid("e3", "a", "Delivered edit", "delivered"), video_item_id: "v3" },
+    ];
+    const links: SocialVideoLink[] = [
+      { id: "l1", social_client_id: "social-a", post_date: "2026-12-08", video_item_id: null, edit_id: "e1" },
+      { id: "l2", social_client_id: "social-a", post_date: "2026-12-09", video_item_id: null, edit_id: "e3" },
+    ];
+    expect(filterPickableEdits(edits, "", names, "Appelboom", links).map((e) => e.id)).toEqual(["e2"]);
+    expect(filterPickableVideos([vid("v3", "a", "Delivered"), vid("v4", "a", "Available")], "", names, "Appelboom", links, edits).map((v) => v.id)).toEqual(["v4"]);
+    expect(filterPickableEdits(edits, "", names, "Appelboom", []).map((e) => e.id)).toEqual(["e1", "e2"]);
+  });
   it("weekly clients count videos automatically in the week they went to the client", () => {
     const hibe = [{ id: "h1", name: "Rocketshot" }, { id: "h2", name: "Nargis" }];
     const vids = [

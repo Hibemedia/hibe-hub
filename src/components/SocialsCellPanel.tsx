@@ -52,13 +52,14 @@ export function PostFields({ title, note, onSave }: { title: string; note: strin
  * Right-hand sidebar for one checklist cell: status (or the linked video) on top,
  * the full list of pickable videos underneath, always visible with its own search.
  */
-export function SocialsCellPanel({ cell, cellLabel, eff, post, link, video, videos, edits, edit, clientName, onSave, onLink, onLinkEdit, onUnlink, onClose }: {
+export function SocialsCellPanel({ cell, cellLabel, eff, post, link, links, video, videos, edits, edit, clientName, onSave, onLink, onLinkEdit, onUnlink, onClose }: {
   cell: SocialsCell | null;
   /** Name of the checklist client, as the checklist itself shows it. */
   cellLabel: string;
   eff: PostStatus;
   post: Post | null;
   link: SocialVideoLink | null;
+  links: SocialVideoLink[];
   video: VideoItem | null;
   videos: VideoItem[];
   edits: SocialEdit[];
@@ -71,17 +72,17 @@ export function SocialsCellPanel({ cell, cellLabel, eff, post, link, video, vide
   onClose: () => void;
 }) {
   const [q, setQ] = useState("");
-  const [onlyClient, setOnlyClient] = useState(false);
+  const [onlyClient, setOnlyClient] = useState(true);
   const [source, setSource] = useState("videos");
 
-  /** Opening another cell starts with a clean search and the full list. */
-  useEffect(() => { setQ(""); setOnlyClient(false); }, [cell?.clientId, cell?.date]);
+  /** Every newly opened cell starts with its own client and a clean search. */
+  useEffect(() => { setQ(""); setOnlyClient(true); }, [cell?.clientId, cell?.date]);
 
   const list = useMemo(
     () => source === "edits"
-      ? filterPickableEdits(edits, q, clientName, onlyClient ? cellLabel : null)
-      : filterPickableVideos(videos, q, clientName, onlyClient ? cellLabel : null),
-    [videos, edits, source, q, clientName, onlyClient, cellLabel],
+      ? filterPickableEdits(edits, q, clientName, onlyClient ? cellLabel : null, links)
+      : filterPickableVideos(videos, q, clientName, onlyClient ? cellLabel : null, links, edits),
+    [videos, edits, links, source, q, clientName, onlyClient, cellLabel],
   );
   /** One block per client, in the order the videos arrive (newest activity first). */
   const groups = useMemo(() => {
