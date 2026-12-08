@@ -1,12 +1,12 @@
 /** Lighter copy of a large video, made in the browser, so the AI-check can watch it. Same length, so timestamps still match. */
 
 /** Largest original the AI-check takes as is; above this a lighter copy is made first. */
-export const AI_DIRECT_MAX_BYTES = 52 * 1024 * 1024;
-const TARGET_BYTES = 30 * 1024 * 1024;
+export const AI_DIRECT_MAX_BYTES = 32 * 1024 * 1024;
+const TARGET_BYTES = 26 * 1024 * 1024;
 const AUDIO_BITRATE = 64_000;
-const MIN_VIDEO = 250_000, MAX_VIDEO = 1_500_000;
-/** Long side of the copy: small, but subtitles stay readable. */
-const LONG_SIDE = 854;
+const MIN_VIDEO = 250_000, MAX_VIDEO = 3_000_000;
+/** Long side of the copy: 720p, so small subtitles stay sharp enough for the AI to read letter by letter. */
+const LONG_SIDE = 1280;
 
 export const needsLightCopy = (sizeBytes: number | null | undefined) => (sizeBytes ?? 0) > AI_DIRECT_MAX_BYTES;
 

@@ -12,3 +12,9 @@ export function uploadTarget(i: { status?: string | null; beenAtClient: boolean;
   if (i.version === 1 && i.requested && i.requested !== "approved_internal") return i.requested;
   return "internal_review";
 }
+
+/** Who answers for feedback after an upload: whoever uploads an edit becomes its editor unless one is already set; CapCut uploads never change it. */
+export function editorAfterUpload(i: { editor: string | null | undefined; uploader: string | null | undefined; capcut: boolean }): string | null {
+  if (i.capcut || i.editor) return i.editor ?? null;
+  return i.uploader ?? null;
+}

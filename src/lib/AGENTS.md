@@ -7,3 +7,5 @@
 - Weekly ("Afleveren") checklist clients get automatic items from video_items via autoWeekItems() in socials.ts (week of client_review_at, done once client-approved, matched by client name) added to the hand-made Review Hub items — derived at read time, never written to the Review Hub.
 
 - Wrapped (/wrapped, src/pages/Wrapped.tsx) is derived at read time in wrapped.ts (tested) from videos + daily_stats, grouped with groupPosted; season = wrappedYear() (December, plus January for the year before); nothing is stored — numbers always match Resultaten.
+- Wrapped download renders the same slide bodies off-screen at 360x640 and exports them with html-to-image at 3x (1080x1920 PNGs, single or zip); images are made first and the buttons deliver ready blobs — a download long after the click is blocked by browsers.
+- Synced posts keep their hashtags in videos.hashtags (metricool-sync tagsOf; title stays the first caption line without them) — the caption suggestion counts a client's own hashtags from there.

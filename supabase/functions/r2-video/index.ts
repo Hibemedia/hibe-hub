@@ -1,5 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { uploadTarget } from "./target.ts";
+import { uploadTarget, editorAfterUpload } from "./target.ts";
 import { videoType, AI_COPY_MAX, AI_COPY_TYPE } from "./limits.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { AwsClient } from "npm:aws4fetch@1.0.20";
@@ -132,12 +132,16 @@ Deno.serve(async (req) => {
       const parts = [...b.parts].sort((a, c) => a.PartNumber - c.PartNumber).map((x) => `<Part><PartNumber>${x.PartNumber}</PartNumber><ETag>${x.ETag.replace(/[<>&]/g, "")}</ETag></Part>`).join("");
       await call("POST", ver.r2_key, `?uploadId=${encodeURIComponent(ver.upload_id)}`, `<CompleteMultipartUpload>${parts}</CompleteMultipartUpload>`);
       // A version uploaded in the CapCut step (approved_internal) is marked as CapCut work and gets an internal check before it goes to the client.
-      const { data: cur } = await admin.from("video_items").select("status,client_review_at").eq("id", ver.item_id).single();
+      const { data: cur } = await admin.from("video_items").select("status,client_review_at,editor_id").eq("id", ver.item_id).single();
       const fromCapcut = cur?.status === "approved_internal";
       const { count: capcutVersions } = await admin.from("video_versions").select("id", { count: "exact", head: true }).eq("item_id", ver.item_id).eq("source", "capcut").eq("upload_status", "ready");
       const next = uploadTarget({ status: cur?.status, beenAtClient: !!cur?.client_review_at, hasCapcutVersion: !!capcutVersions, version: ver.version, requested: b.target_status });
       await admin.from("video_versions").update({ upload_status: "ready", upload_id: null, source: fromCapcut ? "capcut" : "upload" }).eq("id", ver.id);
-      await admin.from("video_items").update({ current_version: ver.version, status: next }).eq("id", ver.item_id);
+      // Whoever uploads an edit becomes its editor when none is set yet (never for CapCut uploads).
+      const editor = editorAfterUpload({ editor: cur?.editor_id, uploader: ver.uploaded_by, capcut: fromCapcut });
+      await admin.from("video_items").update({ current_version: ver.version, status: next, editor_id: editor }).eq("id", ver.item_id);
+      // Same for an already linked edit without editor; written with the caller's session so a self-assignment sends no notice.
+      if (editor && !fromCapcut) await user.from("edits").update({ editor_id: editor }).eq("video_item_id", ver.item_id).is("editor_id", null);
       return json({ ok: true });
     }
     if (b.action === "abort") {

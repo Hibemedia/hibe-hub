@@ -112,3 +112,11 @@
 
 ## Captionsuggestie bij Goedgekeurd
 - [x] Tab Caption bij goedgekeurde/ingeplande video's: drie captions plus online opgezochte hashtags; ingelogd getest met een echte goedgekeurde video (starten, resultaat, kopiëren), build OK. Grote video (lichtere kopie) niet via dit tabblad getest.
+
+## Betere AI-suggesties en uploader als editor (8 dec)
+- [x] Uploader van een edit wordt automatisch editor (ook bij inleveren via Edits); bestaande video's zonder editor bijgewerkt.
+- [x] AI-check: meer context, fout/tip, bewijs, tweede controle (eigen aanroep), knop Niet nuttig, scherpere kopie boven 32 MB; op echte video's vergeleken, huidig model gehouden. Niet getest: video boven 32 MB via de lichtere kopie.
+- [x] Caption: stijl uit eerdere posts, eigen hashtags uit cijfers (videos.hashtags, gevuld door de sync), eerlijke trendlabels, melding bij ontbrekende klantinformatie; getest op echte video's.
+
+## Wrapped downloaden (8 dec)
+- [x] Downloadknop bij Wrapped: elke dia als afbeelding 1080x1920, los of als zip (getest met De Hollandse Tulp).

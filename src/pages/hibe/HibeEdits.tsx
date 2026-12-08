@@ -338,7 +338,7 @@ function DeliverDialog({ edit, uploader, onClose, onDone }: { edit: Row; uploade
   const go = () => {
     if (!file) return;
     setJobId(startUpload({ file, clientId: edit.client_id, title: edit.title, uploaderId: uploader, onDone: async (t) => {
-      const { error } = await db.from("edits").update({ status: "delivered", video_item_id: t.item_id }).eq("id", edit.id);
+      const { error } = await db.from("edits").update({ status: "delivered", video_item_id: t.item_id, ...(edit.editor_id || !uploader ? {} : { editor_id: uploader }) }).eq("id", edit.id);
       if (error) toast.error(error.message); else toast.success(`${edit.title} is ingeleverd en staat in Interne controle`);
       qc.invalidateQueries({ queryKey: ["video-items"] }); onDone(); onClose();
     } }));

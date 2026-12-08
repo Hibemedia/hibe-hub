@@ -2,7 +2,7 @@
 import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
 
 /** The largest file an edge function can hold in memory and send. */
-export const MAX_VIDEO_BYTES = 52 * 1024 * 1024
+export const MAX_VIDEO_BYTES = 36 * 1024 * 1024
 export class TooLarge extends Error {}
 
 /** Download and base64-encode piece by piece, so the whole file is never held in memory twice. */

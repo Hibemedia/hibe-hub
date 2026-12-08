@@ -1,6 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Loader2, Pause, Play, RotateCcw } from "lucide-react";
+import { toBlob } from "html-to-image";
+import JSZip from "jszip";
+import { toast } from "sonner";
+import { deliverImage } from "@/lib/image-download";
+import { downloadBlob } from "@/lib/videoZip";
 import { supabase } from "@/integrations/supabase/client";
 import { useClient } from "@/context/ClientContext";
 import { useViewAs } from "@/context/ViewAs";
@@ -95,7 +100,75 @@ function slides(w: Data, growth: { start: number; end: number; gained: number } 
   return list.filter(Boolean) as Slide[];
 }
 
-function Story({ items }: { items: Slide[] }) {
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const fileBase = (name: string, year: number) => `wrapped-${year}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "klant"}`;
+
+/**
+ * Every slide as a 1080x1920 image, to send through WhatsApp. The slides are drawn once off-screen (no progress bar,
+ * no animation); the images are made first and the download buttons act on the ready files, so the browser never
+ * blocks the download for coming too long after the click.
+ */
+function WrappedDownload({ items, index, name, year }: { items: Slide[]; index: number; name: string; year: number }) {
+  const [state, setState] = useState<"idle" | "busy" | "ready">("idle");
+  const [done, setDone] = useState(0);
+  const [files, setFiles] = useState<{ images: Blob[]; zip: Blob } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const base = fileBase(name, year);
+  useEffect(() => {
+    if (state !== "busy") return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const nodes = Array.from(box.current?.children ?? []) as HTMLElement[];
+        await Promise.all(nodes.flatMap((n) => Array.from(n.querySelectorAll("img"))).map((img) => img.decode().catch(() => undefined)));
+        const images: Blob[] = [];
+        for (const node of nodes) {
+          // A thumbnail from another site that refuses to be copied becomes an empty tile instead of failing the whole export.
+          const blob = await toBlob(node, { pixelRatio: 3, cacheBust: false, imagePlaceholder: BLANK });
+          if (!blob) throw new Error("no image");
+          if (cancelled) return;
+          images.push(blob); setDone(images.length);
+        }
+        const zip = new JSZip();
+        images.forEach((b, n) => zip.file(`${base}-${String(n + 1).padStart(2, "0")}.png`, b));
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        if (cancelled) return;
+        setFiles({ images, zip: zipBlob }); setState("ready");
+      } catch {
+        if (!cancelled) { setState("idle"); toast.error("De afbeeldingen konden niet worden gemaakt. Probeer het opnieuw."); }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [state, base]);
+
+  return (
+    <div className="space-y-2">
+      {state !== "ready" ? (
+        <Button variant="outline" className="w-full" disabled={state === "busy"} onClick={() => { setDone(0); setState("busy"); }}>
+          {state === "busy" ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}{state === "busy" ? `Afbeeldingen maken… ${done} van ${items.length}` : "Downloaden om te delen"}
+        </Button>
+      ) : files && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button variant="outline" onClick={() => deliverImage(files.images[index], `${base}-${String(index + 1).padStart(2, "0")}.png`)}><Download aria-hidden />Deze dia</Button>
+          <Button variant="outline" onClick={() => downloadBlob(files.zip, `${base}.zip`)}><Download aria-hidden />Alle {items.length} dia's (zip)</Button>
+        </div>
+      )}
+      <p className="text-center text-xs text-muted-foreground">{state === "ready" ? "Afbeeldingen in telefoonformaat, klaar om via WhatsApp te sturen." : "Maakt van elke dia een afbeelding in telefoonformaat, bijvoorbeeld voor WhatsApp."}</p>
+      {state === "busy" && (
+        <div ref={box} aria-hidden className="pointer-events-none fixed left-[-10000px] top-0">
+          {items.map((s) => (
+            <section key={s.key} data-tone={s.tone} className="wrapped-stage flex h-[640px] w-[360px] flex-col">
+              <div className="flex min-h-0 flex-1 flex-col items-start justify-center gap-5 px-7 pt-8">{s.body}</div>
+              <p className="px-7 pb-6 text-xs font-semibold uppercase tracking-[0.18em] opacity-70">HIBE Wrapped {year} · {name}</p>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Story({ items, name, year }: { items: Slide[]; name: string; year: number }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const last = items.length - 1;
@@ -130,6 +203,7 @@ function Story({ items }: { items: Slide[] }) {
         </div>
         <Button variant="outline" size="icon" onClick={() => go(1)} disabled={i === last} aria-label="Volgende dia"><ChevronRight /></Button>
       </div>
+      <WrappedDownload items={items} index={i} name={name} year={year} />
     </div>
   );
 }
@@ -155,7 +229,7 @@ export default function Wrapped() {
         : isLoading ? <Note>Je jaar wordt opgehaald…</Note>
         : isError ? <Note>Je Wrapped kon niet worden geladen. Probeer het later opnieuw.</Note>
         : !items.length ? <Note>Er zijn in {year} nog geen geplaatste video's om op terug te blikken.</Note>
-        : <Story key={`${clientId}-${year}`} items={items} />}
+        : <Story key={`${clientId}-${year}`} items={items} name={client?.name ?? ""} year={year} />}
     </div>
   );
 }

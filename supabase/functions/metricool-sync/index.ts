@@ -37,6 +37,8 @@ function zonedToUtc(local: string, tz: string): string {
 }
 const cleanTitle = (s?: string | null) =>
   (s ?? "").split("\n")[0].replace(/#[^\s#]+/g, "").replace(/\s+/g, " ").trim() || null;
+/** Hashtags of the full caption (cleanTitle drops them): the caption suggestion shows which ones work for a client. */
+const tagsOf = (s?: string | null) => [...new Set(((s ?? "").match(/#[\p{L}\p{N}_]+/gu) ?? []).map((t) => t.toLowerCase()))].slice(0, 40);
 
 // ---------- metricool ----------
 async function mc(path: string, blogId: string, params: Record<string, string>, base = BASE) {
@@ -47,7 +49,7 @@ async function mc(path: string, blogId: string, params: Record<string, string>, 
 }
 const range = (s: string, e: string) => ({ from: `${s}T00:00:00+02:00`, to: `${e}T23:59:59+02:00` });
 
-type Row = Record<string, number | string | null>;
+type Row = Record<string, number | string | string[] | null>;
 const STAT_SPECS: { net: "ig" | "tt" | "yt"; col: string; params: Record<string, string> }[] = [
   ...(["followers:followers", "views:views", "reach:reach", "followers_gained:followers_gained", "followers_lost:followers_lost", "postsCount:posts"]
     .map((m) => { const [metric, col] = m.split(":"); return { net: "ig" as const, col, params: { network: "instagram", subject: "account", metric } }; })),
@@ -155,7 +157,7 @@ function mapGeneric(net: string, clientId: string, r: any): Row | null {
   const n = (x: any) => (x == null ? null : typeof x === "object" ? Number(x.total ?? x.count ?? 0) : Number(x));
   return { client_id: clientId, network: net, external_id: String(id),
     published_at: dt(r.publishedAt ?? r.publishedDate ?? r.created ?? r.createdAt ?? r.timestamp ?? r.date),
-    title: cleanTitle(r.text ?? r.content ?? r.message ?? r.description ?? r.title ?? (typeof r.comment === "string" ? r.comment : null)),
+    title: cleanTitle(r.text ?? r.content ?? r.message ?? r.description ?? r.title ?? (typeof r.comment === "string" ? r.comment : null)), hashtags: tagsOf(r.text ?? r.content ?? r.message ?? r.description ?? r.title),
     views: n(r.blueReelsPlayCount ?? r.views ?? r.videoViews ?? r.impressions ?? r.plays) ?? 0,
     likes: n(r.likes ?? r.reactions ?? r.totalReactions ?? r.postVideoReactions) ?? 0, comments: n(typeof r.comments === "number" ? r.comments : r.replies) ?? 0,
     shares: n(r.shares ?? r.reposts ?? r.reshares) ?? 0, saves: null,
@@ -189,7 +191,7 @@ async function syncVideos(db: any, client: { id: string; metricool_blog_id: stri
       if (!code) continue;
       rows.push({ client_id: client.id, network: "ig", external_id: code,
         published_at: r.publishedAt?.dateTime ? zonedToUtc(r.publishedAt.dateTime, r.publishedAt.timezone || TZ) : null,
-        title: cleanTitle(r.content), views: r.views ?? 0, likes: r.likes ?? 0, comments: r.comments ?? 0,
+        title: cleanTitle(r.content), hashtags: tagsOf(r.content), views: r.views ?? 0, likes: r.likes ?? 0, comments: r.comments ?? 0,
         shares: r.shares ?? 0, saves: r.saved ?? 0, url: r.url, thumbnail_url: null, _image: r.imageUrl ?? null });
     }
     for (const r of tt?.data ?? []) {
@@ -198,7 +200,7 @@ async function syncVideos(db: any, client: { id: string; metricool_blog_id: stri
       if (url) { const u = new URL(url); [...u.searchParams.keys()].filter((k) => k.startsWith("utm_")).forEach((k) => u.searchParams.delete(k)); url = u.toString().replace(/\?$/, ""); }
       rows.push({ client_id: client.id, network: "tt", external_id: String(r.videoId),
         published_at: r.createTime ? new Date(r.createTime.replace(/([+-]\d{2})(\d{2})$/, "$1:$2")).toISOString() : null,
-        title: cleanTitle(r.title), views: r.viewCount ?? 0, likes: r.likeCount ?? 0, comments: r.commentCount ?? 0,
+        title: cleanTitle(r.title), hashtags: tagsOf(r.title), views: r.viewCount ?? 0, likes: r.likeCount ?? 0, comments: r.commentCount ?? 0,
         shares: r.shareCount ?? 0, saves: null, url, thumbnail_url: r.coverImageUrl ?? null });
     }
     for (const r of yt?.data ?? []) {
@@ -206,7 +208,7 @@ async function syncVideos(db: any, client: { id: string; metricool_blog_id: stri
       if (!r.videoId) continue;
       rows.push({ client_id: client.id, network: "yt", external_id: r.videoId,
         published_at: r.publishedAt?.dateTime ? zonedToUtc(r.publishedAt.dateTime, r.publishedAt.timezone || TZ) : null,
-        title: cleanTitle(r.title), views: r.views ?? 0, likes: r.likes ?? 0, comments: r.comments ?? 0,
+        title: cleanTitle(r.title), hashtags: tagsOf(`${r.title ?? ""} ${r.description ?? ""}`), views: r.views ?? 0, likes: r.likes ?? 0, comments: r.comments ?? 0,
         shares: r.shares ?? 0, saves: null, url: `https://youtu.be/${r.videoId}`, thumbnail_url: r.thumbnailUrl ?? null });
     }
     await storeIgThumbnails(db, client.id, rows);

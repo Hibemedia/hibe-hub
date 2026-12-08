@@ -1242,6 +1242,68 @@ export type Database = {
           },
         ]
       }
+      video_ai_suggestion_feedback: {
+        Row: {
+          category: string
+          client_id: string
+          created_at: string
+          id: string
+          idx: number
+          item_id: string
+          review_id: string
+          text: string
+          user_id: string
+          verdict: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          client_id: string
+          created_at?: string
+          id?: string
+          idx: number
+          item_id: string
+          review_id: string
+          text: string
+          user_id?: string
+          verdict: string
+        }
+        Update: {
+          category?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          idx?: number
+          item_id?: string
+          review_id?: string
+          text?: string
+          user_id?: string
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_ai_suggestion_feedback_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_ai_suggestion_feedback_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "video_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_ai_suggestion_feedback_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "video_ai_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       video_captions: {
         Row: {
           captions: NonNullable<Json>
@@ -1481,6 +1543,7 @@ export type Database = {
           comments: number | null
           created_at: string
           external_id: string
+          hashtags: string[]
           id: string
           likes: number | null
           network: string
@@ -1498,6 +1561,7 @@ export type Database = {
           comments?: number | null
           created_at?: string
           external_id: string
+          hashtags?: string[]
           id?: string
           likes?: number | null
           network: string
@@ -1514,6 +1578,7 @@ export type Database = {
           comments?: number | null
           created_at?: string
           external_id?: string
+          hashtags?: string[]
           id?: string
           likes?: number | null
           network?: string
