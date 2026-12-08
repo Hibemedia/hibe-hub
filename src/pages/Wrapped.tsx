@@ -14,7 +14,7 @@ import { useViewAs } from "@/context/ViewAs";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { buildWrapped, followerGrowth, wrappedYear, type Metric, type Wrapped as Data, type WrappedRow, type WrappedVideo } from "@/lib/wrapped";
+import { buildWrapped, followerGrowth, wrappedYear, type FollowerGrowth, type Metric, type Wrapped as Data, type WrappedRow, type WrappedVideo } from "@/lib/wrapped";
 
 const NET: Record<string, string> = { ig: "Instagram", tt: "TikTok", yt: "YouTube", fb: "Facebook", li: "LinkedIn", th: "Threads" };
 const net = (n: string) => NET[n.toLowerCase()] ?? n;
@@ -46,9 +46,15 @@ function useWrapped(clientId: string | null, year: number | null) {
         const seen = new Set<WrappedVideo>();
         for (const v of shown) if (!seen.has(v)) { seen.add(v); v.thumbnail_url = url.get(v.thumbnail_url!) ?? null; }
       }
-      const stats = (asc: boolean) => supabase.from("daily_stats").select("network,followers").eq("client_id", clientId!).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`).not("followers", "is", null).order("date", { ascending: asc }).limit(60);
-      const [first, last] = await Promise.all([stats(true), stats(false)]);
-      return { w, growth: followerGrowth(first.data ?? [], last.data ?? []) };
+      // Every follower row of the year: a channel whose history starts later (or with empty days) must not drop out.
+      const points: { network: string; followers: number | null }[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabase.from("daily_stats").select("network,followers").eq("client_id", clientId!).gte("date", `${year}-01-01`).lte("date", `${year}-12-31`).not("followers", "is", null).order("date").order("network").range(from, from + PAGE - 1);
+        if (error) throw error;
+        points.push(...(data ?? []));
+        if ((data ?? []).length < PAGE) break;
+      }
+      return { w, growth: followerGrowth(points, [...points].reverse()) };
     },
   });
 }
@@ -101,7 +107,7 @@ function VideoSlide({ label, v, metric, unit }: { label: string; v: WrappedVideo
 
 type Slide = { key: string; tone?: "lime"; body: ReactNode };
 
-function slides(w: Data, growth: { start: number; end: number; gained: number } | null, name: string): Slide[] {
+function slides(w: Data, growth: FollowerGrowth | null, name: string): Slide[] {
   const now = new Date();
   const days = now.getFullYear() === w.year ? Math.max(1, Math.ceil((now.getTime() - new Date(w.year, 0, 1).getTime()) / 86400000)) : 365;
   const t = w.totals, reactions = t.likes + t.comments + t.shares + t.saves;
@@ -117,7 +123,8 @@ function slides(w: Data, growth: { start: number; end: number; gained: number } 
     w.topChannel && { key: "channel", tone: "lime", body: <><Label>Je sterkste kanaal</Label><Big>{net(w.topChannel.network)}</Big><Sub>{w.topChannel.share}% van al je weergaven kwam hiervandaan: {fmt(w.topChannel.views)} in totaal.</Sub></> },
     w.bestMonth && { key: "month", body: <><Label>Je beste maand</Label><Big><span className="capitalize">{MONTHS[w.bestMonth.month]}</span></Big><Sub>De {w.bestMonth.videos} video{w.bestMonth.videos === 1 ? "" : "'s"} uit die maand haalden samen {fmt(w.bestMonth.views)} weergaven.</Sub></> },
     w.bestWeekday && { key: "weekday", body: <><Label>Je beste dag om te posten</Label><Big><span className="capitalize">{DAYS[w.bestWeekday.day]}</span></Big><Sub>Video's van die dag haalden gemiddeld {fmt(w.bestWeekday.avgViews)} weergaven.</Sub></> },
-    growth && growth.gained > 0 && { key: "followers", tone: "lime", body: <><Label>Nieuwe volgers</Label><Big>+{fmt(growth.gained)}</Big><Sub>Van {fmt(growth.start)} naar {fmt(growth.end)} volgers op al je kanalen samen.</Sub></> },
+    growth && growth.gained > 0 && { key: "followers", tone: "lime", body: <><Label>Nieuwe volgers</Label><Big>+{fmt(growth.gained)}</Big><Sub>Van {fmt(growth.start)} naar {fmt(growth.end)} volgers op al je kanalen samen.</Sub>
+      {growth.channels.length > 1 && <ul className="w-full max-w-xs space-y-1.5 text-sm">{growth.channels.map((c) => <li key={c.network} className="flex justify-between border-b border-black/15 pb-1.5"><span className="opacity-70">{net(c.network)}</span><span className="tabular font-semibold">{fmt(c.end)}</span></li>)}</ul>}</> },
     reactions > 0 && { key: "reactions", body: <><Label>Je publiek deed mee</Label><Big>{fmt(reactions)}</Big><Sub>keer reageerde iemand op je video's.</Sub>
       <ul className="w-full max-w-xs space-y-1.5 text-sm">{([["Likes", t.likes], ["Reacties", t.comments], ["Gedeeld", t.shares], ["Opgeslagen", t.saves]] as const).filter(([, n]) => n > 0).map(([l, n]) => <li key={l} className="flex justify-between border-b border-white/15 pb-1.5"><span className="opacity-70">{l}</span><span className="tabular font-semibold">{fmt(n)}</span></li>)}</ul></> },
     w.top5.length > 1 && { key: "top5", body: <><Label>Je top {w.top5.length}</Label>

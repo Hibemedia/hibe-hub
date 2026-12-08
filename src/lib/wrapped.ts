@@ -63,11 +63,13 @@ export function buildWrapped(rows: WrappedRow[], year: number): Wrapped {
 }
 
 export type FollowerPoint = { network: string; followers: number | null };
-/** Followers gained over the year: per channel the first and the last known count, summed. */
-export function followerGrowth(first: FollowerPoint[], last: FollowerPoint[]): { start: number; end: number; gained: number } | null {
+export type FollowerGrowth = { start: number; end: number; gained: number; channels: { network: string; start: number; end: number }[] };
+/** Followers gained over the year: per channel the first and the last known count, summed. Pass every row of the year — a channel whose history starts later must still count. */
+export function followerGrowth(first: FollowerPoint[], last: FollowerPoint[]): FollowerGrowth | null {
   const pick = (rows: FollowerPoint[]) => { const m = new Map<string, number>(); for (const r of rows) if (r.followers != null && !m.has(r.network)) m.set(r.network, r.followers); return m; };
   const a = pick(first), b = pick(last);
-  let start = 0, end = 0, n = 0;
-  for (const [k, v] of a) if (b.has(k)) { start += v; end += b.get(k)!; n++; }
-  return n ? { start, end, gained: end - start } : null;
+  const channels = [...a].filter(([k]) => b.has(k)).map(([network, start]) => ({ network, start, end: b.get(network)! })).sort((x, y) => y.end - x.end);
+  if (!channels.length) return null;
+  const start = channels.reduce((n, c) => n + c.start, 0), end = channels.reduce((n, c) => n + c.end, 0);
+  return { start, end, gained: end - start, channels };
 }

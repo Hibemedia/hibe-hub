@@ -45,6 +45,9 @@ describe("buildWrapped", () => {
 });
 
 test("followerGrowth sums first and last count per channel", () => {
-  expect(followerGrowth([{ network: "ig", followers: 100 }, { network: "tt", followers: 50 }, { network: "ig", followers: 120 }], [{ network: "ig", followers: 400 }, { network: "tt", followers: 80 }])).toEqual({ start: 150, end: 480, gained: 330 });
+  expect(followerGrowth([{ network: "ig", followers: 100 }, { network: "tt", followers: 50 }, { network: "ig", followers: 120 }], [{ network: "ig", followers: 400 }, { network: "tt", followers: 80 }])).toEqual({ start: 150, end: 480, gained: 330, channels: [{ network: "ig", start: 100, end: 400 }, { network: "tt", start: 50, end: 80 }] });
+  // A channel whose history starts months later (rows of the whole year, oldest first) still counts.
+  const year = [{ network: "tt", followers: 4825 }, { network: "ig", followers: null }, { network: "tt", followers: 6000 }, { network: "ig", followers: 1089 }, { network: "tt", followers: 7003 }, { network: "ig", followers: 12216 }];
+  expect(followerGrowth(year, [...year].reverse())).toMatchObject({ start: 5914, end: 19219, gained: 13305 });
   expect(followerGrowth([], [{ network: "ig", followers: 4 }])).toBeNull();
 });
