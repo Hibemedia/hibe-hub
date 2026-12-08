@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Download, Loader2, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Film, Loader2, Pause, Play, RotateCcw } from "lucide-react";
 import { toBlob } from "html-to-image";
 import JSZip from "jszip";
 import { toast } from "sonner";
 import { deliverImage } from "@/lib/image-download";
 import { downloadBlob } from "@/lib/videoZip";
+import { buildWrappedVideo } from "@/lib/wrappedVideo";
+import hibeLogo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { useClient } from "@/context/ClientContext";
 import { useViewAs } from "@/context/ViewAs";
@@ -51,6 +53,31 @@ function useWrapped(clientId: string | null, year: number | null) {
   });
 }
 
+/** The client's logo as a data URL, so the slide images and the video can draw it without another request. */
+function useClientLogo(path: string | null | undefined) {
+  return useQuery({
+    queryKey: ["wrapped-logo", path], enabled: !!path, staleTime: Infinity, retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("client-logos").download(path!);
+      if (error) throw error;
+      return await new Promise<string>((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = () => fail(r.error); r.readAsDataURL(data); });
+    },
+  }).data ?? null;
+}
+
+/** HIBE and the client side by side, on every slide. The white HIBE logo turns dark on a lime slide. */
+function Brand({ logo, name, tone }: { logo: string | null; name: string; tone?: "lime" }) {
+  return (
+    <div className="flex items-center gap-3" data-testid="wrapped-brand">
+      <img src={hibeLogo} alt="HIBE" className={cn("h-9 w-auto", tone === "lime" && "brightness-0")} />
+      <span aria-hidden className="text-sm opacity-50">×</span>
+      {logo
+        ? <img src={logo} alt={name} className="h-9 w-9 rounded-full bg-white object-cover" />
+        : <span aria-label={name} className="flex h-9 w-9 items-center justify-center rounded-full bg-current"><span className={cn("text-sm font-bold", tone === "lime" ? "text-lime" : "text-black")}>{name.slice(0, 1).toUpperCase()}</span></span>}
+    </div>
+  );
+}
+
 function Thumb({ v, className }: { v: WrappedVideo; className?: string }) {
   const [broken, setBroken] = useState(false);
   if (!v.thumbnail_url || broken) return <span className={cn("block shrink-0 rounded-lg bg-white/10", className)} aria-hidden />;
@@ -65,8 +92,8 @@ function VideoSlide({ label, v, metric, unit }: { label: string; v: WrappedVideo
   return (
     <>
       <Label>{label}</Label>
-      <Thumb v={v} className="aspect-[9/16] h-48 sm:h-56" />
-      <p className="line-clamp-3 max-w-xs text-lg font-semibold leading-snug">{v.title || "Zonder titel"}</p>
+      <Thumb v={v} className="aspect-[9/16] h-48 min-h-24 shrink sm:h-56" />
+      <p className="line-clamp-3 max-w-xs shrink-0 text-lg font-semibold leading-snug">{v.title || "Zonder titel"}</p>
       <div><Big>{fmt(v[metric])}</Big><p className="mt-2 text-sm opacity-80">{unit} · {v.networks.map(net).join(", ")}</p></div>
     </>
   );
@@ -79,7 +106,7 @@ function slides(w: Data, growth: { start: number; end: number; gained: number } 
   const days = now.getFullYear() === w.year ? Math.max(1, Math.ceil((now.getTime() - new Date(w.year, 0, 1).getTime()) / 86400000)) : 365;
   const t = w.totals, reactions = t.likes + t.comments + t.shares + t.saves;
   const list: (Slide | false | null)[] = [
-    { key: "intro", tone: "lime", body: <><Label>HIBE Wrapped</Label><Big>Jouw {w.year}</Big><Sub>{name}, dit was jullie jaar in video. Tik rechts om verder te gaan.</Sub></> },
+    { key: "intro", tone: "lime", body: <><Label>HIBE Wrapped</Label><Big>Jouw {w.year}</Big><Sub>{name}, dit was jullie jaar in video.<span className="wrapped-hint"> Tik rechts om verder te gaan.</span></Sub></> },
     { key: "count", body: <><Label>Dit jaar plaatsten we</Label><Big>{fmt(w.videoCount)}</Big><Sub>video{w.videoCount === 1 ? "" : "'s"} voor jullie{w.postCount > w.videoCount ? `, samen goed voor ${fmt(w.postCount)} posts op al je kanalen` : ""}.</Sub></> },
     t.views > 0 && { key: "views", tone: "lime", body: <><Label>Samen goed voor</Label><Big>{fmt(t.views)}</Big><Sub>weergaven. Dat zijn er gemiddeld {fmt(t.views / days)} per dag.</Sub></> },
     w.mostViewed && { key: "viewed", body: <VideoSlide label="Meest bekeken video" v={w.mostViewed} metric="views" unit="weergaven" /> },
@@ -108,7 +135,10 @@ const fileBase = (name: string, year: number) => `wrapped-${year}-${name.toLower
  * no animation); the images are made first and the download buttons act on the ready files, so the browser never
  * blocks the download for coming too long after the click.
  */
-function WrappedDownload({ items, index, name, year }: { items: Slide[]; index: number; name: string; year: number }) {
+function WrappedDownload({ items, index, name, year, logo }: { items: Slide[]; index: number; name: string; year: number; logo: string | null }) {
+  const [video, setVideo] = useState<{ state: "idle" | "busy" | "ready"; pct: number; file?: Blob }>({ state: "idle", pct: 0 });
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const [state, setState] = useState<"idle" | "busy" | "ready">("idle");
   const [done, setDone] = useState(0);
   const [files, setFiles] = useState<{ images: Blob[]; zip: Blob } | null>(null);
@@ -141,6 +171,19 @@ function WrappedDownload({ items, index, name, year }: { items: Slide[]; index: 
     return () => { cancelled = true; };
   }, [state, base]);
 
+  const makeVideo = async () => {
+    if (!files) return;
+    setVideo({ state: "busy", pct: 0 });
+    try {
+      const file = await buildWrappedVideo(files.images.map((image, n) => ({ image, tone: items[n].tone })), (f) => alive.current && setVideo({ state: "busy", pct: Math.round(f * 100) }), () => !alive.current);
+      if (!alive.current) return;
+      if (!file) { setVideo({ state: "idle", pct: 0 }); toast.error("Deze browser kan geen video maken. Probeer het in Chrome, Edge of Safari."); return; }
+      setVideo({ state: "ready", pct: 100, file });
+    } catch {
+      if (alive.current) { setVideo({ state: "idle", pct: 0 }); toast.error("De video kon niet worden gemaakt. Probeer het opnieuw."); }
+    }
+  };
+
   return (
     <div className="space-y-2">
       {state !== "ready" ? (
@@ -151,14 +194,18 @@ function WrappedDownload({ items, index, name, year }: { items: Slide[]; index: 
         <div className="grid gap-2 sm:grid-cols-2">
           <Button variant="outline" onClick={() => deliverImage(files.images[index], `${base}-${String(index + 1).padStart(2, "0")}.png`)}><Download aria-hidden />Deze dia</Button>
           <Button variant="outline" onClick={() => downloadBlob(files.zip, `${base}.zip`)}><Download aria-hidden />Alle {items.length} dia's (zip)</Button>
+          {video.state === "ready" && video.file
+            ? <Button className="sm:col-span-2" onClick={() => deliverVideo(video.file!, `${base}.mp4`)}><Download aria-hidden />Video downloaden</Button>
+            : <Button variant="outline" className="sm:col-span-2" disabled={video.state === "busy"} onClick={makeVideo}>{video.state === "busy" ? <Loader2 className="animate-spin" aria-hidden /> : <Film aria-hidden />}{video.state === "busy" ? `Video maken… ${video.pct}%` : "Video maken"}</Button>}
         </div>
       )}
-      <p className="text-center text-xs text-muted-foreground">{state === "ready" ? "Afbeeldingen in telefoonformaat, klaar om via WhatsApp te sturen." : "Maakt van elke dia een afbeelding in telefoonformaat, bijvoorbeeld voor WhatsApp."}</p>
+      <p className="text-center text-xs text-muted-foreground">{state === "ready" ? (video.state === "ready" ? "De video is klaar: alle dia's achter elkaar, in telefoonformaat." : "Afbeeldingen in telefoonformaat, of maak er één video van om via WhatsApp te sturen.") : "Maakt van elke dia een afbeelding in telefoonformaat. Daarna kun je er ook één video van maken."}</p>
       {state === "busy" && (
-        <div ref={box} aria-hidden className="pointer-events-none fixed left-[-10000px] top-0">
+        <div ref={box} aria-hidden className="wrapped-export pointer-events-none fixed left-[-10000px] top-0">
           {items.map((s) => (
             <section key={s.key} data-tone={s.tone} className="wrapped-stage flex h-[640px] w-[360px] flex-col">
-              <div className="flex min-h-0 flex-1 flex-col items-start justify-center gap-5 px-7 pt-8">{s.body}</div>
+              <div className="px-7 pt-9"><Brand logo={logo} name={name} tone={s.tone} /></div>
+              <div className="flex min-h-0 flex-1 flex-col items-start justify-center gap-5 px-7 pt-4">{s.body}</div>
               <p className="px-7 pb-6 text-xs font-semibold uppercase tracking-[0.18em] opacity-70">HIBE Wrapped {year} · {name}</p>
             </section>
           ))}
@@ -168,7 +215,16 @@ function WrappedDownload({ items, index, name, year }: { items: Slide[]; index: 
   );
 }
 
-function Story({ items, name, year }: { items: Slide[]; name: string; year: number }) {
+async function deliverVideo(blob: Blob, filename: string) {
+  const file = new File([blob], filename, { type: "video/mp4" });
+  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }
+  }
+  downloadBlob(blob, filename);
+}
+
+function Story({ items, name, year, logo }: { items: Slide[]; name: string; year: number; logo: string | null }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const last = items.length - 1;
@@ -189,7 +245,8 @@ function Story({ items, name, year }: { items: Slide[]; name: string; year: numb
             </span>
           ))}
         </div>
-        <div key={s.key} aria-live="polite" className="wrapped-in flex min-h-0 flex-1 flex-col items-start justify-center gap-5 px-7 pb-8">{s.body}</div>
+        <div className="px-7 pt-1"><Brand logo={logo} name={name} tone={s.tone} /></div>
+        <div key={s.key} aria-live="polite" className="wrapped-in flex min-h-0 flex-1 flex-col items-start justify-center gap-5 px-7 pb-6 pt-3">{s.body}</div>
         <button type="button" aria-label="Vorige" onClick={() => go(-1)} className="absolute inset-y-8 left-0 w-1/3 focus-visible:outline-none" tabIndex={-1} />
         <button type="button" aria-label="Volgende" onClick={() => go(1)} className="absolute inset-y-8 right-0 w-2/3 focus-visible:outline-none" tabIndex={-1} />
       </section>
@@ -203,7 +260,7 @@ function Story({ items, name, year }: { items: Slide[]; name: string; year: numb
         </div>
         <Button variant="outline" size="icon" onClick={() => go(1)} disabled={i === last} aria-label="Volgende dia"><ChevronRight /></Button>
       </div>
-      <WrappedDownload items={items} index={i} name={name} year={year} />
+      <WrappedDownload items={items} index={i} name={name} year={year} logo={logo} />
     </div>
   );
 }
@@ -219,6 +276,7 @@ export default function Wrapped() {
   const preview = isAdmin && !viewAs && season === null;
   const year = season ?? (preview ? new Date().getFullYear() : null);
   const { data, isLoading, isError } = useWrapped(clientId, year);
+  const logo = useClientLogo(client?.logo_url);
   const items = useMemo(() => (data && data.w.videoCount > 0 ? slides(data.w, data.growth, client?.name ?? "") : []), [data, client?.name]);
 
   return (
@@ -229,7 +287,7 @@ export default function Wrapped() {
         : isLoading ? <Note>Je jaar wordt opgehaald…</Note>
         : isError ? <Note>Je Wrapped kon niet worden geladen. Probeer het later opnieuw.</Note>
         : !items.length ? <Note>Er zijn in {year} nog geen geplaatste video's om op terug te blikken.</Note>
-        : <Story key={`${clientId}-${year}`} items={items} name={client?.name ?? ""} year={year} />}
+        : <Story key={`${clientId}-${year}`} items={items} name={client?.name ?? ""} year={year} logo={logo} />}
     </div>
   );
 }
