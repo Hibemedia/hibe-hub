@@ -27,7 +27,7 @@ export function SocialsChecklistPreview({ className }: { className?: string }) {
   const { data: links = [] } = useSocialVideoLinks();
   const { data: videos = [] } = useVideoItems();
   const { data: edits = [] } = useSocialEdits();
-  const { data: delivered = [] } = useDeliveredVideos();
+  const { data: delivered = [], isLoading: deliveryLoading, error: deliveryError } = useDeliveredVideos();
   const { clients: hibeClients } = useClient();
   const p = useMemo(
     () => {
@@ -41,11 +41,11 @@ export function SocialsChecklistPreview({ className }: { className?: string }) {
   return (
     <Section title="Socials-checklist" className={className} aside={
       <div className="flex items-center gap-2.5">
-        {!isLoading && !error && <span className="hidden text-xs tabular text-muted-foreground sm:inline"><b className="text-foreground">{p.done}</b> van {p.planned} ingepland deze week</span>}
+        {!isLoading && !deliveryLoading && !error && !deliveryError && <span className="hidden text-xs tabular text-muted-foreground sm:inline"><b className="text-foreground">{p.done}</b> van {p.planned} ingepland deze week</span>}
         <Button asChild variant="outline" size="sm" className="text-xs"><Link to="/hibe/socials">Volledige checklist<ArrowUpRight /></Link></Button>
       </div>
     }>
-      {isLoading ? <Skeleton className="h-28 rounded-lg" /> : error ? <EmptyState text="De checklist kon niet worden geladen." /> : p.rows.length === 0 ? <p className="text-sm text-muted-foreground">Alles is ingepland.</p> : (
+      {isLoading || deliveryLoading ? <Skeleton className="h-28 rounded-lg" /> : error || deliveryError ? <EmptyState text="De checklist kon niet worden geladen." /> : p.rows.length === 0 ? <p className="text-sm text-muted-foreground">Alles is ingepland.</p> : (
         <>
           <ul className="space-y-0.5">
             {p.rows.map((r) => (

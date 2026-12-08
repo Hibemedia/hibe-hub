@@ -81,7 +81,9 @@ export function autoWeekItems(c: Pick<SClient, "name">, weekStart: string, video
 
 export function useDeliveredVideos() {
   return useQuery({
-    queryKey: ["social-delivered-videos"],
+    queryKey: SOCIAL_QUERY_KEYS.delivered,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
     refetchInterval: 30000,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("video_items").select("id,client_id,title,status,client_review_at").not("client_review_at", "is", null).is("trashed_at", null);
@@ -116,6 +118,12 @@ export const videoToPostStatus = (s: string): PostStatus =>
 export type SocialVideoLink = { id: string; social_client_id: string; post_date: string; video_item_id: string | null; edit_id?: string | null };
 export type SocialEdit = { id: string; client_id: string; title: string; status: string; video_item_id: string | null };
 
+/** Share mutation prefixes with Media/Edits so checklist data cannot stay behind. */
+export const SOCIAL_QUERY_KEYS = {
+  delivered: ["video-items", "social-delivered"] as const,
+  edits: ["edits", "social"] as const,
+};
+
 export function filterPickableEdits(edits: SocialEdit[], query: string, clientName: (id: string) => string, onlyClientName?: string | null, links: SocialVideoLink[] = []) {
   const reserved = new Set(links.map((l) => l.edit_id).filter(Boolean));
   return filterPickableVideos(edits.filter((e) => e.status !== "delivered" && !e.video_item_id && !reserved.has(e.id)), query, clientName, onlyClientName);
@@ -130,7 +138,7 @@ export function socialLinkStatus(link: SocialVideoLink, videos: { id: string; st
 
 export function useSocialEdits() {
   return useQuery({
-    queryKey: ["social-edits"],
+    queryKey: SOCIAL_QUERY_KEYS.edits,
     refetchInterval: 30000,
     queryFn: async () => {
       const { data, error } = await supabase.from("edits").select("id,client_id,title,status,video_item_id").order("created_at", { ascending: false });

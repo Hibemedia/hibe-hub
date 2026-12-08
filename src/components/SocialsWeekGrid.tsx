@@ -75,7 +75,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
   const { data: links = [] } = useSocialVideoLinks();
   const { data: videos = [] } = useVideoItems();
   const { data: edits = [] } = useSocialEdits();
-  const { data: delivered = [] } = useDeliveredVideos();
+  const { data: delivered = [], isLoading: deliveryLoading, error: deliveryError } = useDeliveredVideos();
   /** Automatic items (videos sent to the client that week) followed by the hand-made ones. */
   const autoFor = (c: SClient, ws: string) => autoWeekItems(c, ws, delivered, hibeClients);
   const allItems = (c: SClient, ws: string) => [...autoFor(c, ws), ...weekItems(weeks.get(`${c.id}_${ws}`))];
@@ -103,12 +103,18 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
     const cur = posts.get(`${c}_${date}`) ?? { client_id: c, post_date: date, status: "none" as PostStatus, note: null, title: null };
     const next = { ...cur, ...patch };
     qc.setQueryData(key, (old: any) => old && { ...old, posts: [...old.posts.filter((p: Post) => !(p.client_id === c && p.post_date === date)), next] });
-    try { await callSocials({ action: "set_post", client_id: c, post_date: date, status: next.status, note: next.note || null, title: next.title || null }); }
+    try {
+      await callSocials({ action: "set_post", client_id: c, post_date: date, status: next.status, note: next.note || null, title: next.title || null });
+      await qc.invalidateQueries({ queryKey: ["socials"] });
+    }
     catch { toast.error("Kon niet opslaan"); qc.invalidateQueries({ queryKey: key }); }
   };
   const saveWeek = async (c: string, ws: string, items: Item[]) => {
     qc.setQueryData(key, (old: any) => old && { ...old, weeks: [...old.weeks.filter((w: Week) => !(w.client_id === c && w.week_start === ws)), { client_id: c, week_start: ws, count: 0, items }] });
-    try { await callSocials({ action: "set_week", client_id: c, week_start: ws, items }); }
+    try {
+      await callSocials({ action: "set_week", client_id: c, week_start: ws, items });
+      await qc.invalidateQueries({ queryKey: ["socials"] });
+    }
     catch { toast.error("Kon niet opslaan"); qc.invalidateQueries({ queryKey: key }); }
   };
   const link = async (cid: string, d: string, videoId: string) => {
@@ -154,8 +160,9 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
     : done === 0 && lateInPeriod ? "bg-destructive"
     : "bg-lime";
 
-  if (isLoading) return <EmptyState text="Laden…" />;
+  if (isLoading || deliveryLoading) return <EmptyState text="Laden…" />;
   if (error) return <EmptyState text={"De checklist kon niet worden geladen: " + (error as Error).message} />;
+  if (deliveryError) return <EmptyState text="Afleveren kon niet worden bijgewerkt. Probeer de pagina opnieuw te openen." />;
   if (active.length === 0) return <EmptyState text="Nog geen klanten in de checklist." />;
 
   const colSpan = 1 + (view === "week" ? 7 : dates.length) + 1;

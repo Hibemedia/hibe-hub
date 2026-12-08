@@ -1,7 +1,31 @@
 // @ts-ignore bun types not installed in app tsconfig
 import { describe, expect, it } from "bun:test";
+import { QueryClient } from "@tanstack/react-query";
+import { SOCIAL_QUERY_KEYS } from "./socials";
 import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialLinkStatus, autoWeekItems, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
 describe("socials", () => {
+  it("Media mutations invalidate the automatic Afleveren data", async () => {
+    const qc = new QueryClient();
+    qc.setQueryData(SOCIAL_QUERY_KEYS.delivered, [{ id: "v", status: "client_review" }]);
+    await qc.invalidateQueries({ queryKey: ["video-items"] });
+    expect(qc.getQueryState(SOCIAL_QUERY_KEYS.delivered)?.isInvalidated).toBe(true);
+    qc.clear();
+  });
+  it("Edits mutations invalidate the checklist's linked edits", async () => {
+    const qc = new QueryClient();
+    qc.setQueryData(SOCIAL_QUERY_KEYS.edits, [{ id: "e", status: "editing" }]);
+    await qc.invalidateQueries({ queryKey: ["edits"] });
+    expect(qc.getQueryState(SOCIAL_QUERY_KEYS.edits)?.isInvalidated).toBe(true);
+    qc.clear();
+  });
+  it("handmade deliveries refresh week, month and dashboard checklist caches together", async () => {
+    const qc = new QueryClient();
+    const keys = ["week", "month", "preview"].map((view) => ["socials", view, "2026-12-07"]);
+    keys.forEach((key) => qc.setQueryData<{ weeks: Week[] }>(key, { weeks: [] }));
+    await qc.invalidateQueries({ queryKey: ["socials"] });
+    keys.forEach((key) => expect(qc.getQueryState(key)?.isInvalidated).toBe(true));
+    qc.clear();
+  });
   it("monday of a sunday is the previous monday", () => expect(ymd(mondayOf(new Date(2026, 10, 15)))).toBe("2026-11-09"));
   it("monday of a monday is itself", () => expect(ymd(mondayOf(new Date(2026, 10, 9)))).toBe("2026-11-09"));
   it("scheduled shows X", () => expect(statusOf("scheduled").symbol).toBe("X"));

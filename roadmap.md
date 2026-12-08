@@ -1,5 +1,8 @@
 # Roadmap
 
+## Afleveren actueel houden
+- [x] Verversing gedeeld met Media, Edits en alle Socials-weergaven; 24 tests slagen, build OK. Echte GLU-maandtelling ingelogd gecontroleerd; handmatige aflevering via gesimuleerde opslag getest in week/maand en na herladen, zonder echte planning te wijzigen.
+
 ## Sortering Ter controle bij klant
 - [x] Nieuwste toevoeging aan deze stap bovenaan; 9 sorteertests geslaagd, vier echte video's ingelogd in juiste datumvolgorde gecontroleerd, build OK.
 
