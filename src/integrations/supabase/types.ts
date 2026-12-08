@@ -358,6 +358,36 @@ export type Database = {
         }
         Relationships: []
       }
+      closed_shoot_days: {
+        Row: {
+          client_id: string
+          closed_at: string
+          closed_by: string | null
+          shoot_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          closed_at?: string
+          closed_by?: string | null
+          shoot_date: string
+        }
+        Update: {
+          client_id?: string
+          closed_at?: string
+          closed_by?: string | null
+          shoot_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "closed_shoot_days_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_moment_comments: {
         Row: {
           created_at: string

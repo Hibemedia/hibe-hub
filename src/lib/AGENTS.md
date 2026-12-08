@@ -10,3 +10,5 @@
 - Wrapped download renders the same slide bodies off-screen at 360x640 and exports them with html-to-image at 3x (1080x1920 PNGs, single or zip); images are made first and the buttons deliver ready blobs — a download long after the click is blocked by browsers.
 - Synced posts keep their hashtags in videos.hashtags (metricool-sync tagsOf; title stays the first caption line without them) — the caption suggestion counts a client's own hashtags from there.
 - Wrapped video is built in the browser by wrappedVideo.ts (mediabunny CanvasSource, H.264 mp4, 4 s per slide) from the already exported slide PNGs; logos sit in the slide markup (<Brand>, client logo as data URL) so page, images and video share one design — no server render.
+
+- Edits shoot days (shootDays/shootDayOptions in edits.ts, tested) group by edits.shoot_date, with or without an agenda moment; a day is closed by hand via closed_shoot_days (client_id + shoot_date) and only once every edit of it is delivered — adding an edit to any earlier day reopens it.

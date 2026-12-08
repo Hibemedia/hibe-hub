@@ -123,3 +123,7 @@
 
 ## Wrapped downloaden (8 dec)
 - [x] Downloadknop bij Wrapped: elke dia als afbeelding 1080x1920, los of als zip (getest met De Hollandse Tulp).
+
+## Draaidagen bij Edits open houden
+- [x] Edits toevoegen aan eerdere draaidagen (ook zonder agendamoment); ingelogd proefedit toegevoegd aan 3 nov van De Hollandse Tulp en weer verwijderd.
+- [x] Knop Sluiten per draaidag, pas zichtbaar als alle edits zijn ingeleverd; sluiten en heropenen ingelogd getest bij VIP Fashion 2 dec (teruggezet). 12 tests slagen, build OK.

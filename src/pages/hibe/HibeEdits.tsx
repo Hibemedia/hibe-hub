@@ -12,7 +12,7 @@ import { MediaNavSelect } from "@/components/videos/StepTabs";
 import { useClientLogos, ClientMark } from "@/components/videos/parts";
 import { validVideos } from "@/components/videos/UploadDialog";
 import { startUpload, useUploads } from "@/lib/uploadStore";
-import { Edit, EditStatus, EDIT_STATUSES, EDIT_STATUS_LABEL, EditFilters, filterEdits, parseTitles, progressLabel, statusAfterAssign } from "@/lib/edits";
+import { Edit, EditStatus, EDIT_STATUSES, EDIT_STATUS_LABEL, EditFilters, filterEdits, parseTitles, progressLabel, statusAfterAssign, shootDays, shootDayOptions } from "@/lib/edits";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -91,6 +91,7 @@ export default function HibeEdits() {
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [creating, setCreating] = useState(false);
   const [newFor, setNewFor] = useState("");
+  const [newDay, setNewDay] = useState<{ date: string; momentId: string | null } | null>(null);
   const [params, setParams] = useSearchParams();
   useEffect(() => {
     if (!params.has("nieuw") && !params.has("status") && !params.has("editor")) return;
@@ -129,10 +130,26 @@ export default function HibeEdits() {
     refresh();
   };
 
+  const { data: closedDays = [] } = useQuery({
+    queryKey: ["closed-shoot-days"],
+    queryFn: async () => {
+      const { data, error } = await db.from("closed_shoot_days").select("client_id,shoot_date");
+      if (error) throw error;
+      return (data ?? []) as { client_id: string; shoot_date: string }[];
+    },
+  });
+  const everyone = f.editor === "all" && f.status === "all" && !f.mine;
+  const daysOf = (g: { id: string; rows: Row[]; all: Row[] }) => shootDays(g.rows, g.all, { closedDates: new Set(closedDays.filter((c) => c.client_id === g.id).map((c) => c.shoot_date)), keepOpen: everyone });
+  const setDayClosed = async (client: string, date: string, close: boolean) => {
+    const q = close ? db.from("closed_shoot_days").upsert({ client_id: client, shoot_date: date }) : db.from("closed_shoot_days").delete().eq("client_id", client).eq("shoot_date", date);
+    const { error } = await q;
+    if (error) toast.error(error.message); else toast.success(close ? "Draaidag gesloten" : "Draaidag weer geopend");
+    qc.invalidateQueries({ queryKey: ["closed-shoot-days"] });
+  };
+
   const visible = filterEdits(edits, f, me) as Row[];
   const groups = useMemo(() => {
     // Without an editor/status filter every client is listed, so a client without edits can get its first one.
-    const everyone = f.editor === "all" && f.status === "all" && !f.mine;
     const extra = everyone ? clients.filter((c) => f.client === "all" || c.id === f.client).map((c) => c.id) : [];
     const ids = [...new Set([...visible.map((e) => e.client_id), ...extra])];
     return ids.map((id) => ({ id, name: clientName(id), rows: visible.filter((e) => e.client_id === id), all: edits.filter((e) => e.client_id === id) }))
@@ -173,8 +190,8 @@ export default function HibeEdits() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={() => setSelection(new Set(visible.map(e => e.id)))} disabled={!visible.length}>Selecteer zichtbare edits</Button>
-        <Button size="sm" variant="ghost" onClick={() => setClosed(Object.fromEntries(groups.flatMap(g => [[g.id, true], ...shootDays(g.rows).map(d => [`${g.id}|${d.date ?? "none"}`, true])])))}>Alles inklappen</Button>
-        <Button size="sm" variant="ghost" onClick={() => setClosed(Object.fromEntries(groups.flatMap(g => [[g.id, false], ...shootDays(g.rows).map(d => [`${g.id}|${d.date ?? "none"}`, false])])))}>Alles uitklappen</Button>
+        <Button size="sm" variant="ghost" onClick={() => setClosed(Object.fromEntries(groups.flatMap(g => [[g.id, true], ...daysOf(g).map(d => [`${g.id}|${d.date ?? "none"}`, true])])))}>Alles inklappen</Button>
+        <Button size="sm" variant="ghost" onClick={() => setClosed(Object.fromEntries(groups.flatMap(g => [[g.id, false], ...daysOf(g).map(d => [`${g.id}|${d.date ?? "none"}`, false])])))}>Alles uitklappen</Button>
       </div>
       {selection.size > 0 && <div className="flex flex-wrap items-center gap-2 border-y border-border py-3">
         <span className="text-sm font-medium">{visible.filter(e => selection.has(e.id)).length} geselecteerd</span>
@@ -213,15 +230,22 @@ export default function HibeEdits() {
           </div>
           {closed[g.id] === false && (
             <div className="border-t border-border">
-              {!g.rows.length && <p className="px-5 py-4 text-sm text-muted-foreground">{g.all.length ? "Alle edits van deze klant zijn ingeleverd." : "Nog geen edits voor deze klant."}</p>}
-              {shootDays(g.rows).map((d) => { const k = `${g.id}|${d.date ?? "none"}`; const isOpen = closed[k] === false; return (
+              {!daysOf(g).length && <p className="px-5 py-4 text-sm text-muted-foreground">{g.all.length ? "Alle edits van deze klant zijn ingeleverd." : "Nog geen edits voor deze klant."}</p>}
+              {daysOf(g).map((d) => { const k = `${g.id}|${d.date ?? "none"}`; const isOpen = closed[k] === false; return (
                 <div key={k} className="border-b border-border last:border-b-0">
-                  <button onClick={() => setClosed((c) => ({ ...c, [k]: c[k] === false }))} aria-expanded={isOpen} className="flex w-full items-center gap-2 bg-muted/40 px-5 py-2.5 text-left text-sm hover:bg-muted/70">
+                  <div className="flex items-center bg-muted/40 hover:bg-muted/70">
+                  <button onClick={() => setClosed((c) => ({ ...c, [k]: c[k] === false }))} aria-expanded={isOpen} className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pl-5 pr-2 text-left text-sm">
                     <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 transition-transform", !isOpen && "-rotate-90")} />
-                    <span className="flex-1 font-medium">{d.date ? `Draaidag ${fmtDeadline(d.date)}` : "Zonder draaidag"}</span>
-                    <span className="text-xs tabular text-muted-foreground">{d.rows.length} edits</span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{d.date ? `Draaidag ${fmtDeadline(d.date)}` : "Zonder draaidag"}</span>
+                    {d.closed ? <Tag className="shrink-0 rounded-tag bg-tag-neutral px-2 py-0.5 text-xs text-foreground">Gesloten</Tag> : d.ready && <Tag className="shrink-0 rounded-tag bg-tag-success px-2 py-0.5 text-xs text-foreground">Alles ingeleverd</Tag>}
+                    <span className="shrink-0 text-xs tabular text-muted-foreground">{d.delivered} van {d.total} ingeleverd</span>
                   </button>
-                  {isOpen && <ul className="divide-y divide-border border-t border-border">
+                  {d.date && d.closed && <Button size="sm" variant="ghost" className="h-7 shrink-0 px-2" aria-label={`Draaidag ${fmtDeadline(d.date)} van ${g.name} heropenen`} onClick={() => setDayClosed(g.id, d.date!, false)}>Heropenen</Button>}
+                  {d.date && d.ready && !d.closed && <Button size="sm" variant="outline" className="h-7 shrink-0 px-2" aria-label={`Draaidag ${fmtDeadline(d.date)} van ${g.name} sluiten`} onClick={() => setDayClosed(g.id, d.date!, true)}>Sluiten</Button>}
+                  {d.date && <Button size="sm" variant="ghost" className="ml-1 mr-4 h-7 shrink-0 px-2" aria-label={`Edit toevoegen aan draaidag ${fmtDeadline(d.date)} van ${g.name}`} onClick={() => { setNewFor(g.id); setNewDay({ date: d.date!, momentId: d.momentId }); setCreating(true); }}><Plus className="h-3.5 w-3.5 sm:mr-1" /><span className="hidden sm:inline">Edit</span></Button>}
+                  </div>
+                  {isOpen && !d.rows.length && <p className="border-t border-border px-5 py-3 text-sm text-muted-foreground">Alle edits van deze draaidag zijn ingeleverd. Zet "Toon ingeleverd" aan om ze te zien, voeg nog een edit toe of sluit de draaidag.</p>}
+                  {isOpen && d.rows.length > 0 && <ul className="divide-y divide-border border-t border-border">
                   {d.rows.map((e) => (
                 <li key={e.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-5 py-3 lg:grid-cols-[minmax(0,1fr)_190px_160px_90px_130px]">
                   <div className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1">
@@ -256,18 +280,12 @@ export default function HibeEdits() {
         </section>
       ))}
 
-      <NewEdits open={creating} onOpenChange={(o) => { setCreating(o); if (!o) setNewFor(""); }} defaultClient={newFor || (f.client !== "all" ? f.client : "")} onDone={refresh} />
+      <NewEdits open={creating} onOpenChange={(o) => { setCreating(o); if (!o) { setNewFor(""); setNewDay(null); } }} defaultClient={newFor || (f.client !== "all" ? f.client : "")} defaultDay={newDay} edits={edits}
+        onDone={async (client, date) => { if (date) { await db.from("closed_shoot_days").delete().eq("client_id", client).eq("shoot_date", date); qc.invalidateQueries({ queryKey: ["closed-shoot-days"] }); } setClosed((c) => ({ ...c, [client]: false, [`${client}|${date ?? "none"}`]: false })); refresh(); }} />
       {deliver && <DeliverDialog edit={deliver} uploader={deliver.editor_id ?? me ?? undefined} onClose={() => setDeliver(null)} onDone={refresh} />}
       {open && <EditDialog edit={open} onClose={() => setOpen(null)} onSave={async (p) => { await update(open, p); setOpen(null); }} onDelete={async () => { await db.from("edits").delete().eq("id", open.id); setOpen(null); refresh(); }} />}
     </div>
   );
-}
-
-function shootDays<T extends { shoot_date?: string | null }>(rows: T[]) {
-  const m = new Map<string | null, T[]>();
-  rows.forEach((r) => { const k = r.shoot_date ?? null; m.set(k, [...(m.get(k) ?? []), r]); });
-  return [...m.entries()].map(([date, rows]) => ({ date, rows }))
-    .sort((a, b) => (a.date === null ? 1 : b.date === null ? -1 : b.date.localeCompare(a.date)));
 }
 
 function FSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
@@ -279,50 +297,57 @@ function FSelect({ label, value, onChange, options }: { label: string; value: st
   );
 }
 
-function NewEdits({ open, onOpenChange, defaultClient, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; defaultClient: string; onDone: () => void }) {
+function NewEdits({ open, onOpenChange, defaultClient, defaultDay, edits, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; defaultClient: string; defaultDay?: { date: string; momentId: string | null } | null; edits: Row[]; onDone: (client: string, date: string | null) => void }) {
   const { clients } = useClient();
   const [client, setClient] = useState(defaultClient);
   const [text, setText] = useState("");
   const [drive, setDrive] = useState("");
-  const [shoot, setShoot] = useState("");
-  const [moment, setMoment] = useState("none");
+  // "none", "custom", "m:<moment id>" or "d:<date>".
+  const [day, setDay] = useState("none");
+  const [custom, setCustom] = useState("");
   const { data: shoots = [] } = useQuery({ queryKey: ["edit-shoots", client], enabled: open && !!client, queryFn: async () => {
     const { data, error } = await db.from("content_moments").select("id,title,date").eq("client_id", client).eq("type", "shoot").order("date", { ascending: false }).limit(50);
     if (error) throw error; return (data ?? []) as { id: string; title: string; date: string | null }[];
   } });
+  const options = useMemo(() => shootDayOptions(shoots, edits.filter((e) => e.client_id === client)), [shoots, edits, client]);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setClient(defaultClient); setText(""); setDrive(""); setShoot(""); setMoment("none"); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setClient(defaultClient); setText(""); setDrive(""); setCustom(""); setDay(defaultDay ? (defaultDay.momentId ? `m:${defaultDay.momentId}` : `d:${defaultDay.date}`) : "none"); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A date that also has an agenda moment resolves to that moment.
+  const chosen = options.find((o) => o.value === day) ?? (day.startsWith("d:") ? options.find((o) => o.date === day.slice(2)) : undefined);
+  const shoot = day === "custom" ? custom : chosen?.date ?? (day.startsWith("d:") ? day.slice(2) : "");
   const titles = parseTitles(text);
   const save = async () => {
     setBusy(true);
-    const { error } = await db.from("edits").insert(titles.map((title) => ({ client_id: client, title, status: "assign", drive_link: drive.trim() || null, shoot_date: shoot || null, moment_id: moment === "none" ? null : moment })));
+    const { error } = await db.from("edits").insert(titles.map((title) => ({ client_id: client, title, status: "assign", drive_link: drive.trim() || null, shoot_date: shoot || null, moment_id: day === "custom" ? null : chosen?.momentId ?? null })));
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success(`${titles.length} edit${titles.length === 1 ? "" : "s"} toegevoegd`);
-    onDone(); onOpenChange(false);
+    onDone(client, shoot || null); onOpenChange(false);
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto">
         <DialogHeader><DialogTitle>Nieuwe edit</DialogTitle></DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5"><Label>Klant</Label>
-            <Select value={client} onValueChange={(v) => { setClient(v); setMoment("none"); setShoot(""); }}><SelectTrigger aria-label="Klant"><SelectValue placeholder="Kies een klant" /></SelectTrigger>
+            <Select value={client} onValueChange={(v) => { setClient(v); setDay("none"); setCustom(""); }}><SelectTrigger aria-label="Klant"><SelectValue placeholder="Kies een klant" /></SelectTrigger>
               <SelectContent className="max-h-72">{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1.5"><Label htmlFor="titles">Titels, één per regel</Label>
             <Textarea id="titles" rows={7} value={text} onChange={(e) => setText(e.target.value)} placeholder={"Reel lancering\nBehind the scenes\nInterview deel 1"} /></div>
           <div className="space-y-1.5"><Label htmlFor="drive">Google Drive-link (materiaal voor de editor)</Label>
             <Input id="drive" type="url" value={drive} onChange={(e) => setDrive(e.target.value)} placeholder="https://drive.google.com/…" /></div>
           <div className="space-y-1.5"><Label>Draaidag</Label>
-            <Select value={moment} onValueChange={(v) => { setMoment(v); setShoot(shoots.find((s) => s.id === v)?.date ?? ""); }} disabled={!client}>
+            <Select value={chosen?.value ?? day} onValueChange={setDay} disabled={!client}>
               <SelectTrigger aria-label="Draaidag"><SelectValue placeholder={client ? "Kies een draaidag" : "Kies eerst een klant"} /></SelectTrigger>
               <SelectContent className="max-h-72">
                 <SelectItem value="none">Geen draaidag</SelectItem>
-                {shoots.map((s) => <SelectItem key={s.id} value={s.id}>{s.date ? `${fmtDeadline(s.date)} · ` : ""}{s.title}</SelectItem>)}
+                {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.date ? `${fmtDeadline(o.date)} · ` : ""}{o.title}</SelectItem>)}
+                <SelectItem value="custom">Andere datum…</SelectItem>
               </SelectContent></Select>
-            {client && !shoots.length && <p className="text-xs text-muted-foreground">Deze klant heeft nog geen draaidagen.</p>}</div>
+            {day === "custom" && <Input aria-label="Datum van de draaidag" type="date" value={custom} onChange={(e) => setCustom(e.target.value)} />}
+            <p className="text-xs text-muted-foreground">Ook eerdere draaidagen kun je kiezen. Een gesloten draaidag gaat weer open zodra je er een edit bij zet.</p></div>
         </div>
-        <DialogFooter><Button disabled={!client || !titles.length || busy} onClick={save}>{titles.length > 1 ? `${titles.length} edits toevoegen` : "Edit toevoegen"}</Button></DialogFooter>
+        <DialogFooter><Button disabled={!client || !titles.length || busy || (day === "custom" && !custom)} onClick={save}>{titles.length > 1 ? `${titles.length} edits toevoegen` : "Edit toevoegen"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

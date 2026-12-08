@@ -449,6 +449,13 @@
       "when": 1796724368720,
       "tag": "0063_videos_hashtags",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796755555821,
+      "tag": "0064_closed_shoot_days",
+      "breakpoints": true
     }
   ]
 }

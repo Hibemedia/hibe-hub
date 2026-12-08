@@ -1,6 +1,6 @@
 // @ts-ignore bun types not installed in app tsconfig
 import { describe, expect, test } from "bun:test";
-import { parseTitles, statusAfterAssign, filterEdits, progressLabel, type Edit } from "./edits";
+import { parseTitles, statusAfterAssign, filterEdits, progressLabel, shootDays, shootDayOptions, type Edit } from "./edits";
 
 const e = (p: Partial<Edit>): Edit => ({ id: "x", client_id: "c1", title: "t", editor_id: null, status: "assign", deadline: null, notes: null, video_item_id: null, created_at: "", ...p });
 const F = { client: "all", editor: "all", status: "all", mine: false, showDelivered: false };
@@ -47,5 +47,40 @@ describe("edits that still have to be CapCut", () => {
     expect(upcomingForCapcut(edits, videos).map((u) => [u.edit.id, u.stage])).toEqual([
       ["new", "Editor aanwijzen"], ["busy", "Wordt gemonteerd"], ["check", "Interne controle"], ["fb", "Feedback verwerken"],
     ]);
+  });
+});
+
+describe("draaidagen", () => {
+  const all = [
+    e({ id: "a", shoot_date: "2026-11-03", status: "delivered" }),
+    e({ id: "b", shoot_date: "2026-11-03", status: "assign" }),
+    e({ id: "c", shoot_date: "2026-11-24", status: "delivered", moment_id: "m1" }),
+  ];
+  const day = (list: Edit[], date: string, closedDates = new Set<string>(), rows = list) => shootDays(rows, list, { closedDates, keepOpen: true }).find((d) => d.date === date);
+  test("een draaidag kan niet gesloten worden zolang niet alle edits zijn ingeleverd", () => {
+    const d = day(all, "2026-11-03")!;
+    expect(d.ready).toBe(false);
+    expect([d.delivered, d.total]).toEqual([1, 2]);
+  });
+  test("als alles is ingeleverd kan de draaidag gesloten worden, maar sluit hij niet vanzelf", () => {
+    const d = day(all, "2026-11-24")!;
+    expect([d.ready, d.closed, d.momentId]).toEqual([true, false, "m1"]);
+  });
+  test("een draaidag waar alles is ingeleverd blijft in de lijst tot hij gesloten is", () => {
+    const shown = all.filter((x) => x.status !== "delivered");
+    expect(day(all, "2026-11-24", new Set(), shown)!.rows.length).toBe(0);
+    expect(day(all, "2026-11-24", new Set(["2026-11-24"]), shown)).toBeUndefined();
+  });
+  test("een gesloten draaidag is gesloten", () => {
+    expect(day(all, "2026-11-24", new Set(["2026-11-24"]))!.closed).toBe(true);
+  });
+  test("een gesloten draaidag gaat weer open als er een edit bij komt", () => {
+    const more = [...all, e({ id: "d", shoot_date: "2026-11-24", status: "assign" })];
+    const d = day(more, "2026-11-24", new Set(["2026-11-24"]))!;
+    expect([d.ready, d.closed]).toEqual([false, false]);
+  });
+  test("een eerdere draaidag zonder agendamoment is kiesbaar voor een nieuwe edit", () => {
+    const opts = shootDayOptions([{ id: "m1", title: "Avond shoot", date: "2026-11-24" }], all);
+    expect(opts.map((o) => o.value)).toEqual(["m:m1", "d:2026-11-03"]);
   });
 });
