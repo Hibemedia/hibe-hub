@@ -265,10 +265,41 @@ export function socialPreviewRows(
   return { rows: rows.slice(0, limit), hidden: Math.max(0, rows.length - limit), done, planned };
 }
 
+/** One row of the checklist settings (gear): an existing client or a new one without id. */
+export type ClientDraft = { id?: string; key: string; name: string; abbreviation: string; tracking_mode: "daily" | "weekly"; weekly_target: number; is_active: boolean };
+export const toDraft = (c: SClient): ClientDraft => ({ id: c.id, key: c.id, name: c.name, abbreviation: c.abbreviation ?? "", tracking_mode: c.tracking_mode === "weekly" ? "weekly" : "daily", weekly_target: c.weekly_target ?? 0, is_active: c.is_active });
+
+/** Why the settings cannot be saved yet, or null. Names must be unique because Media matches on them. */
+export function clientDraftsError(drafts: ClientDraft[]): string | null {
+  const seen = new Set<string>();
+  for (const d of drafts) {
+    const key = socialNameKey(d.name);
+    if (!key) return "Vul bij elke klant een naam in.";
+    if (seen.has(key)) return `${d.name.trim()} staat er twee keer in.`;
+    seen.add(key);
+    if (d.tracking_mode === "weekly" && !(Number.isInteger(d.weekly_target) && d.weekly_target >= 1 && d.weekly_target <= 50)) return `Kies bij ${d.name.trim()} een weekdoel van 1 tot 50.`;
+  }
+  return null;
+}
+
+/** Move row `index` one place up (-1) or down (1); out of range leaves the list as is. */
+export function moveDraft<T>(list: T[], index: number, dir: -1 | 1): T[] {
+  const to = index + dir;
+  if (index < 0 || index >= list.length || to < 0 || to >= list.length) return list;
+  const out = [...list];
+  [out[index], out[to]] = [out[to], out[index]];
+  return out;
+}
+
 /** Live call to the HIBE Review Hub checklist through the server-side proxy. */
 export async function callSocials<T>(body: unknown): Promise<T> {
   const { data, error } = await supabase.functions.invoke("socials-proxy", { body });
-  if (error) throw error;
+  if (error) {
+    // Pass on the readable reason the proxy gave (e.g. why a client cannot be removed).
+    let reason: unknown;
+    try { reason = (await (error as { context?: Response }).context?.json())?.error; } catch { /* keep the generic error */ }
+    throw typeof reason === "string" ? new Error(reason) : error;
+  }
   if ((data as { error?: unknown })?.error) throw new Error(String((data as { error?: unknown }).error));
   return data as T;
 }

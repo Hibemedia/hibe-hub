@@ -130,3 +130,6 @@
 ## Draaidagen bij Edits open houden
 - [x] Edits toevoegen aan eerdere draaidagen (ook zonder agendamoment); ingelogd proefedit toegevoegd aan 3 nov van De Hollandse Tulp en weer verwijderd.
 - [x] Knop Sluiten per draaidag, pas zichtbaar als alle edits zijn ingeleverd; sluiten en heropenen ingelogd getest bij VIP Fashion 2 dec (teruggezet). 12 tests slagen, build OK.
+
+## Checklist instellen (9 dec)
+- [x] Tandwieltje bij de Socials-checklist: klanten toevoegen, hernoemen, volgorde, inplannen/afleveren, weekdoel, verbergen, verwijderen (alleen zonder planning); ingelogd getest met een proefklant die weer is verwijderd.

@@ -3,7 +3,8 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { Tag } from "@/components/ui/tag";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Link2, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Link2, Plus, Settings, Trash2 } from "lucide-react";
+import { SocialsSettings } from "@/components/SocialsSettings";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -32,6 +33,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
   const [openOnly, setOpenOnly] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [cell, setCell] = useState<SocialsCell | null>(null);
+  const [settings, setSettings] = useState(false);
 
   const today = ymd(new Date());
   const { dates, from, to, weekFrom, label, bands, focusMonth } = useMemo(() => {
@@ -162,7 +164,14 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
   if (isLoading || deliveryLoading) return <EmptyState text="Laden…" />;
   if (error) return <EmptyState text={"De checklist kon niet worden geladen: " + (error as Error).message} />;
   if (deliveryError) return <EmptyState text="Afleveren kon niet worden bijgewerkt. Probeer de pagina opnieuw te openen." />;
-  if (active.length === 0) return <EmptyState text="Nog geen klanten in de checklist." />;
+  const settingsDialog = <SocialsSettings open={settings} onOpenChange={setSettings} clients={data?.clients ?? []} hibeClients={hibeClients} />;
+  if (active.length === 0) return (
+    <div className="space-y-3 text-center">
+      <EmptyState text="Er staan geen klanten in de checklist." />
+      <button className="ui-control inline-flex h-10 items-center gap-2 rounded-control border border-border bg-card px-4 text-sm font-medium hover:bg-muted" onClick={() => setSettings(true)}><Settings className="h-4 w-4" />Checklist instellen</button>
+      {settingsDialog}
+    </div>
+  );
 
   const colSpan = 1 + (view === "week" ? 7 : dates.length) + 1;
   const groupHeader = (label: string, sub: string) => (
@@ -331,6 +340,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
         </>}
         {!weekOnly && <SegmentedControl label="Checklistperiode" value={view} onChange={(v) => { if (v === "week" || v === "month") setView(v); setOffset(0); }} options={[{ value: "week", label: "Deze week" }, { value: "month", label: "Deze maand" }]} />}
         <FilterChip className=" h-8 px-3 text-xs" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}>Alleen open</FilterChip>
+        <button aria-label="Checklist instellen" title="Checklist instellen" className="round-btn h-8 w-8" onClick={() => setSettings(true)}><Settings className="h-4 w-4" /></button>
         <span className="ml-auto text-sm text-muted-foreground tabular"><b className="text-foreground">{totDone}</b> van {totPlanned} posts ingepland {periodWord}</span>
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -392,6 +402,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
         </table>
       </div>
       <p className="text-xs text-muted-foreground">Klik op een vakje voor status, titel en het koppelen van een video. Bij Afleveren schuiven afleveringen boven het weekdoel automatisch door naar volgende weken, als vooruit afgeleverd. De publicatieplanning blijft gelijk. Klik op een weekvakje om zelf iets toe te voegen.</p>
+      {settingsDialog}
       <SocialsCellPanel
         cell={cell}
         cellLabel={cellLabel}

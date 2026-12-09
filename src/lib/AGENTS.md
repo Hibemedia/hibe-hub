@@ -12,3 +12,5 @@
 - Wrapped video is built in the browser by wrappedVideo.ts (mediabunny CanvasSource, H.264 mp4, 4 s per slide) from the already exported slide PNGs; logos sit in the slide markup (<Brand>, client logo as data URL) so page, images and video share one design — no server render.
 
 - Edits shoot days (shootDays/shootDayOptions in edits.ts, tested) group by edits.shoot_date, with or without an agenda moment; a day is closed by hand via closed_shoot_days (client_id + shoot_date) and only once every edit of it is delivered — adding an edit to any earlier day reopens it.
+
+- Checklist settings (gear, SocialsSettings.tsx) save the whole social_clients list in one socials-proxy `save_clients` call (order = sort_order; drafts validated by clientDraftsError, tested); a client with posts or weekly edits is never deleted, only hidden via is_active — the Review Hub history must survive.

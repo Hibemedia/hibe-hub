@@ -11,6 +11,12 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("load"), from: date, to: date, weekFrom: date }),
   z.object({ action: z.literal("stats") }),
   z.object({ action: z.literal("set_post"), client_id: z.string().uuid(), post_date: date, status: STATUS, note: z.string().max(2000).nullable(), title: z.string().max(500).nullable() }),
+  z.object({
+    action: z.literal("save_clients"),
+    // Whole client list in display order; rows without id are new, `removed` are deleted.
+    clients: z.array(z.object({ id: z.string().uuid().optional(), name: z.string().trim().min(1).max(120), abbreviation: z.string().trim().max(12), tracking_mode: z.enum(["daily", "weekly"]), weekly_target: z.number().int().min(0).max(50), is_active: z.boolean() })).max(200),
+    removed: z.array(z.string().uuid()).max(200),
+  }),
   z.object({ action: z.literal("set_week"), client_id: z.string().uuid(), week_start: date, items: z.array(z.object({ id: z.string().max(64), title: z.string().max(500), status: STATUS, note: z.string().max(2000) })).max(50) }),
 ]);
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -64,10 +70,35 @@ Deno.serve(async (req) => {
       const { error } = await h.from("social_posts").upsert({ client_id: b.client_id, post_date: b.post_date, status: b.status, note: b.note || null, title: b.title || null }, { onConflict: "client_id,post_date" });
       if (error) throw error; return json({ ok: true });
     }
+    if (b.action === "save_clients") {
+      // A client that still has planning is never deleted: hiding keeps the history on both sites.
+      for (const id of b.removed) {
+        const [po, w] = await Promise.all([
+          h.from("social_posts").select("client_id", { count: "exact", head: true }).eq("client_id", id),
+          h.from("social_weekly_edits").select("client_id", { count: "exact", head: true }).eq("client_id", id),
+        ]);
+        if (po.error || w.error) throw po.error || w.error;
+        if ((po.count ?? 0) + (w.count ?? 0) > 0) return json({ error: "Deze klant heeft nog planning in de checklist. Verberg de klant in plaats van verwijderen." }, 409);
+      }
+      for (const id of b.removed) {
+        const { data, error } = await h.from("social_clients").delete().eq("id", id).select("id");
+        if (error) throw error;
+        if (!data?.length) return json({ error: "Verwijderen is niet toegestaan in de checklist." }, 403);
+      }
+      for (const [i, c] of b.clients.entries()) {
+        const row = { name: c.name, abbreviation: c.abbreviation, tracking_mode: c.tracking_mode, weekly_target: c.weekly_target, is_active: c.is_active, sort_order: i };
+        const { data, error } = c.id
+          ? await h.from("social_clients").update(row).eq("id", c.id).select("id")
+          : await h.from("social_clients").insert({ ...row, category: "" }).select("id");
+        if (error) throw error;
+        if (!data?.length) return json({ error: `Opslaan van ${c.name} is niet toegestaan in de checklist.` }, 403);
+      }
+      return json({ ok: true });
+    }
     const count = b.items.filter((i) => i.status === "scheduled").length;
     const { error } = await h.from("social_weekly_edits").upsert({ client_id: b.client_id, week_start: b.week_start, count, items: b.items }, { onConflict: "client_id,week_start" });
     if (error) throw error; return json({ ok: true });
   } catch (e) {
-    return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+    return json({ error: e instanceof Error ? e.message : (e as { message?: string })?.message ?? String(e) }, 500);
   }
 });

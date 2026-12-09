@@ -1,8 +1,27 @@
 // @ts-ignore bun types not installed in app tsconfig
 import { describe, expect, it } from "bun:test";
 import { QueryClient } from "@tanstack/react-query";
-import { SOCIAL_QUERY_KEYS, deliveryWeeks, type DeliveredVideo } from "./socials";
+import { SOCIAL_QUERY_KEYS, deliveryWeeks, clientDraftsError, moveDraft, type ClientDraft, type DeliveredVideo } from "./socials";
 import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialLinkStatus, autoWeekItems, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
+describe("checklist settings", () => {
+  const d = (name: string, patch: Partial<ClientDraft> = {}): ClientDraft => ({ key: name, name, abbreviation: "", tracking_mode: "daily", weekly_target: 3, is_active: true, ...patch });
+  it("needs a name and rejects the same client twice, also with a trailing note", () => {
+    expect(clientDraftsError([d("GLU"), d("")])).toBe("Vul bij elke klant een naam in.");
+    expect(clientDraftsError([d("Rocketshot"), d("rocketshot (niet inplannen)")])).toContain("twee keer");
+    expect(clientDraftsError([d("GLU"), d("Feer")])).toBeNull();
+  });
+  it("a weekly client needs a week target of 1 to 50; a daily client does not", () => {
+    expect(clientDraftsError([d("GLU", { tracking_mode: "weekly", weekly_target: 0 })])).toContain("weekdoel");
+    expect(clientDraftsError([d("GLU", { tracking_mode: "weekly", weekly_target: 51 })])).toContain("weekdoel");
+    expect(clientDraftsError([d("GLU", { tracking_mode: "weekly", weekly_target: 5 })])).toBeNull();
+    expect(clientDraftsError([d("GLU", { weekly_target: 0 })])).toBeNull();
+  });
+  it("moves a client one place and stops at the ends", () => {
+    expect(moveDraft(["a", "b", "c"], 2, -1)).toEqual(["a", "c", "b"]);
+    expect(moveDraft(["a", "b", "c"], 0, -1)).toEqual(["a", "b", "c"]);
+    expect(moveDraft(["a", "b", "c"], 2, 1)).toEqual(["a", "b", "c"]);
+  });
+});
 describe("socials", () => {
   const deliveryClient: SClient = { id: "glu", name: "GLU", abbreviation: "GLU", category: "", is_active: true, tracking_mode: "weekly", weekly_target: 3 };
   const batch = (n: number, date = "2026-12-07"): DeliveredVideo[] => Array.from({ length: n }, (_, i) => ({ id: `${date}-${i}`, client_id: "hibe-glu", title: `Video ${i}`, status: "approved_client", client_review_at: `${date}T10:00:00` }));
