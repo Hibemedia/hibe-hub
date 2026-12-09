@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import {
   Item, Post, PostStatus, SClient, STATUSES, WEEKLY, Week,
   callSocials, cellCls, isoWeek, linkSocialVideo, linkSocialEdit, mondayOf, monthWeeks, statusOf, unlinkSocialVideo,
-  useSocialVideoLinks, useSocialEdits, socialLinkStatus, weekDates, weekItems, ymd, autoWeekItems, useDeliveredVideos,
+  useSocialVideoLinks, useSocialEdits, socialLinkStatus, weekDates, weekItems, ymd, deliveryWeeks, useDeliveredVideos,
 } from "@/lib/socials";
 
 const DAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
@@ -69,16 +69,15 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
 
   const { data, isLoading, error } = useQuery({
     queryKey: key,
-    queryFn: () => callSocials<{ clients: SClient[]; posts: Post[]; weeks: Week[] }>({ action: "load", from, to, weekFrom }),
+    queryFn: () => callSocials<{ clients: SClient[]; posts: Post[]; weeks: Week[] }>({ action: "load", from, to, weekFrom: "0001-01-01" }),
     refetchInterval: 30000,
   });
   const { data: links = [] } = useSocialVideoLinks();
   const { data: videos = [] } = useVideoItems();
   const { data: edits = [] } = useSocialEdits();
   const { data: delivered = [], isLoading: deliveryLoading, error: deliveryError } = useDeliveredVideos();
-  /** Automatic items (videos sent to the client that week) followed by the hand-made ones. */
-  const autoFor = (c: SClient, ws: string) => autoWeekItems(c, ws, delivered, hibeClients);
-  const allItems = (c: SClient, ws: string) => [...autoFor(c, ws), ...weekItems(weeks.get(`${c.id}_${ws}`))];
+  const allocations = useMemo(() => new Map((data?.clients ?? []).map((c) => [c.id, deliveryWeeks(c, delivered, hibeClients, data?.weeks ?? [])])), [data, delivered, hibeClients]);
+  const allItems = (c: SClient, ws: string) => allocations.get(c.id)?.get(ws) ?? [];
 
   const posts = useMemo(() => new Map((data?.posts ?? []).map((p) => [`${p.client_id}_${p.post_date}`, p])), [data]);
   const weeks = useMemo(() => new Map((data?.weeks ?? []).map((w) => [`${w.client_id}_${w.week_start}`, w])), [data]);
@@ -220,13 +219,17 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
 
   /** Week view: automatic videos first (read-only, open the video), then the editable hand-made slots. */
   const weekBar = (c: SClient) => {
-    const auto = autoFor(c, from);
-    const items = weekItems(weeks.get(`${c.id}_${from}`));
+    const auto = allItems(c, from).filter((it) => it.videoId);
+    const items = allItems(c, from).filter((it) => !it.videoId);
+    const stored = (ws: string) => weekItems(weeks.get(`${c.id}_${ws}`));
     const slots = Math.max(c.weekly_target, auto.length + items.length);
     const fresh = (patch: Partial<Item>): Item => ({ id: crypto.randomUUID(), title: "", status: "in_progress", note: "", ...patch });
     /** Change slot idx; an empty slot becomes a new item. */
-    const patchItem = (idx: number, patch: Partial<Item>) =>
-      saveWeek(c.id, from, idx < items.length ? items.map((v, j) => j === idx ? { ...v, ...patch } : v) : [...items, fresh(patch)]);
+    const patchItem = (idx: number, patch: Partial<Item>) => {
+      const item = items[idx];
+      const ws = item?.sourceWeek ?? from;
+      return saveWeek(c.id, ws, item ? stored(ws).map((v) => v.id === item.id ? { ...v, ...patch } : v) : [...stored(ws), fresh(patch)]);
+    };
     return (
       <td colSpan={7} className="border border-border p-0">
         <div className="grid" style={{ gridTemplateColumns: `repeat(${slots + 1}, minmax(0, 1fr))` }}>
@@ -234,7 +237,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
             const st = statusOf(it.status);
             return (
               <Link key={it.id} to={`/hibe/videos/${it.videoId}`}
-                title={`${it.title} — ${it.status === "scheduled" ? "Afgeleverd" : st.label} (automatisch uit Media)`}
+                title={`${it.title} — ${it.status === "scheduled" ? "Afgeleverd" : st.label} (automatisch uit Media)${it.sourceWeek < from ? ` · Vooruit afgeleverd vanuit week ${it.sourceWeek}` : ""}`}
                 className={cn("relative flex h-9 w-full min-w-0 flex-col items-center justify-center font-bold leading-none transition hover:brightness-95", cellCls(it.status))}>
                 <span>{st.symbol}</span>
                 <span className="mt-0.5 max-w-full truncate px-1 text-[8px] font-medium opacity-80">{it.title}</span>
@@ -250,7 +253,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
               <Popover key={it?.id ?? `empty-${idx}`} open={menu === k} onOpenChange={(o) => { if (!o && menu === k) setMenu(null); }}>
                 <PopoverTrigger asChild>
                   <button
-                    title={it ? `${it.title || "Video"} — ${st?.label}` : "Video toevoegen"}
+                    title={it ? `${it.title || "Video"} — ${st?.label}${it.sourceWeek < from ? ` · Vooruit afgeleverd vanuit week ${it.sourceWeek}` : ""}` : "Video toevoegen"}
                     aria-label={it ? `${c.name} video ${auto.length + idx + 1}: ${st?.label}` : `${c.name} video ${auto.length + idx + 1}: leeg`}
                     onClick={() => setMenu(k)}
                     className={cn("relative flex h-9 w-full min-w-0 flex-col items-center justify-center leading-none transition hover:brightness-95",
@@ -265,6 +268,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
                 </PopoverTrigger>
                 <PopoverContent className="w-72 space-y-3">
                   <p className="text-sm font-semibold">{c.name} · video {auto.length + idx + 1}</p>
+                  {it?.sourceWeek < from && <p className="text-xs text-muted-foreground">Vooruit afgeleverd vanuit de week van {it.sourceWeek}.</p>}
                   <div className="overflow-hidden rounded-md border border-border">
                     {WEEKLY.map((s) => { const x = statusOf(s); return (
                       <button key={s} onClick={() => { patchItem(idx, { status: s }); if (!it) setMenu(null); }}
@@ -273,12 +277,12 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
                       </button>); })}
                   </div>
                   <PostFields title={it?.title ?? ""} note={it?.note ?? ""} onSave={(t, n) => patchItem(idx, { title: t, note: n })} />
-                  {it && <button onClick={() => { saveWeek(c.id, from, items.filter((_, j) => j !== idx)); setMenu(null); }} className="inline-flex items-center gap-1 text-xs text-destructive"><Trash2 className="h-3 w-3" />Verwijderen</button>}
+                  {it && <button onClick={() => { saveWeek(c.id, it.sourceWeek, stored(it.sourceWeek).filter((v) => v.id !== it.id)); setMenu(null); }} className="inline-flex items-center gap-1 text-xs text-destructive"><Trash2 className="h-3 w-3" />Verwijderen</button>}
                 </PopoverContent>
               </Popover>
             );
           })}
-          <button aria-label="Video toevoegen" onClick={() => saveWeek(c.id, from, [...items, fresh({})])}
+          <button aria-label="Video toevoegen" onClick={() => saveWeek(c.id, from, [...stored(from), fresh({})])}
             className="flex h-9 items-center justify-center text-muted-foreground transition hover:bg-background/60"><Plus className="h-3.5 w-3.5" /></button>
         </div>
       </td>
@@ -289,6 +293,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
   const monthWeekCell = (c: SClient, ws: string) => {
     const items = allItems(c, ws);
     const done = items.filter((i) => i.status === "scheduled").length;
+    const ahead = items.filter((i) => i.status === "scheduled" && i.sourceWeek < ws).length;
     const target = c.weekly_target;
     const monday = new Date(ws + "T00:00:00");
     const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 6);
@@ -302,7 +307,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
       <td key={ws} colSpan={span} className={cn("border border-border p-0", weekStart(ws) && "border-l-2 border-l-foreground/25")} title={`Week van ${monday.getDate()} ${monday.toLocaleString("nl-NL", { month: "short" })}: ${done} van ${target} afgeleverd`}>
         <button type="button" aria-label={`${c.name} week van ${monday.getDate()} ${monday.toLocaleString("nl-NL", { month: "short" })}: ${done} van ${target} afgeleverd, openen`}
           onClick={() => { setView("week"); setOffset(Math.round((monday.getTime() - mondayOf(new Date()).getTime()) / (7 * 86400000))); }}
-          className={cn("flex min-h-[28px] w-full items-center justify-center text-[11px] font-bold tabular transition hover:brightness-95", cls)}>{done}/{target}</button>
+          className={cn("flex min-h-[28px] w-full flex-col items-center justify-center text-[11px] font-bold tabular transition hover:brightness-95", cls)}><span>{done}/{target}</span>{ahead > 0 && <span className="text-[9px] font-medium">{ahead} vooruit afgeleverd</span>}</button>
       </td>
     );
   };
@@ -386,7 +391,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">Klik op een vakje voor status, titel en het koppelen van een video. Bij Afleveren tellen video’s automatisch mee in de week waarin ze naar de klant gingen; klik op een weekvakje om zelf iets toe te voegen.</p>
+      <p className="text-xs text-muted-foreground">Klik op een vakje voor status, titel en het koppelen van een video. Bij Afleveren schuiven afleveringen boven het weekdoel automatisch door naar volgende weken, als vooruit afgeleverd. De publicatieplanning blijft gelijk. Klik op een weekvakje om zelf iets toe te voegen.</p>
       <SocialsCellPanel
         cell={cell}
         cellLabel={cellLabel}

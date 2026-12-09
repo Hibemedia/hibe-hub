@@ -1,9 +1,49 @@
 // @ts-ignore bun types not installed in app tsconfig
 import { describe, expect, it } from "bun:test";
 import { QueryClient } from "@tanstack/react-query";
-import { SOCIAL_QUERY_KEYS } from "./socials";
+import { SOCIAL_QUERY_KEYS, deliveryWeeks, type DeliveredVideo } from "./socials";
 import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialLinkStatus, autoWeekItems, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
 describe("socials", () => {
+  const deliveryClient: SClient = { id: "glu", name: "GLU", abbreviation: "GLU", category: "", is_active: true, tracking_mode: "weekly", weekly_target: 3 };
+  const batch = (n: number, date = "2026-12-07"): DeliveredVideo[] => Array.from({ length: n }, (_, i) => ({ id: `${date}-${i}`, client_id: "hibe-glu", title: `Video ${i}`, status: "approved_client", client_review_at: `${date}T10:00:00` }));
+  const hibe = [{ id: "hibe-glu", name: "GLU" }];
+  it("GLU's seven deliveries fill three weeks as 3/3, 3/3, 1/3", () => {
+    const allocation = deliveryWeeks(deliveryClient, batch(7), hibe, []);
+    expect(["2026-12-07", "2026-12-14", "2026-12-21"].map((ws) => allocation.get(ws)?.length)).toEqual([3, 3, 1]);
+    expect([...allocation.values()].flat().map((i) => i.videoId)).toHaveLength(7);
+    expect(allocation.get("2026-12-14")?.every((i) => i.sourceWeek === "2026-12-07")).toBe(true);
+  });
+  it("later deliveries use the remaining room, never count another client's videos", () => {
+    const other = { ...batch(1)[0], id: "other", client_id: "another" };
+    const allocation = deliveryWeeks(deliveryClient, [...batch(7), ...batch(3, "2026-12-14"), other], hibe, []);
+    expect(["2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"].map((ws) => allocation.get(ws)?.length)).toEqual([3, 3, 3, 1]);
+  });
+  it("only completed deliveries roll forward; client review and feedback stay in their source week", () => {
+    const pending = batch(2).map((v, i) => ({ ...v, id: `pending-${i}`, status: i ? "feedback" : "client_review" }));
+    const allocation = deliveryWeeks(deliveryClient, [...batch(7), ...pending], hibe, []);
+    expect(allocation.get("2026-12-07")?.filter((i) => i.status !== "scheduled").map((i) => i.videoId)).toEqual(["pending-0", "pending-1"]);
+    expect(allocation.get("2026-12-14")?.every((i) => i.status === "scheduled")).toBe(true);
+  });
+  it("manual and automatic deliveries share the target and retain editable source rows across a year boundary", () => {
+    const weeks: Week[] = [{ client_id: "glu", week_start: "2026-12-28", count: 4, items: null }];
+    const before = JSON.stringify(weeks);
+    const allocation = deliveryWeeks(deliveryClient, batch(3, "2026-12-28"), hibe, weeks);
+    expect(["2026-12-28", "2027-01-04", "2027-01-11"].map((ws) => allocation.get(ws)?.length)).toEqual([3, 3, 1]);
+    expect(allocation.get("2027-01-04")?.every((i) => !i.videoId && i.sourceWeek === "2026-12-28")).toBe(true);
+    expect(JSON.stringify(weeks)).toBe(before);
+  });
+  it("without a weekly target all deliveries stay in their original week", () => {
+    const allocation = deliveryWeeks({ ...deliveryClient, weekly_target: 0 }, batch(7), hibe, []);
+    expect(allocation.size).toBe(1);
+    expect(allocation.get("2026-12-07")).toHaveLength(7);
+  });
+  it("the dashboard counts the allocated week once, without adding manual sources again", () => {
+    const weeks: Week[] = [{ client_id: "glu", week_start: "2026-12-07", count: 7, items: null }];
+    const allocation = deliveryWeeks(deliveryClient, [], [], weeks);
+    const ds = weekDates(new Date("2026-12-14T00:00:00"));
+    const p = socialPreviewRows([deliveryClient], [], weeks, [], [], ds, ds[0], 6, [], (_, ws) => allocation.get(ws) ?? []);
+    expect([p.rows[0].done, p.rows[0].target]).toEqual([3, 3]);
+  });
   it("Media mutations invalidate the automatic Afleveren data", async () => {
     const qc = new QueryClient();
     qc.setQueryData(SOCIAL_QUERY_KEYS.delivered, [{ id: "v", status: "client_review" }]);

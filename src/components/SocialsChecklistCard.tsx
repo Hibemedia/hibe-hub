@@ -10,7 +10,7 @@ import { useClient } from "@/context/ClientContext";
 import { openChecklistRows } from "@/lib/dashboard-view";
 import { Button } from "@/components/ui/button";
 import {
-  callSocials, cellCls, socialPreviewRows, autoWeekItems, useDeliveredVideos, statusOf, useSocialVideoLinks, useSocialEdits, weekDates,
+  callSocials, cellCls, socialPreviewRows, deliveryWeeks, useDeliveredVideos, statusOf, useSocialVideoLinks, useSocialEdits, weekDates,
   type Post, type SClient, type Week,
 } from "@/lib/socials";
 
@@ -21,7 +21,7 @@ export function SocialsChecklistPreview({ className }: { className?: string }) {
   const ds = useMemo(() => weekDates(new Date()), []);
   const { data, isLoading, error } = useQuery({
     queryKey: ["socials", "preview", ds[0]],
-    queryFn: () => callSocials<{ clients: SClient[]; posts: Post[]; weeks: Week[] }>({ action: "load", from: ds[0], to: ds[6], weekFrom: ds[0] }),
+    queryFn: () => callSocials<{ clients: SClient[]; posts: Post[]; weeks: Week[] }>({ action: "load", from: ds[0], to: ds[6], weekFrom: "0001-01-01" }),
     refetchInterval: 60_000,
   });
   const { data: links = [] } = useSocialVideoLinks();
@@ -31,7 +31,8 @@ export function SocialsChecklistPreview({ className }: { className?: string }) {
   const { clients: hibeClients } = useClient();
   const p = useMemo(
     () => {
-      const all = socialPreviewRows(data?.clients ?? [], data?.posts ?? [], data?.weeks ?? [], links, videos, ds, ds[0], Number.MAX_SAFE_INTEGER, edits, (c, ws) => autoWeekItems(c, ws, delivered, hibeClients));
+      const allocations = new Map((data?.clients ?? []).map((c) => [c.id, deliveryWeeks(c, delivered, hibeClients, data?.weeks ?? [])]));
+      const all = socialPreviewRows(data?.clients ?? [], data?.posts ?? [], data?.weeks ?? [], links, videos, ds, ds[0], Number.MAX_SAFE_INTEGER, edits, (c, ws) => allocations.get(c.id)?.get(ws) ?? []);
       const open = openChecklistRows(all.rows);
       return { ...all, rows: open.slice(0, MAX_ROWS), hidden: Math.max(0, open.length - MAX_ROWS) };
     },

@@ -1,5 +1,8 @@
 # Roadmap
 
+## Afleveringen vooruit verdelen
+- [x] Extra afleveringen verdelen over volgende weken in week-, maand- en dashboardweergave; GLU 7/3 wordt 3/3, 3/3 en 1/3. 30 tests geslaagd, build OK; echte GLU-verdeling en weeklinks na verversen ingelogd gecontroleerd. Handmatige vooruit-aflevering wijzigen en herverdelen via gesimuleerde opslag getest, echte planning ongemoeid gelaten.
+
 ## Afleveren actueel houden
 - [x] Verversing gedeeld met Media, Edits en alle Socials-weergaven; 24 tests slagen, build OK. Echte GLU-maandtelling ingelogd gecontroleerd; handmatige aflevering via gesimuleerde opslag getest in week/maand en na herladen, zonder echte planning te wijzigen.
 

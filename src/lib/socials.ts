@@ -79,6 +79,32 @@ export function autoWeekItems(c: Pick<SClient, "name">, weekStart: string, video
     }));
 }
 
+export type DeliveryItem = Item & { sourceWeek: string };
+
+/** Allocate completed deliveries forward, without changing source rows or post dates. */
+export function deliveryWeeks(c: SClient, videos: DeliveredVideo[], hibeClients: { id: string; name: string }[], weeks: Week[]): Map<string, DeliveryItem[]> {
+  const sources = new Set(weeks.filter((w) => w.client_id === c.id).map((w) => w.week_start));
+  const ids = new Set(hibeClients.filter((h) => socialNameKey(h.name) === socialNameKey(c.name)).map((h) => h.id));
+  videos.filter((v) => ids.has(v.client_id) && v.client_review_at).forEach((v) => sources.add(ymd(mondayOf(new Date(v.client_review_at)))));
+  const result = new Map<string, DeliveryItem[]>();
+  const target = Math.max(0, Math.floor(c.weekly_target));
+  for (const sourceWeek of [...sources].sort()) {
+    const items = [...autoWeekItems(c, sourceWeek, [...videos].sort((a, b) => a.client_review_at.localeCompare(b.client_review_at) || a.id.localeCompare(b.id)), hibeClients), ...weekItems(weeks.find((w) => w.client_id === c.id && w.week_start === sourceWeek))];
+    for (const item of items) {
+      let destination = sourceWeek;
+      if (target > 0 && item.status === "scheduled") {
+        while ((result.get(destination) ?? []).filter((i) => i.status === "scheduled").length >= target) {
+          const next = new Date(destination + "T00:00:00");
+          next.setDate(next.getDate() + 7);
+          destination = ymd(next);
+        }
+      }
+      result.set(destination, [...(result.get(destination) ?? []), { ...item, sourceWeek }]);
+    }
+  }
+  return result;
+}
+
 export function useDeliveredVideos() {
   return useQuery({
     queryKey: SOCIAL_QUERY_KEYS.delivered,
@@ -214,13 +240,13 @@ export function socialPreviewRows(
   weekFrom: string,
   limit: number,
   edits: SocialEdit[] = [],
-  auto: (c: SClient, weekStart: string) => Item[] = () => [],
+  weeklyItems?: (c: SClient, weekStart: string) => Item[],
 ): { rows: PreviewRow[]; hidden: number; done: number; planned: number } {
   const rows = clients.filter((c) => c.is_active).map((c) => {
     let cells: PreviewCell[];
     if (c.tracking_mode === "weekly") {
       const w = weeks.find((x) => x.client_id === c.id && x.week_start === weekFrom);
-      const items = [...auto(c, weekFrom), ...weekItems(w)];
+      const items = weeklyItems ? weeklyItems(c, weekFrom) : weekItems(w);
       cells = [...items.map((it) => ({ date: weekFrom, status: it.status, linked: false })),
         ...Array.from({ length: Math.max(0, c.weekly_target - items.length) }, () => ({ date: weekFrom, status: "none" as PostStatus, linked: false }))];
     } else {
