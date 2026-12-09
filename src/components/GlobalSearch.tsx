@@ -22,7 +22,7 @@ export function GlobalSearch({ variant }: { variant: "client" | "hibe" }) {
     queryKey: ["video-items", "search"],
     enabled: open,
     queryFn: async () => {
-      const { data, error } = await supabase.from("video_items" as any).select("id,title,client_id").order("status_changed_at", { ascending: false }).limit(500);
+      const { data, error } = await supabase.from("video_items" as any).select("id,title,client_id").is("trashed_at", null).order("status_changed_at", { ascending: false }).limit(500);
       if (error) throw error;
       return (data ?? []) as unknown as { id: string; title: string; client_id: string }[];
     },
