@@ -174,8 +174,18 @@ describe("CapCut edit gets an internal check before the client", () => {
     expect(internalApproveTarget("capcut")).toBe("client_review");
     expect(internalApproveTarget("edit")).toBe("approved_internal");
     expect(hibeNext("internal_review", "approve", "capcut")).toBe("client_review");
-    expect(hibeNext("feedback", "approve", "capcut")).toBe("client_review");
     expect(hibeNext("internal_review", "feedback", "capcut")).toBe("feedback");
+  });
+});
+
+describe("feedback waits for a replacement upload", () => {
+  it("keeps edit feedback in Feedback verwerken instead of approving it into CapCut", () => {
+    expect(hibeNext("internal_review", "feedback", "edit")).toBe("feedback");
+    expect(hibeNext("feedback", "approve", "edit")).toBeNull();
+    expect(STEP_ACTION.feedback?.kind).toBe("new_version");
+  });
+  it("also prevents an unchanged CapCut version from bypassing feedback", () => {
+    expect(hibeNext("feedback", "approve", "capcut")).toBeNull();
   });
 });
 

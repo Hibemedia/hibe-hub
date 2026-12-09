@@ -67,9 +67,11 @@ export function clientApprovalBatch<T extends { id: string; status: VideoStatus;
 
 export function hibeNext(status: VideoStatus, action: "approve" | "feedback", kind: VideoKind = "edit"): VideoStatus | null {
   if (action === "feedback") return status === "archived" ? null : "feedback";
-  if (status === "internal_review" || status === "feedback") return internalApproveTarget(kind);
+  // Feedback is processed by a new upload, never by approving the unchanged version.
+  if (status === "feedback") return null;
+  if (status === "internal_review") return internalApproveTarget(kind);
   const map: Partial<Record<VideoStatus, VideoStatus>> = {
-    internal_review: "approved_internal", feedback: "approved_internal", approved_internal: "client_review",
+    approved_internal: "client_review",
     ready_for_client: "client_review", client_review: "approved_client", approved_client: "scheduled",
   };
   return map[status] ?? null;

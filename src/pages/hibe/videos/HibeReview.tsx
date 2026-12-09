@@ -104,6 +104,7 @@ export default function HibeReview() {
   const remove = async (c: VideoComment) => { const { error } = await db.from("video_comments").delete().eq("id", c.id); if (error) toast.error(error.message); else { toast.success("Opmerking verwijderd"); reload(); } };
   const decide = async (to: VideoStatus) => {
     if (!item || editorSaving) return;
+    if (item.status === "feedback" && to !== "feedback") return;
     if (to === "approved_client" && !window.confirm(`Heeft de klant akkoord gegeven op “${item.title}”? Je keurt deze video namens de klant goed.`)) return;
     if (to === "feedback" && missingFeedbackEditors([item]).length) return toast.error("Kies eerst een editor bij deze video");
     setBusy(true);
@@ -136,6 +137,7 @@ export default function HibeReview() {
           <FeedbackEditor key={item.id} itemId={item.id} title={item.title} editorId={item.editor_id} disabled={busy} onSavingChange={setEditorSaving} />
           <Button variant="outline" className="max-w-full border-destructive/40 bg-destructive/10 font-semibold text-destructive hover:bg-destructive/15 hover:text-destructive" disabled={busy || editorSaving || !item.editor_id || openCount === 0} title={!item.editor_id ? "Kies eerst een editor" : openCount === 0 ? "Plaats eerst minstens één opmerking" : undefined} onClick={() => decide("feedback")}><Undo2 /><span className="truncate">{editorName ? `Afkeuren naar ${editorName}` : "Afkeuren naar editor"}</span></Button>
           {approveTarget && <Button disabled={busy || editorSaving} onClick={() => decide(approveTarget)}>{item.status === "client_review" ? "Goedkeuren namens klant" : approveTarget === "scheduled" ? "Markeer als ingepland" : approveTarget === "client_review" ? "Goedkeuren, naar klant" : "Goedkeuren"}</Button>}
+          {item.status === "feedback" && <span className="max-w-64 text-xs text-muted-foreground">Upload de aangepaste versie om de feedback te verwerken.</span>}
         </div>
         )}
       </header>
