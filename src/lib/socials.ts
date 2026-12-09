@@ -155,6 +155,9 @@ export function filterPickableEdits(edits: SocialEdit[], query: string, clientNa
   return filterPickableVideos(edits.filter((e) => e.status !== "delivered" && !e.video_item_id && !reserved.has(e.id)), query, clientName, onlyClientName);
 }
 
+/** The checklist only knows videos that are still in Media: a trashed video is neither offered nor shown as linked. */
+export const socialVideos = <T extends { trashed_at?: string | null }>(videos: T[]): T[] => videos.filter((v) => !v.trashed_at);
+
 /** Until delivery, a reserved edit stays in montage, not approved or published. */
 export function socialLinkStatus(link: SocialVideoLink, videos: { id: string; status: string }[], edits: SocialEdit[]): PostStatus {
   const edit = edits.find((e) => e.id === link.edit_id);

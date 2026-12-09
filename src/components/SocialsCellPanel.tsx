@@ -111,7 +111,7 @@ export function SocialsCellPanel({ cell, cellLabel, eff, post, link, links, vide
           {link ? (
             <div className="space-y-2 rounded-md bg-background p-2.5">
               <p className="flex items-center gap-1.5 text-xs font-medium"><Link2 className="h-3.5 w-3.5" />{video ? "Volgt de status van de video" : "Edit ingepland voor publicatie"}</p>
-              <p className="truncate text-sm font-semibold">{video?.title ?? edit?.title ?? "Video niet gevonden"}</p>
+              <p className="truncate text-sm font-semibold">{video?.title ?? edit?.title ?? "Video staat niet meer in Media"}</p>
               {video && <p className="text-xs text-muted-foreground">{clientName(video.client_id)} · {VIDEO_STATUS_LABEL[video.status]}</p>}
               {!video && edit && <p className="text-xs text-muted-foreground">{clientName(edit.client_id)} · {EDIT_STATUS_LABEL[edit.status as EditStatus] ?? edit.status}</p>}
               <Button variant="ghost" size="sm" onClick={onUnlink} className="text-destructive"><Unlink className="h-3 w-3" />Koppeling verwijderen</Button>

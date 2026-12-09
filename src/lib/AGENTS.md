@@ -15,3 +15,4 @@
 
 - Checklist settings (gear, SocialsSettings.tsx) save the whole social_clients list in one socials-proxy `save_clients` call (order = sort_order; drafts validated by clientDraftsError, tested); a client with posts or weekly edits is never deleted, only hidden via is_active — the Review Hub history must survive.
 - hibeNext returns no approval target while in feedback: only a replacement upload processes feedback, using r2-video uploadTarget for the next step, so the unchanged version cannot accidentally skip the editor's work.
+- Checklist components pass videos through socialVideos() (socials.ts, tested) before picking or resolving links — trashed videos keep their old status and would show up as phantom Interne controle items.

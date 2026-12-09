@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import {
   Item, Post, PostStatus, SClient, STATUSES, WEEKLY, Week,
   callSocials, cellCls, isoWeek, linkSocialVideo, linkSocialEdit, mondayOf, monthWeeks, statusOf, unlinkSocialVideo,
-  useSocialVideoLinks, useSocialEdits, socialLinkStatus, weekDates, weekItems, ymd, deliveryWeeks, useDeliveredVideos,
+  useSocialVideoLinks, socialVideos, useSocialEdits, socialLinkStatus, weekDates, weekItems, ymd, deliveryWeeks, useDeliveredVideos,
 } from "@/lib/socials";
 
 const DAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
@@ -75,7 +75,8 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
     refetchInterval: 30000,
   });
   const { data: links = [] } = useSocialVideoLinks();
-  const { data: videos = [] } = useVideoItems();
+  const { data: allVideos = [] } = useVideoItems();
+  const videos = useMemo(() => socialVideos(allVideos), [allVideos]);
   const { data: edits = [] } = useSocialEdits();
   const { data: delivered = [], isLoading: deliveryLoading, error: deliveryError } = useDeliveredVideos();
   const allocations = useMemo(() => new Map((data?.clients ?? []).map((c) => [c.id, deliveryWeeks(c, delivered, hibeClients, data?.weeks ?? [])])), [data, delivered, hibeClients]);

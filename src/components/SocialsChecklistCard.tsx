@@ -10,7 +10,7 @@ import { useClient } from "@/context/ClientContext";
 import { openChecklistRows } from "@/lib/dashboard-view";
 import { Button } from "@/components/ui/button";
 import {
-  callSocials, cellCls, socialPreviewRows, deliveryWeeks, useDeliveredVideos, statusOf, useSocialVideoLinks, useSocialEdits, weekDates,
+  callSocials, cellCls, socialPreviewRows, deliveryWeeks, useDeliveredVideos, statusOf, useSocialVideoLinks, socialVideos, useSocialEdits, weekDates,
   type Post, type SClient, type Week,
 } from "@/lib/socials";
 
@@ -25,7 +25,8 @@ export function SocialsChecklistPreview({ className }: { className?: string }) {
     refetchInterval: 60_000,
   });
   const { data: links = [] } = useSocialVideoLinks();
-  const { data: videos = [] } = useVideoItems();
+  const { data: allVideos = [] } = useVideoItems();
+  const videos = useMemo(() => socialVideos(allVideos), [allVideos]);
   const { data: edits = [] } = useSocialEdits();
   const { data: delivered = [], isLoading: deliveryLoading, error: deliveryError } = useDeliveredVideos();
   const { clients: hibeClients } = useClient();

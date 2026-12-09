@@ -2,7 +2,7 @@
 import { describe, expect, it } from "bun:test";
 import { QueryClient } from "@tanstack/react-query";
 import { SOCIAL_QUERY_KEYS, deliveryWeeks, clientDraftsError, moveDraft, type ClientDraft, type DeliveredVideo } from "./socials";
-import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialLinkStatus, autoWeekItems, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
+import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialVideos, socialLinkStatus, autoWeekItems, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
 describe("checklist settings", () => {
   const d = (name: string, patch: Partial<ClientDraft> = {}): ClientDraft => ({ key: name, name, abbreviation: "", tracking_mode: "daily", weekly_target: 3, is_active: true, ...patch });
   it("needs a name and rejects the same client twice, also with a trailing note", () => {
@@ -242,5 +242,18 @@ describe("socials", () => {
     const items = autoWeekItems({ name: "Rocketshot (niet inplannen)" }, "2026-11-23", vids, hibe);
     expect(items.map((i) => [i.videoId, i.status])).toEqual([["a", "scheduled"], ["b", "client_check"], ["c", "in_progress"]]);
     expect(autoWeekItems({ name: "Onbekend" }, "2026-11-23", vids, hibe)).toEqual([]);
+  });
+});
+
+describe("socialVideos", () => {
+  it("leaves trashed videos out of the picker and of linked cells", () => {
+    const all = [
+      { id: "v1", client_id: "a", title: "In prullenbak", status: "internal_review", trashed_at: "2026-12-01T10:00:00Z" },
+      { id: "v2", client_id: "a", title: "Bij klant", status: "client_review", trashed_at: null },
+    ];
+    const live = socialVideos(all);
+    expect(filterPickableVideos(live, "", () => "A").map((v) => v.id)).toEqual(["v2"]);
+    const link: SocialVideoLink = { id: "l", social_client_id: "s", post_date: "2026-12-10", video_item_id: "v1" };
+    expect(socialLinkStatus(link, live, [])).toBe("none");
   });
 });
