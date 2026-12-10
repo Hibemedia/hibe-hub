@@ -188,8 +188,12 @@ describe("socials", () => {
     expect(socialLinkStatus(link, [{ id: "v", status: "scheduled" }], [])).toBe("scheduled");
   });
 
-  it("video picker hides archived videos", () => {
-    const list = filterPickableVideos([vid("v1", "a", "Reel"), vid("v2", "a", "Oude take", "archived")], "", names);
+  it("video picker hides archived and already scheduled videos, even without a checklist link", () => {
+    const list = filterPickableVideos([
+      vid("v1", "a", "Reel"),
+      vid("v2", "a", "Oude take", "archived"),
+      vid("v3", "a", "Al ingepland", "scheduled"),
+    ], "", names, "Appelboom", []);
     expect(list.map((v) => v.id)).toEqual(["v1"]);
   });
   it("video picker searches title and client name", () => {

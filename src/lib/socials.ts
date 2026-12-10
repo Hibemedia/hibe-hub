@@ -178,8 +178,8 @@ export function useSocialEdits() {
 }
 
 /**
- * Videos that can be linked to a checklist cell: everything outside the archive,
- * narrowed by a free-text search (title or client name) and optionally by client name.
+ * Videos that can be linked to a checklist cell: unscheduled videos outside the archive
+ * that are not reserved elsewhere, narrowed by a free-text search and optionally by client name.
  * The checklist and Video's keep their own client ids, so the name is the only thing
  * both sides agree on.
  */
@@ -199,6 +199,7 @@ export function filterPickableVideos<T extends { id: string; client_id: string; 
   }));
   return videos.filter((v) =>
     v.status !== "archived"
+    && v.status !== "scheduled"
     && !reserved.has(v.id)
     && (!only || socialNameKey(clientName(v.client_id)) === only)
     && (!q || v.title.toLowerCase().includes(q) || clientName(v.client_id).toLowerCase().includes(q)),
