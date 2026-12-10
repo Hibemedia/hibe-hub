@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { verifyPasswordLink } from "@/lib/passwordRecovery";
+import { UserAuth } from "@/context/AuthContext.jsx";
+import { forgetLoginPassword, loginPasswordInMemory, verifyPasswordLink } from "@/lib/passwordRecovery";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -14,6 +15,11 @@ export default function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const { user } = UserAuth();
+  const temporary = user?.must_change_password === true;
+  const [current, setCurrent] = useState(() => loginPasswordInMemory() ?? "");
+  // A mail link already proves who this is; only a plain login needs the temporary password again.
+  const [askCurrent] = useState(() => !current && !/token_hash=|code=|access_token=/.test(window.location.search + window.location.hash));
 
   useEffect(() => {
     let active = true;
@@ -34,9 +40,21 @@ export default function ResetPassword() {
     if (password.length < 8) return toast.error("Gebruik minstens 8 tekens");
     if (password !== confirm) return toast.error("De wachtwoorden zijn niet gelijk");
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await supabase.auth.updateUser(temporary
+      ? { password, ...(current ? { current_password: current } : {}), data: { must_change_password: false } }
+      : { password });
+    if (error) {
+      setBusy(false);
+      const code = (error as { code?: string }).code;
+      return toast.error(
+        code === "same_password" ? "Kies een ander wachtwoord dan het tijdelijke" :
+        code === "current_password_required" || code === "current_password_mismatch" || /current password/i.test(error.message) ? "Het tijdelijke wachtwoord klopt niet" :
+        error.message);
+    }
+    // The session token still carries the old flag until it is renewed.
+    forgetLoginPassword();
+    await supabase.auth.refreshSession();
     setBusy(false);
-    if (error) return toast.error(error.message);
     toast.success("Je nieuwe wachtwoord is opgeslagen");
     navigate("/");
   };
@@ -57,6 +75,13 @@ export default function ResetPassword() {
           </div>
         ) : (
           <>
+            {temporary && <p className="text-sm text-muted-foreground">Je bent ingelogd met een tijdelijk wachtwoord. Kies nu je eigen wachtwoord om verder te gaan.</p>}
+            {temporary && askCurrent && (
+              <div className="space-y-2">
+                <Label htmlFor="pw-current">Tijdelijk wachtwoord</Label>
+                <Input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="pw">Nieuw wachtwoord</Label>
               <Input id="pw" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />

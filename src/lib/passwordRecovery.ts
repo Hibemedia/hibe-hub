@@ -29,3 +29,10 @@ export async function verifyPasswordLink(auth: LinkAuth, url: URL): Promise<"rea
   if (!error && data.user) return "ready";
   return tokenHash || params.has("code") || hash.has("access_token") ? "invalid" : "missing";
 }
+
+// Replacing a temporary password needs the current one. It is kept in memory only
+// (never in storage), so right after signing in the person does not retype it.
+let loginPassword: string | null = null;
+export const rememberLoginPassword = (p: string) => { loginPassword = p; };
+export const loginPasswordInMemory = () => loginPassword;
+export const forgetLoginPassword = () => { loginPassword = null; };

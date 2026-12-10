@@ -136,3 +136,6 @@
 
 ## Checklist instellen (9 dec)
 - [x] Tandwieltje bij de Socials-checklist: klanten toevoegen, hernoemen, volgorde, inplannen/afleveren, weekdoel, verbergen, verwijderen (alleen zonder planning); ingelogd getest met een proefklant die weer is verwijderd.
+
+## Account met tijdelijk wachtwoord (10 dec)
+- [x] Bij Klanten → Uitnodigen een tabblad Account aanmaken: beheerder maakt zelf een klantaccount met tijdelijk wachtwoord om door te sturen; klant kiest bij eerste login een eigen wachtwoord. Ingelogd getest met proefaccounts bij Hibe Media (daarna verwijderd).

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { rememberLoginPassword } from "@/lib/passwordRecovery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,7 @@ const Login = () => {
     setIsLoading(true);
     setError(null);
     try {
+      rememberLoginPassword(password);
       const result = await signInUser(email,password);
       if(result.success){
         const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", result.session.user.id).eq("role", "admin").maybeSingle();

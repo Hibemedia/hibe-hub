@@ -9,3 +9,17 @@ export const inviteUrl = (token: string) => `${PORTAL_URL}/uitnodiging/${token}`
 export function inviteLinkActive(l: Pick<InviteLink, "expires_at" | "revoked_at" | "max_uses" | "used_count">, now = new Date()) {
   return !l.revoked_at && new Date(l.expires_at) > now && l.used_count < l.max_uses;
 }
+
+/** Text HIBE forwards after making an account by hand; the password is shown once, so it lives only here. */
+export function accountMessage(fullName: string, email: string, password: string) {
+  const first = fullName.trim().split(/\s+/)[0];
+  return [
+    `Hoi ${first}, je account voor HIBE Hub staat klaar.`,
+    "",
+    `Inloggen: ${PORTAL_URL}/login`,
+    `E-mailadres: ${email}`,
+    `Tijdelijk wachtwoord: ${password}`,
+    "",
+    "Na het inloggen kies je meteen je eigen wachtwoord.",
+  ].join("\n");
+}
