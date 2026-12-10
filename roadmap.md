@@ -1,5 +1,8 @@
 # Roadmap
 
+## Wachtwoordlink herstellen
+- [x] E-maillink bevestigen vóór het wachtwoordformulier; herstel- en uitnodigingslinks op de juiste pagina openen en verlopen links duidelijk afhandelen. 6 tests en 8 browserproeven geslaagd (nagebootste Auth-antwoorden, inclusief opslaan en verversen); build OK. Login, Team-reset/uitnodiging, mailtemplates, auth-eventfallback, Instellingen en losse uitnodigingslink gelezen; geen klantwachtwoorden of verzonden mails gewijzigd. Echte ontvangst en het openen van de mail door de klant niet getest.
+
 ## Afleveringen vooruit verdelen
 - [x] Extra afleveringen verdelen over volgende weken in week-, maand- en dashboardweergave; GLU 7/3 wordt 3/3, 3/3 en 1/3. 30 tests geslaagd, build OK; echte GLU-verdeling en weeklinks na verversen ingelogd gecontroleerd. Handmatige vooruit-aflevering wijzigen en herverdelen via gesimuleerde opslag getest, echte planning ongemoeid gelaten.
 
