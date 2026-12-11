@@ -42,6 +42,12 @@ Deno.serve(async (req) => {
     if (!p.success) return json({ error: "Ongeldig verzoek" }, 400);
     const { edit_id, editor_id } = p.data;
 
+    // Editors are HIBE team members: the mail below must never reach an address outside the team.
+    if (editor_id && editor_id !== a.user.id) {
+      const { data: teamMember } = await a.db.rpc("has_role", { _user_id: editor_id, _role: "admin" });
+      if (!teamMember) return json({ error: "Kies een HIBE-teamlid" }, 400);
+    }
+
     const before = await a.db.from("edits").select("status").eq("id", edit_id).maybeSingle();
     if (!before.data) return json({ error: "Edit niet gevonden" }, 404);
 

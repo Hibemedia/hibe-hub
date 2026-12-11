@@ -1,1 +1,2 @@
 - Database functions: EXECUTE is revoked from PUBLIC/anon by default; grant each new RPC to authenticated explicitly and never grant trigger or server-only functions — keeps the API surface to what the app calls.
+- Client read policies on daily_stats and videos require a client that is not video_only — the package lock is enforced in the database, not only by the lock screens.

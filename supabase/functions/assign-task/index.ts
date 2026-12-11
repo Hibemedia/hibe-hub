@@ -51,6 +51,12 @@ Deno.serve(async (req) => {
     if (!p.success) return json({ error: p.success ? "" : (p.error.issues[0]?.message ?? "Ongeldig verzoek") }, 400);
     const { id, title, notes, client_id, assignee_id, due_date, due_time, moment_id } = p.data;
 
+    // Tasks are HIBE-only: the mail below must never reach an address outside the team.
+    if (assignee_id !== a.user.id) {
+      const { data: teamMember } = await a.db.rpc("has_role", { _user_id: assignee_id, _role: "admin" });
+      if (!teamMember) return json({ error: "Kies een HIBE-teamlid" }, 400);
+    }
+
     const row = {
       title: title.trim(),
       notes: notes?.trim() || null,
