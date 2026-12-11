@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Plus, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useStorageBlobUrl } from "@/hooks/useStorageBlobUrl";
 import { useClient } from "@/context/ClientContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -116,11 +117,7 @@ export default function VideoApproval() {
 }
 
 export function ItemThumb({ item }: { item: ReviewItem }) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!item.storage_path) return;
-    supabase.storage.from("review-media").createSignedUrl(item.storage_path, 3600).then(({ data }) => setUrl(data?.signedUrl ?? null));
-  }, [item.storage_path]);
+  const url = useStorageBlobUrl("review-media", item.storage_path);
   const path = (item.storage_path ?? "").toLowerCase();
   return (
     <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-muted">
@@ -132,12 +129,7 @@ export function ItemThumb({ item }: { item: ReviewItem }) {
 }
 
 function MediaPreview({ item }: { item: ReviewItem }) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    setUrl(null);
-    if (!item.storage_path) return;
-    supabase.storage.from("review-media").createSignedUrl(item.storage_path, 3600).then(({ data }) => setUrl(data?.signedUrl ?? null));
-  }, [item.storage_path]);
+  const url = useStorageBlobUrl("review-media", item.storage_path);
   const src = url ?? item.external_link;
   if (!src) return <div className="flex aspect-video items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">Geen media</div>;
   const path = (item.storage_path ?? item.external_link ?? "").toLowerCase().split("?")[0];

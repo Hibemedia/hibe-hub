@@ -470,6 +470,13 @@
       "when": 1796979448055,
       "tag": "0066_lock_stats_for_video_only_clients",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796982682370,
+      "tag": "0067_bind_has_role_to_caller",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useStorageBlobUrl } from "@/hooks/useStorageBlobUrl";
 import { avatarSlot, initials } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
 
@@ -17,14 +18,11 @@ export function useProfiles() {
   });
 }
 
-/** Photos live in the private 'avatars' bucket as "storage:avatars/<path>"; resolve to a signed URL. */
+/** Photos live in the private 'avatars' bucket as "storage:avatars/<path>"; load with the signed-in session. */
 export function useAvatarSrc(url: string | null | undefined) {
   const path = url?.startsWith("storage:avatars/") ? url.slice("storage:avatars/".length) : null;
-  const q = useQuery({
-    queryKey: ["avatar-src", path], enabled: !!path, staleTime: 50 * 60_000,
-    queryFn: async () => (await supabase.storage.from("avatars").createSignedUrl(path!, 3600)).data?.signedUrl ?? null,
-  });
-  return path ? q.data ?? null : url ?? null;
+  const local = useStorageBlobUrl("avatars", path);
+  return path ? local : url ?? null;
 }
 
 /** One avatar everywhere: photo, or initials in a fixed colour per person. Pass userId to look it up. */

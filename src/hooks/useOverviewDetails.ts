@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useClient } from "@/context/ClientContext";
 import { supabase } from "@/integrations/supabase/client";
+import { withThumbs } from "@/hooks/useStorageBlobUrl";
 import type { VideoRow } from "@/hooks/useClientStats";
 import { selectBestVideo, selectUpcomingMoments, type UpcomingMoment } from "@/lib/overview";
 
@@ -21,12 +22,7 @@ export function useOverviewVideo(range: Range | undefined) {
       const { data, error } = await q;
       if (error) throw error;
       const best = selectBestVideo((data ?? []) as VideoRow[], range.start, range.end);
-      if (best?.thumbnail_url?.startsWith("storage:thumbnails/")) {
-        const { data: signed, error: signError } = await supabase.storage.from("thumbnails")
-          .createSignedUrl(best.thumbnail_url.slice("storage:thumbnails/".length), 3600);
-        if (signError) throw signError;
-        best.thumbnail_url = signed?.signedUrl ?? null;
-      }
+      await withThumbs([best]);
       return best;
     },
   });

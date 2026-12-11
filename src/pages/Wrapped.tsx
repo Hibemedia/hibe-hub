@@ -9,6 +9,7 @@ import { downloadBlob } from "@/lib/videoZip";
 import { buildWrappedVideo } from "@/lib/wrappedVideo";
 import hibeLogo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
+import { withThumbs } from "@/hooks/useStorageBlobUrl";
 import { useClient } from "@/context/ClientContext";
 import { useViewAs } from "@/context/ViewAs";
 import { PageHeader } from "@/components/PageHeader";
@@ -39,13 +40,7 @@ function useWrapped(clientId: string | null, year: number | null) {
       const w = buildWrapped(rows, year!);
       // Only the videos that appear on a slide need a viewable thumbnail.
       const shown = [w.mostViewed, w.mostLiked, w.mostShared, w.mostCommented, w.mostSaved, ...w.top5].filter((v): v is WrappedVideo => !!v?.thumbnail_url?.startsWith(PREFIX));
-      const paths = [...new Set(shown.map((v) => v.thumbnail_url!.slice(PREFIX.length)))];
-      if (paths.length) {
-        const { data: signed } = await supabase.storage.from("thumbnails").createSignedUrls(paths, 3600);
-        const url = new Map(paths.map((p, i) => [PREFIX + p, signed?.[i]?.signedUrl ?? null]));
-        const seen = new Set<WrappedVideo>();
-        for (const v of shown) if (!seen.has(v)) { seen.add(v); v.thumbnail_url = url.get(v.thumbnail_url!) ?? null; }
-      }
+      await withThumbs(shown);
       // Every follower row of the year: a channel whose history starts later (or with empty days) must not drop out.
       const points: { network: string; followers: number | null }[] = [];
       for (let from = 0; ; from += PAGE) {

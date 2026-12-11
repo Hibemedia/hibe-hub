@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { privateFileUrls } from "@/hooks/useStorageBlobUrl";
 
-/** Signed URLs for client logos (private bucket), keyed by storage path. */
+/** Viewable local URLs for client logos (private bucket, loaded with the signed-in session), keyed by storage path. */
 export function useLogoUrls(paths: (string | null | undefined)[]) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const key = paths.filter(Boolean).join("|");
   useEffect(() => {
     const list = paths.filter(Boolean) as string[];
     if (!list.length) return;
-    supabase.storage.from("client-logos").createSignedUrls(list, 3600).then(({ data }) => {
-      const m: Record<string, string> = {};
-      data?.forEach((d) => { if (d.path && d.signedUrl) m[d.path] = d.signedUrl; });
-      setUrls(m);
-    });
+    let alive = true;
+    privateFileUrls("client-logos", list).then((m) => { if (alive) setUrls(m); });
+    return () => { alive = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return urls;
 }

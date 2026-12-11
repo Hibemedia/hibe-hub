@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Download, Trash2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useStorageBlobUrl } from "@/hooks/useStorageBlobUrl";
+import { useStorageBlobUrl, savePrivateFile, forgetPrivateFile } from "@/hooks/useStorageBlobUrl";
 import { useClient } from "@/context/ClientContext";
 import { UserAuth } from "@/context/AuthContext.jsx";
 import { Button } from "@/components/ui/button";
@@ -58,13 +58,12 @@ export default function Branding() {
     setPreview({ f, url: URL.createObjectURL(data) });
   };
   const download = async (f: LibFile) => {
-    const { data, error } = await supabase.storage.from("library").createSignedUrl(f.storage_path, 60, { download: f.file_name });
-    if (error || !data) return toast.error("Downloaden lukt niet");
-    window.location.href = data.signedUrl;
+    if (!(await savePrivateFile("library", f.storage_path, f.file_name))) toast.error("Downloaden lukt niet");
   };
   const remove = async (f: LibFile) => {
     if (!confirm(`"${f.file_name}" verwijderen?`)) return;
     await supabase.storage.from("library").remove([f.storage_path]);
+    forgetPrivateFile("library", f.storage_path);
     qc.removeQueries({ queryKey: ["storage-blob", "library", f.storage_path] });
     const { error } = await supabase.from("library_files").delete().eq("id", f.id);
     if (error) return toast.error(error.message);

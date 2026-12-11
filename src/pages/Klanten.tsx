@@ -1,6 +1,7 @@
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { privateFileUrls } from "@/hooks/useStorageBlobUrl";
 import { MetricoolService } from "@/integrations/Metricool.service";
 import { useSearchParams } from "react-router-dom";
 import { useClient, ClientRow } from "@/context/ClientContext";
@@ -72,11 +73,7 @@ export default function Klanten() {
   useEffect(() => {
     const paths = clients.filter((c) => c.logo_url).map((c) => c.logo_url!) ;
     if (!paths.length) return;
-    supabase.storage.from("client-logos").createSignedUrls(paths, 3600).then(({ data }) => {
-      const m: Record<string, string> = {};
-      data?.forEach((d) => { if (d.path && d.signedUrl) m[d.path] = d.signedUrl; });
-      setLogos(m);
-    });
+    privateFileUrls("client-logos", paths).then(setLogos);
   }, [clients]);
 
   const save = async () => {

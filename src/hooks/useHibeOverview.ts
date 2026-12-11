@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { withThumbs } from "@/hooks/useStorageBlobUrl";
 import { DailyStat, PeriodKey, periodRange, totalsFor, pctChange, lastWeekRange } from "@/lib/stats";
 import { RankScope, rankingRange } from "@/lib/dashboard";
 import type { VideoRow } from "@/hooks/useClientStats";
@@ -70,11 +71,7 @@ export function useHibeOverview(period: PeriodKey, enabled = true, completeDaysO
       const { data: vids, error: videoError } = await vq;
       if (videoError) throw videoError;
       const videos = (vids ?? []) as TopVideo[];
-      const stored = videos.filter((v) => v.thumbnail_url?.startsWith("storage:thumbnails/"));
-      if (stored.length) {
-        const { data: signed } = await supabase.storage.from("thumbnails").createSignedUrls(stored.map((v) => v.thumbnail_url?.slice(19) ?? ""), 3600);
-        stored.forEach((v, i) => { v.thumbnail_url = signed?.[i]?.signedUrl ?? null; });
-      }
+      await withThumbs(videos);
       return { range, stats, summaries, totals, videos };
     },
   });
@@ -107,11 +104,7 @@ export function useTopVideosLastWeek(enabled = true) {
       const { data: vids, error } = await vq;
       if (error) throw error;
       const videos = (vids ?? []) as TopVideo[];
-      const stored = videos.filter((v) => v.thumbnail_url?.startsWith("storage:thumbnails/"));
-      if (stored.length) {
-        const { data: signed } = await supabase.storage.from("thumbnails").createSignedUrls(stored.map((v) => v.thumbnail_url!.slice(19)), 3600);
-        stored.forEach((v, i) => { v.thumbnail_url = signed?.[i]?.signedUrl ?? null; });
-      }
+      await withThumbs(videos);
       return videos;
     },
   });

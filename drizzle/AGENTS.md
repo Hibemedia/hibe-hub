@@ -1,2 +1,3 @@
 - Database functions: EXECUTE is revoked from PUBLIC/anon by default; grant each new RPC to authenticated explicitly and never grant trigger or server-only functions — keeps the API surface to what the app calls.
 - Client read policies on daily_stats and videos require a client that is not video_only — the package lock is enforced in the database, not only by the lock screens.
+- has_role() answers about another account only for HIBE staff or server code; anything a client must see about staff goes through visible_profiles() (also used by the avatars storage policy), never has_role(other).

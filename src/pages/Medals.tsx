@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { withThumbs } from "@/hooks/useStorageBlobUrl";
 import { useClient } from "@/context/ClientContext";
 import { computeMedals, Medal, MedalStat, MedalVideo } from "@/lib/medals";
 import { formatNumber, NETWORK_LABELS, Network, thisWeekRange } from "@/lib/stats";
@@ -51,11 +52,7 @@ export default function Medals() {
       const hall = [...videos].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5).map((v) => ({ ...v }));
       const wk = thisWeekRange();
       const week = videos.filter((v) => v.published_at && v.published_at >= wk.start && v.published_at < wk.end).sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5).map((v) => ({ ...v }));
-      const stored = [...hall, ...week].filter((v) => v.thumbnail_url?.startsWith("storage:thumbnails/"));
-      if (stored.length) {
-        const { data: signed } = await supabase.storage.from("thumbnails").createSignedUrls(stored.map((v) => v.thumbnail_url?.slice(19) ?? ""), 3600);
-        stored.forEach((v, i) => { v.thumbnail_url = signed?.[i]?.signedUrl ?? null; });
-      }
+      await withThumbs([...hall, ...week]);
       return { medals: computeMedals(videos, stats), hall, week, empty: !videos.length && !stats.length };
     },
   });

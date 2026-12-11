@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Search, Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useThumbSrc } from "@/hooks/useStorageBlobUrl";
 import { useClient } from "@/context/ClientContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,12 @@ const PAGE = 20;
 const NET: Record<string, string> = { ig: "Instagram", instagram: "Instagram", tt: "TikTok", tiktok: "TikTok", yt: "YouTube", youtube: "YouTube", fb: "Facebook", facebook: "Facebook", li: "LinkedIn", linkedin: "LinkedIn" };
 const net = (n: string) => NET[n.toLowerCase()] ?? n;
 const fmt = (n: number | null) => (n ?? 0).toLocaleString("nl-NL");
+
+/** Only the rows on screen load their stored thumbnail, with the signed-in session. */
+function Thumb({ url }: { url: string | null | undefined }) {
+  const src = useThumbSrc(url);
+  return src ? <img src={src} alt="" loading="lazy" className="h-14 w-8 shrink-0 rounded-[4px] bg-muted object-cover" /> : <span className="h-14 w-8 shrink-0 rounded-[4px] bg-muted" />;
+}
 
 /** Posted social videos (synced stats), best viewed first — read-only, client-scoped by RLS. */
 export function PostedSocialVideos() {
@@ -25,11 +32,6 @@ export function PostedSocialVideos() {
         .eq("client_id", clientId!).order("views", { ascending: false, nullsFirst: false }).limit(500);
       if (error) throw error;
       const rows = (data ?? []) as Row[];
-      const stored = rows.filter((v) => v.thumbnail_url?.startsWith("storage:thumbnails/"));
-      if (stored.length) {
-        const { data: signed } = await supabase.storage.from("thumbnails").createSignedUrls(stored.map((v) => v.thumbnail_url!.slice("storage:thumbnails/".length)), 3600);
-        stored.forEach((v, i) => { v.thumbnail_url = signed?.[i]?.signedUrl ?? null; });
-      }
       return groupPosted(rows);
     },
   });
@@ -48,7 +50,7 @@ export function PostedSocialVideos() {
             {shown.slice(0, limit).map((v, i) => (
               <li key={v.id} className="flex items-center gap-3 p-3">
                 <span className="w-5 shrink-0 text-right text-xs tabular text-muted-foreground">{i + 1}</span>
-                {v.thumbnail_url ? <img src={v.thumbnail_url} alt="" loading="lazy" className="h-14 w-8 shrink-0 rounded-[4px] bg-muted object-cover" /> : <span className="h-14 w-8 shrink-0 rounded-[4px] bg-muted" />}
+                <Thumb url={v.thumbnail_url} />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-sm font-medium">{v.title || "Zonder titel"}</span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">{v.posts.map((p) => <Tag key={p.network}>{net(p.network)}</Tag>)}{v.published_at && new Date(v.published_at).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })}</span>

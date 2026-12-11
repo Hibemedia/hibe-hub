@@ -1,1 +1,1 @@
-- Private chat images and library previews load via useStorageBlobUrl (authenticated download, no signed link); downloads use a 60 s signed link — access ends when membership ends.
+- Private storage files (thumbnails, logos, avatars, review media, chat and library files) are shown and downloaded only via src/hooks/useStorageBlobUrl.ts (authenticated download → local object URL); never createSignedUrl — access must end the moment a role or client link is removed.
