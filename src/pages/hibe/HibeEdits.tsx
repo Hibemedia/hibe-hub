@@ -1,3 +1,4 @@
+import { safeUrl } from "@/lib/safeUrl";
 import { Tag } from "@/components/ui/tag";
 import { useEffect, useMemo, useState } from "react";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -255,7 +256,7 @@ export default function HibeEdits() {
                       <Link to={`/hibe/videos/${e.video_item_id}`} className="ui-tag ui-tag-warning shrink-0"><MessageSquareWarning className="h-3 w-3" />Feedback</Link>
                     )}
                     {e.video_item_id && (e.video?.status !== "feedback" || e.video.trashed_at) && <Link to={`/hibe/videos/${e.video_item_id}`} aria-label="Open video" className="shrink-0 text-muted-foreground hover:text-foreground"><Film className="h-3.5 w-3.5" /></Link>}
-                    {e.drive_link && <a href={e.drive_link} target="_blank" rel="noreferrer" aria-label="Google Drive-link" className="shrink-0 text-muted-foreground hover:text-foreground"><Link2 className="h-3.5 w-3.5" /></a>}
+                    {safeUrl(e.drive_link) && <a href={safeUrl(e.drive_link)!} target="_blank" rel="noopener noreferrer" aria-label="Google Drive-link" className="shrink-0 text-muted-foreground hover:text-foreground"><Link2 className="h-3.5 w-3.5" /></a>}
                     {e.planned_date && <Tag className="shrink-0 rounded-tag bg-foreground/10 px-2 py-0.5 text-xs">Montage {fmtDeadline(e.planned_date)}</Tag>}
                     {e.shoot_date && <Tag className="shrink-0 rounded-tag bg-muted px-2 py-0.5 text-xs text-muted-foreground">Draaidag {fmtDeadline(e.shoot_date)}</Tag>}
                   </div>

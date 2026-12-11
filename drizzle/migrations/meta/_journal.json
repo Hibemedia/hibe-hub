@@ -456,6 +456,13 @@
       "when": 1796755555821,
       "tag": "0064_closed_shoot_days",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796979029256,
+      "tag": "0065_harden_function_access_and_indexes",
+      "breakpoints": true
     }
   ]
 }

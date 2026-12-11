@@ -1,0 +1,1 @@
+- Database functions: EXECUTE is revoked from PUBLIC/anon by default; grant each new RPC to authenticated explicitly and never grant trigger or server-only functions — keeps the API surface to what the app calls.

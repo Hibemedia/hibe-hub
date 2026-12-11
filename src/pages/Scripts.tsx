@@ -1,3 +1,4 @@
+import { safeUrl } from "@/lib/safeUrl";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, Trash2, Upload, Copy, ExternalLink, EyeOff, Send, FileText, Sparkles, Download, ChevronDown } from "lucide-react";
@@ -297,7 +298,7 @@ export default function Scripts({ scope = "client" }: { scope?: "hibe" | "client
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(sel.body); toast.success("Gekopieerd"); }}><Copy className="h-4 w-4" />Kopieer</Button>
-                  {sel.link && <Button variant="outline" size="sm" asChild><a href={sel.link} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Link</a></Button>}
+                  {safeUrl(sel.link) && <Button variant="outline" size="sm" asChild><a href={safeUrl(sel.link)!} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />Link</a></Button>}
                   {canEdit && <>
                     <Button variant="outline" size="sm" onClick={() => toggleShare(sel)}>{sel.shared_with_client ? <><EyeOff className="h-4 w-4" />Terughalen bij klant</> : <><Send className="h-4 w-4" />Stuur naar klant</>}</Button>
                     <Button variant="outline" size="sm" onClick={() => setEdit(sel)}>Bewerken</Button>
