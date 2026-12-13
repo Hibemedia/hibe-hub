@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { VideoStatus, FeedbackKind } from "@/lib/videos";
 import { invokeVideo } from "@/lib/r2Upload";
 
-export type VideoItem = { id: string; client_id: string; title: string; status: VideoStatus; current_version: number; drive_link: string | null; editor_id: string | null; created_at: string; status_changed_at: string; client_feedback_version?: number | null; trashed_at?: string | null };
-export type VideoVersion = { id: string; item_id: string; version: number; file_name: string; size_bytes: number | null; upload_status: string; source: string | null; created_at: string };
+export type VideoItem = { id: string; client_id: string; title: string; status: VideoStatus; current_version: number; drive_link: string | null; editor_id: string | null; created_at: string; status_changed_at: string; client_feedback_version?: number | null; capcut_editor_id?: string | null; trashed_at?: string | null };
+export type VideoVersion = { id: string; item_id: string; version: number; file_name: string; size_bytes: number | null; upload_status: string; source: string | null; uploaded_by?: string | null; created_at: string };
 export type VideoComment = { id: string; item_id: string; version_id: string; number: number; time_seconds: number; text: string; internal: boolean; resolved: boolean; user_id: string; created_at: string; kind?: FeedbackKind | null };
 
 const db = supabase as any;
@@ -27,8 +27,8 @@ export function useVideoItem(id?: string) {
     queryKey: ["video-item", id],
     queryFn: async () => {
       const [{ data: item, error }, { data: versions }] = await Promise.all([
-        db.from("video_items").select("id,client_id,title,status,current_version,drive_link,editor_id,created_at,status_changed_at,client_feedback_version").eq("id", id).maybeSingle(),
-        db.from("video_versions").select("id,item_id,version,file_name,size_bytes,upload_status,source,created_at").eq("item_id", id).eq("upload_status", "ready").order("version"),
+        db.from("video_items").select("id,client_id,title,status,current_version,drive_link,editor_id,created_at,status_changed_at,client_feedback_version,capcut_editor_id").eq("id", id).maybeSingle(),
+        db.from("video_versions").select("id,item_id,version,file_name,size_bytes,upload_status,source,uploaded_by,created_at").eq("item_id", id).eq("upload_status", "ready").order("version"),
       ]);
       if (error) throw error;
       return { item: item as VideoItem | null, versions: (versions ?? []) as VideoVersion[] };
@@ -61,7 +61,7 @@ export const setVideoStatus = async (id: string, status: VideoStatus) => {
 };
 
 /** Overview rows: items + uploader + latest ready version + open comment count. */
-export type BoardItem = VideoItem & { editor_id: string | null; capcut_editor_id: string | null; uploader: string | null; versionId: string | null; openComments: number; archived_at: string | null; trashed_at: string | null; file_name: string | null; size_bytes: number | null; mime_type: string | null; source: string | null; capcut: boolean };
+export type BoardItem = VideoItem & { editor_id: string | null; capcut_editor_id: string | null; uploader: string | null; versionId: string | null; openComments: number; archived_at: string | null; trashed_at: string | null; file_name: string | null; size_bytes: number | null; mime_type: string | null; source: string | null; capcut: boolean; capcut_uploader?: string | null };
 export function useVideoBoard(opts: { includeDone?: boolean } = {}) {
   return useQuery({
     queryKey: ["video-items", "board", !!opts.includeDone],
@@ -85,10 +85,12 @@ export function useVideoBoard(opts: { includeDone?: boolean } = {}) {
       const latest = new Map<string, any>();
       for (const v of vers) if (!latest.has(v.item_id) || latest.get(v.item_id).version < v.version) latest.set(v.item_id, v);
       const capcut = new Set(vers.filter((v) => v.source === "capcut").map((v) => v.item_id));
+      const capcutUploaders = new Map<string, any>();
+      for (const v of vers) if (v.source === "capcut" && (!capcutUploaders.has(v.item_id) || capcutUploaders.get(v.item_id).version < v.version)) capcutUploaders.set(v.item_id, v);
       const counts = new Map<string, number>();
       for (const o of open) counts.set(o.item_id, (counts.get(o.item_id) ?? 0) + 1);
       return (items as any[]).map((i) => ({
-        ...i, uploader: latest.get(i.id)?.uploaded_by ?? i.created_by ?? null, versionId: latest.get(i.id)?.id ?? null, file_name: latest.get(i.id)?.file_name ?? null, size_bytes: latest.get(i.id)?.size_bytes ?? null, mime_type: latest.get(i.id)?.mime_type ?? null, source: latest.get(i.id)?.source ?? null, capcut: capcut.has(i.id), openComments: counts.get(i.id) ?? 0,
+        ...i, uploader: latest.get(i.id)?.uploaded_by ?? i.created_by ?? null, versionId: latest.get(i.id)?.id ?? null, file_name: latest.get(i.id)?.file_name ?? null, size_bytes: latest.get(i.id)?.size_bytes ?? null, mime_type: latest.get(i.id)?.mime_type ?? null, source: latest.get(i.id)?.source ?? null, capcut: capcut.has(i.id), capcut_uploader: capcutUploaders.get(i.id)?.uploaded_by ?? null, openComments: counts.get(i.id) ?? 0,
       })) as BoardItem[];
     },
   });

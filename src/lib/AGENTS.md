@@ -19,3 +19,5 @@
 - Password recovery/invite links are normalized before rendering in main.tsx, preserving query/hash; passwordRecovery.ts verifies token_hash via Auth and validates legacy SDK sessions with getUser before allowing updateUser — a mail link is not necessarily a session yet.
 - Replacing a temporary password (user_metadata.must_change_password) sends current_password: Auth requires it outside a mail link; the login password is held in memory only (passwordRecovery.ts) so nobody retypes it, and the session is refreshed after saving because the token keeps the old flag.
 - Links typed by people (edits.drive_link, scripts.link) render through safeUrl() (tested): only http(s) opens, so a stored javascript: link cannot run in another user's session.
+
+- CapCut feedback return controls use feedbackEditorFor (saved CapCut person → latest ready CapCut uploader → montage editor), matching video_feedback_tasks; do not require a separate montage editor for subtitle feedback.

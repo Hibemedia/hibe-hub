@@ -221,3 +221,25 @@ describe("client keeps seeing a video while their feedback is processed", () => 
     expect(clientSees({ status: "feedback", current_version: 1, client_feedback_version: null })).toBe(false);
   });
 });
+
+import { feedbackEditorFor } from "./videos";
+describe("return CapCut feedback", () => {
+  const video = { editor_id: null, capcut: true, capcut_editor_id: "capcutter", status: "internal_review" as const };
+  it("allows returning a CapCut edit without a montage editor", () => {
+    expect(missingFeedbackEditors([video])).toEqual([]);
+    expect(feedbackEditorFor(video)).toBe("capcutter");
+    expect(hibeNext(video.status, "feedback", "capcut")).toBe("feedback");
+  });
+  it("prefers the chosen CapCut person over the montage editor and uploader", () => {
+    expect(feedbackEditorFor({ ...video, editor_id: "montage" }, [{ source: "capcut", version: 1, uploaded_by: "uploader" }])).toBe("capcutter");
+  });
+  it("uses the latest CapCut uploader, even after a normal re-upload", () => {
+    expect(feedbackEditorFor({ editor_id: "montage" }, [{ source: "capcut", version: 1, uploaded_by: "old" }, { source: "capcut", version: 2, uploaded_by: "capcutter" }, { source: "upload", version: 3, uploaded_by: "other" }])).toBe("capcutter");
+    expect(missingFeedbackEditors([{ ...video, capcut_editor_id: null, capcut_uploader: "capcutter", source: "upload" }])).toEqual([]);
+  });
+  it("falls back to the montage editor and blocks when nobody is responsible", () => {
+    expect(feedbackEditorFor({ ...video, capcut_editor_id: null, editor_id: "montage" })).toBe("montage");
+    expect(missingFeedbackEditors([{ ...video, capcut_editor_id: null }])).toHaveLength(1);
+    expect(feedbackEditorFor({ editor_id: "montage", capcut_editor_id: "capcutter" })).toBe("montage");
+  });
+});

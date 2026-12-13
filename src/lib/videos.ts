@@ -16,8 +16,17 @@ export const clientVersion = (i: ClientView) => (clientWaiting(i) ? Math.min(i.c
 export const CLIENT_WAITING_LABEL = "Feedback wordt verwerkt";
 
 /** Feedback needs a saved recipient, including when moving several videos at once. A video that is already with the client can always be put back, editor or not. */
-export function missingFeedbackEditors<T extends { editor_id: string | null; status?: VideoStatus }>(items: T[]) {
-  return items.filter((item) => !item.editor_id && item.status !== "client_review");
+export function missingFeedbackEditors<T extends { editor_id: string | null; status?: VideoStatus; capcut?: boolean | null; capcut_editor_id?: string | null; capcut_uploader?: string | null; source?: string | null; uploader?: string | null }>(items: T[]) {
+  return items.filter((item) => !feedbackEditorFor(item) && item.status !== "client_review");
+}
+
+/** Same subtitle recipient as video_feedback_tasks: saved CapCut person, latest ready CapCut uploader, then montage editor. */
+export function feedbackEditorFor(item: { editor_id: string | null; capcut?: boolean | null; capcut_editor_id?: string | null; capcut_uploader?: string | null; source?: string | null; uploader?: string | null }, versions: { source: string | null; version: number; uploaded_by?: string | null }[] = []): string | null {
+  const capcutVersion = versions.filter(v => v.source === "capcut").sort((a, b) => b.version - a.version)[0];
+  if (videoKind(item) === "capcut" || capcutVersion) {
+    return item.capcut_editor_id ?? capcutVersion?.uploaded_by ?? item.capcut_uploader ?? (item.source === "capcut" ? item.uploader : null) ?? item.editor_id;
+  }
+  return item.editor_id;
 }
 
 /** Where a version came from: a normal upload, or the final that was finished in CapCut. */

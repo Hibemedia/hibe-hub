@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/StatsOverview";
 import { BoardItem, setVideoStatus, renameVideo, trashVideo } from "@/hooks/useVideos";
 import { invokeVideo, forgetResume } from "@/lib/r2Upload";
 import { startUpload } from "@/lib/uploadStore";
-import { STEPS, STEP_SLUG, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, videoKind, kindFromParam, VIDEO_KIND_LABEL, hibeNext, clientApprovalBatch } from "@/lib/videos";
+import { STEPS, STEP_SLUG, STEP_HINT, STEP_ACTION, VIDEO_STATUS_LABEL, VideoStatus, statusFromSlug, ageTone, fmtSize, fmtStamp, missingFeedbackEditors, capcutEditorOf, feedbackEditorFor, videoKind, kindFromParam, VIDEO_KIND_LABEL, hibeNext, clientApprovalBatch } from "@/lib/videos";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -242,8 +242,8 @@ export default function MediaStep() {
                   {status !== "approved_internal" && <span className={cn("hidden w-12 items-center gap-1 text-sm sm:flex", i.openComments ? "" : "text-muted-foreground/50")} title="Open opmerkingen"><MessageSquare className="h-4 w-4" />{i.openComments || ""}</span>}
                   {trashView ? <Tag variant="neutral">nog {trashDaysLeft(i.trashed_at)} dagen</Tag> : status === "client_review" ? <Tag className={WAIT_CLS[waitTone(waitDays(i.status_changed_at))]}>wacht {waitDays(i.status_changed_at)} dagen</Tag> : <span className={cn("hidden w-28 text-sm tabular sm:block", toneCls[ageTone(i.status_changed_at)])} title={status === "archived" ? "Gearchiveerd op" : "In deze stap sinds"}>{fmtStamp(status === "archived" ? archivedAt(i) : i.status_changed_at)}</span>}
                   <div className={cn("flex flex-wrap items-center gap-2", !trashView && "w-full lg:w-auto")} onClick={(e) => e.stopPropagation()}>
-                    {!trashView && status === "approved_internal" && <CapcutEditor itemId={i.id} title={i.title} userId={capcutBy(i)} />}
-                    {!trashView && status !== "approved_internal" && <FeedbackEditor itemId={i.id} title={i.title} editorId={i.editor_id} onSavingChange={(saving) => editorSaving(i.id, saving)} />}
+                    {!trashView && (status === "approved_internal" || kind === "capcut") && <CapcutEditor itemId={i.id} title={i.title} userId={kind === "capcut" ? feedbackEditorFor(i) : capcutBy(i)} onSavingChange={(saving) => editorSaving(i.id, saving)} />}
+                    {!trashView && status !== "approved_internal" && kind !== "capcut" && <FeedbackEditor itemId={i.id} title={i.title} editorId={i.editor_id} onSavingChange={(saving) => editorSaving(i.id, saving)} />}
                     {trashView && <><Button size="sm" variant="outline" disabled={clearing} onClick={() => trash(i, false)}><RotateCcw />Terugzetten</Button><Button size="sm" variant="outline" className="text-destructive" disabled={clearing} onClick={() => destroy(i)}><Trash2 />Definitief verwijderen</Button></>}
                     {!trashView && status === "approved_internal" && <Button size="sm" variant="outline" onClick={() => setStyleFor(i)}>CapCut-stijl</Button>}
                     <Button size="sm" variant="outline" onClick={() => downloadVideo(i.versionId, i.file_name ?? i.title)}><Download />Download</Button>
@@ -253,7 +253,7 @@ export default function MediaStep() {
                       <DropdownMenuTrigger asChild><button aria-label="Meer acties" className="round-btn h-8 w-8"><MoreHorizontal className="h-4 w-4" /></button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         {!trashView && <DropdownMenuSub><DropdownMenuSubTrigger>Verplaats naar</DropdownMenuSubTrigger>
-                          <DropdownMenuSubContent>{ALL.filter((s) => s !== i.status).map((s) => <DropdownMenuItem key={s} disabled={savingEditors.has(i.id)} onClick={() => move([i.id], s)}>{s === "feedback" && i.status !== "client_review" ? i.editor_id ? `Terug naar ${m.names[i.editor_id] ?? "editor"}` : "Editor kiezen voor feedback…" : s === "archived" ? "Archief" : VIDEO_STATUS_LABEL[s]}</DropdownMenuItem>)}</DropdownMenuSubContent></DropdownMenuSub>}
+                          <DropdownMenuSubContent>{ALL.filter((s) => s !== i.status).map((s) => <DropdownMenuItem key={s} disabled={savingEditors.has(i.id)} onClick={() => move([i.id], s)}>{s === "feedback" && i.status !== "client_review" ? feedbackEditorFor(i) ? `Terug naar ${m.names[feedbackEditorFor(i)!] ?? (videoKind(i) === "capcut" ? "CapCut-medewerker" : "editor")}` : videoKind(i) === "capcut" ? "CapCut-medewerker kiezen voor feedback…" : "Editor kiezen voor feedback…" : s === "archived" ? "Archief" : VIDEO_STATUS_LABEL[s]}</DropdownMenuItem>)}</DropdownMenuSubContent></DropdownMenuSub>}
                         <DropdownMenuItem onClick={() => rename(i)}>Hernoem</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {trashView ? <DropdownMenuItem className="text-destructive" onClick={() => destroy(i)}><Trash2 />Definitief verwijderen</DropdownMenuItem>

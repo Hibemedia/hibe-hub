@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/PageHeader";
 import { useMedia } from "@/components/videos/useMedia";
 import { VideoThumb, StatusLabel } from "@/components/videos/parts";
+import { CapcutEditor } from "@/components/videos/CapcutEditor";
 import { FeedbackEditor } from "@/components/videos/FeedbackEditor";
 import { CapcutStylePanel } from "@/components/videos/CapcutStylePanel";
 import { Player, PlayerHandle } from "@/components/videos/Player";
@@ -17,7 +18,7 @@ import { EmptyState } from "@/components/StatsOverview";
 import { useVideoItem, useItemComments, usePlayUrl, setVideoStatus, VideoComment } from "@/hooks/useVideos";
 import { downloadVideo } from "./MediaStep";
 import { startUpload } from "@/lib/uploadStore";
-import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, missingFeedbackEditors, videoKind, versionSource, hibeNext, VIDEO_KIND_LABEL, FEEDBACK_KIND_LABEL, feedbackKindOf, type FeedbackKind } from "@/lib/videos";
+import { STEP_SLUG, VIDEO_STATUS_LABEL, VideoStatus, fmtStamp, fmtTime, feedbackEditorFor, videoKind, versionSource, hibeNext, VIDEO_KIND_LABEL, FEEDBACK_KIND_LABEL, feedbackKindOf, type FeedbackKind } from "@/lib/videos";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { feedbackUrl, internalUrl } from "@/lib/mediaNav";
 import { AiSuggestions, AiSuggestion } from "@/components/videos/AiSuggestions";
@@ -52,12 +53,13 @@ export default function HibeReview() {
   const [side, setSide] = useState(() => localStorage.getItem("hibe.review.side") !== "0");
   const [busy, setBusy] = useState(false);
   const [editorSaving, setEditorSaving] = useState(false);
-  const editorName = item?.editor_id ? m.names[item.editor_id] ?? "editor" : null;
   // Remember the step we came from so "back" and the left list stay put after a status change.
   const stepRef = useRef<{ id?: string; status?: VideoStatus }>({});
   if (item && stepRef.current.id !== item.id) stepRef.current = { id: item.id, status: item.status };
   const step = stepRef.current.status ?? item?.status;
   const kind = videoKind({ capcut: versions.some((v) => versionSource(v.source) === "capcut") });
+  const feedbackEditorId = item ? feedbackEditorFor(item, versions) : null;
+  const editorName = feedbackEditorId ? m.names[feedbackEditorId] ?? (kind === "capcut" ? "CapCut-medewerker" : "editor") : null;
   const back = step ? (step === "feedback" ? feedbackUrl(kind) : step === "internal_review" ? internalUrl(kind) : `/hibe/videos/stap/${STEP_SLUG[step]}`) : "/hibe/videos";
 
   const siblings = useMemo(() => m.live.filter((i) => i.status === step && i.id !== id && ((step !== "feedback" && step !== "internal_review") || videoKind(i) === kind)), [m.live, step, id, kind]);
@@ -67,7 +69,7 @@ export default function HibeReview() {
   const list = shown.filter((c) => (tab === "internal" ? c.internal : !c.internal)).sort((a, b) => Number(a.resolved) - Number(b.resolved) || verOf(a) - verOf(b) || a.time_seconds - b.time_seconds);
   const openCount = all.filter((c) => !c.resolved).length;
   // CapCut-final: intern al goedgekeurd, dus hier alleen kijken — geen beoordelingsknoppen en geen opmerkingenpaneel.
-  const quiet = item?.status === "approved_internal";
+  const quiet = item?.status === "approved_internal" && kind === "edit";
   const approveTarget = item ? hibeNext(item.status, "approve", kind) : null;
   // Approved videos are about to be posted: that is where the caption suggestion lives, and it opens first.
   const captionReady = !!item && CAPTION_STATUSES.includes(item.status);
@@ -106,7 +108,7 @@ export default function HibeReview() {
     if (!item || editorSaving) return;
     if (item.status === "feedback" && to !== "feedback") return;
     if (to === "approved_client" && !window.confirm(`Heeft de klant akkoord gegeven op “${item.title}”? Je keurt deze video namens de klant goed.`)) return;
-    if (to === "feedback" && missingFeedbackEditors([item]).length) return toast.error("Kies eerst een editor bij deze video");
+    if (to === "feedback" && !feedbackEditorId && item.status !== "client_review") return toast.error(kind === "capcut" ? "Kies eerst wie de CapCut-feedback verwerkt" : "Kies eerst een editor bij deze video");
     setBusy(true);
     try {
       await setVideoStatus(item.id, to);
@@ -134,8 +136,8 @@ export default function HibeReview() {
         </div>
         {!quiet && (
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
-          <FeedbackEditor key={item.id} itemId={item.id} title={item.title} editorId={item.editor_id} disabled={busy} onSavingChange={setEditorSaving} />
-          <Button variant="outline" className="max-w-full border-destructive/40 bg-destructive/10 font-semibold text-destructive hover:bg-destructive/15 hover:text-destructive" disabled={busy || editorSaving || !item.editor_id || openCount === 0} title={!item.editor_id ? "Kies eerst een editor" : openCount === 0 ? "Plaats eerst minstens één opmerking" : undefined} onClick={() => decide("feedback")}><Undo2 /><span className="truncate">{editorName ? `Afkeuren naar ${editorName}` : "Afkeuren naar editor"}</span></Button>
+          {kind === "capcut" ? <CapcutEditor key={item.id} itemId={item.id} title={item.title} userId={feedbackEditorId} disabled={busy} onSavingChange={setEditorSaving} /> : <FeedbackEditor key={item.id} itemId={item.id} title={item.title} editorId={item.editor_id} disabled={busy} onSavingChange={setEditorSaving} />}
+          <Button variant="outline" className="max-w-full border-destructive/40 bg-destructive/10 font-semibold text-destructive hover:bg-destructive/15 hover:text-destructive" disabled={busy || editorSaving || (!feedbackEditorId && item.status !== "client_review") || openCount === 0} title={!feedbackEditorId && item.status !== "client_review" ? (kind === "capcut" ? "Kies eerst een CapCut-medewerker" : "Kies eerst een editor") : openCount === 0 ? "Plaats eerst minstens één opmerking" : undefined} onClick={() => decide("feedback")}><Undo2 /><span className="truncate">{editorName ? `Afkeuren naar ${editorName}` : kind === "capcut" ? "Afkeuren naar CapCut-medewerker" : "Afkeuren naar editor"}</span></Button>
           {approveTarget && <Button disabled={busy || editorSaving} onClick={() => decide(approveTarget)}>{item.status === "client_review" ? "Goedkeuren namens klant" : approveTarget === "scheduled" ? "Markeer als ingepland" : approveTarget === "client_review" ? "Goedkeuren, naar klant" : "Goedkeuren"}</Button>}
           {item.status === "feedback" && <span className="max-w-64 text-xs text-muted-foreground">Upload de aangepaste versie om de feedback te verwerken.</span>}
         </div>
