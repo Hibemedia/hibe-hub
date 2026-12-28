@@ -18,4 +18,4 @@
 - invite-link 'create_account' (beheerder only) makes a confirmed client account with a server-generated temporary password (tempPassword.ts, tested), returned once and never stored or mailed; user_metadata.must_change_password sends the person from ProtectedRoute to /reset-password until they pick their own — HIBE forwards the login itself, so the shared password must not stay valid.
 - assign-task and assign-edit-editor refuse a recipient who is not a HIBE team member (has_role admin) before saving — assignment mails never leave the team.
 
-- Website enquiries live in website_requests, readable/status-editable only by beheerders; website-requests accepts server-to-server writes with HIBE_REQUESTS_API_KEY and idempotent external_id, never a browser-shipped key.
+- Aanvragen reads the external contact-request source only through contact-requests-proxy, which checks the caller with has_role(admin) before using HIBE_SPACE_KEY; never copy these requests locally or ship the key to the browser.
