@@ -17,7 +17,6 @@ import { useLogoUrls, ClientLogo } from "@/hooks/useLogoUrl";
 import { useUnread } from "@/hooks/useChat";
 import { useViewAs, ReadOnlyTip } from "@/context/ViewAs";
 import { useBase } from "@/lib/paths";
-import { useMyTeamRole } from "@/hooks/useTeamRole";
 import { User } from "lucide-react";
 import { LOCKED_URLS } from "@/components/LockedFeature";
 import { wrappedYear } from "@/lib/wrapped";
@@ -212,13 +211,12 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
   const viewAs = useViewAs();
   const base = useBase();
   const { client } = useClient();
-  const { role: teamRole } = useMyTeamRole();
   // Video-only clients keep every tab; the ones outside their package move to the end with a lock.
   // Wrapped is seasonal (December and January); HIBE previews it all year via the client tabs.
   const seasonal = wrappedYear(new Date()) !== null;
   const MENU = CLIENT_MENU.filter((i) => i.url !== "/wrapped" || seasonal);
   const clientMenu = client?.video_only ? [...MENU.filter((i) => !LOCKED_URLS.includes(i.url)), ...MENU.filter((i) => LOCKED_URLS.includes(i.url)).map((i) => ({ ...i, locked: true }))] : MENU;
-  const items = variant === "hibe" ? HIBE_MENU.filter((i) => i.url !== "/hibe/aanvragen" || teamRole === "beheerder") : clientMenu.map((i) => ({ ...i, url: i.url === "/" ? base || "/" : base + i.url, prefix: i.prefix ? base + i.prefix : undefined }));
+  const items = variant === "hibe" ? HIBE_MENU : clientMenu.map((i) => ({ ...i, url: i.url === "/" ? base || "/" : base + i.url, prefix: i.prefix ? base + i.prefix : undefined }));
   const settings: Item = variant === "hibe" ? { title: "Instellingen", url: "/hibe/instellingen", icon: Settings } : { title: "Mijn account", url: "/settings", icon: User };
   const { data: chatUnread = {} } = useUnread(variant === "hibe");
   const chatCount = Object.values(chatUnread).reduce((a, b) => a + b, 0);
