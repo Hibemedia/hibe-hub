@@ -21,3 +21,5 @@
 - Links typed by people (edits.drive_link, scripts.link) render through safeUrl() (tested): only http(s) opens, so a stored javascript: link cannot run in another user's session.
 
 - CapCut feedback return controls use feedbackEditorFor (saved CapCut person → latest ready CapCut uploader → montage editor), matching video_feedback_tasks; do not require a separate montage editor for subtitle feedback.
+
+- Aanvragen are sorted at read time by classifyRequests()/filterRequests() in contactRequests.ts (tested): rule-based, nothing stored and no AI call; filters live in the URL.
