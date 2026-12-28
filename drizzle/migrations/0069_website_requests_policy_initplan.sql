@@ -1,0 +1,2 @@
+ALTER POLICY website_requests_read ON public.website_requests USING ((select public.is_beheerder((select auth.uid()))));
+ALTER POLICY website_requests_update ON public.website_requests USING ((select public.is_beheerder((select auth.uid())))) WITH CHECK ((select public.is_beheerder((select auth.uid()))));

@@ -1660,6 +1660,49 @@ export type Database = {
           },
         ]
       }
+      website_requests: {
+        Row: {
+          company: string
+          created_at: string
+          email: string
+          external_id: string
+          id: string
+          kind: string
+          message: string
+          name: string
+          phone: string
+          source: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          company?: string
+          created_at?: string
+          email: string
+          external_id: string
+          id?: string
+          kind: string
+          message: string
+          name: string
+          phone?: string
+          source?: string
+          status?: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          email?: string
+          external_id?: string
+          id?: string
+          kind?: string
+          message?: string
+          name?: string
+          phone?: string
+          source?: string
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

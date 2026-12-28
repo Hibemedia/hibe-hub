@@ -1,7 +1,7 @@
 import hibeLogoUrl from "@/assets/hibe-logo.png";
 const hibeLogo = { url: hibeLogoUrl };
 import { useState } from "react";
-import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, Lock, Gift, type LucideIcon } from "lucide-react";
+import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, Lock, Gift, Inbox, type LucideIcon } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -17,6 +17,7 @@ import { useLogoUrls, ClientLogo } from "@/hooks/useLogoUrl";
 import { useUnread } from "@/hooks/useChat";
 import { useViewAs, ReadOnlyTip } from "@/context/ViewAs";
 import { useBase } from "@/lib/paths";
+import { useMyTeamRole } from "@/hooks/useTeamRole";
 import { User } from "lucide-react";
 import { LOCKED_URLS } from "@/components/LockedFeature";
 import { wrappedYear } from "@/lib/wrapped";
@@ -42,6 +43,7 @@ const HIBE_MENU: Item[] = [
   { title: "Contentmomenten", url: "/hibe/contentmomenten", icon: Clapperboard },
   { title: "Scripts", url: "/hibe/scripts", icon: FileText },
   { title: "Klanten", url: "/hibe/klanten", icon: Building2, prefix: "/hibe/klant" },
+  { title: "Aanvragen", url: "/hibe/aanvragen", icon: Inbox },
   { title: "Chat", url: "/hibe/chat", icon: MessagesSquare },
   { title: "Team", url: "/hibe/gebruikers", icon: Users },
 ];
@@ -210,12 +212,13 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
   const viewAs = useViewAs();
   const base = useBase();
   const { client } = useClient();
+  const { role: teamRole } = useMyTeamRole();
   // Video-only clients keep every tab; the ones outside their package move to the end with a lock.
   // Wrapped is seasonal (December and January); HIBE previews it all year via the client tabs.
   const seasonal = wrappedYear(new Date()) !== null;
   const MENU = CLIENT_MENU.filter((i) => i.url !== "/wrapped" || seasonal);
   const clientMenu = client?.video_only ? [...MENU.filter((i) => !LOCKED_URLS.includes(i.url)), ...MENU.filter((i) => LOCKED_URLS.includes(i.url)).map((i) => ({ ...i, locked: true }))] : MENU;
-  const items = variant === "hibe" ? HIBE_MENU : clientMenu.map((i) => ({ ...i, url: i.url === "/" ? base || "/" : base + i.url, prefix: i.prefix ? base + i.prefix : undefined }));
+  const items = variant === "hibe" ? HIBE_MENU.filter((i) => i.url !== "/hibe/aanvragen" || teamRole === "beheerder") : clientMenu.map((i) => ({ ...i, url: i.url === "/" ? base || "/" : base + i.url, prefix: i.prefix ? base + i.prefix : undefined }));
   const settings: Item = variant === "hibe" ? { title: "Instellingen", url: "/hibe/instellingen", icon: Settings } : { title: "Mijn account", url: "/settings", icon: User };
   const { data: chatUnread = {} } = useUnread(variant === "hibe");
   const chatCount = Object.values(chatUnread).reduce((a, b) => a + b, 0);
