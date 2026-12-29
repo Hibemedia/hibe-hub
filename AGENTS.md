@@ -27,7 +27,6 @@
 - "Bekijk als klant" (/hibe/als/:id) renders the client pages inside ViewAsProvider: the start_view_as() RPC checks admin server-side and writes view_as_log; pages read useViewAs() to stay read-only and to apply client visibility (isClientVisible) because admin RLS can read everything.
 - Shoot-day crew lives in moment_crew (admin-only RLS); clients get only first name + photo via client_moment_crew() and only when content_moments.show_crew_to_client — keeps roles and contact details private.
 - Profile photos are 256px PNGs in the private avatars bucket, stored on users.avatar_url as "storage:avatars/<uid>/..."; every avatar renders via <UserAvatar> (signed URL or fixed-colour initials) and names/photos come from visible_profiles() so clients see HIBE photos without reading users.
-- Hibby (supabase/functions/hibby) answers only in the 'Informatie' channel and posts the Monday overview via a managed schedule at two UTC times that proceeds only at 08:xx Amsterdam; it posts as fixed bot user_id 00000000-0000-4000-8000-00000000b1bb (no users row) — keeps DST-safe timing and RLS untouched.
 - HIBE Agenda (/hibe/agenda) is admin-only, one view over calendar_events/calendar_attendees (meetings, vacations), content_moments (shoots, never copied), tasks and edits.planned_date; week workload derived in src/lib/agenda.ts; invites use calendar_attendees.seen_at.
 - A content moment with a past date reads as 'afgerond' via momentStatus() in src/lib/content-moment-list.ts; the stored status is never overwritten.
 - HIBE team roles (Beheerder/Editor) live in team_roles (no row = Editor), separate from user_roles admin/client; only beheerders (is_beheerder()) can change them. The dashboard hides totals/chart/ranking for editors in the UI only — those stats are still readable by every admin.
@@ -53,4 +52,4 @@
 - Tenant safety: users.client_id/brandid change only via admins/server code (users_protect_tenant); definer tenant checks coalesce NULL to false.
 - has_role/is_beheerder/is_chat_member: no anon; last two answer only about the caller; a creator reaches a memberless room only via chat_room_claimable().
 - Stack: TanStack Start (src/routes); routing, styles and test rules in src/AGENTS.md.
-- Mobile app lives in expo/ (Expo Router, NativeWind) and shares the web app's Lovable Cloud accounts and data; phone data goes through the expo-backend-api operations, never direct table reads — installed builds keep working when tables change.
+- Mobile app in expo/ shares the web app's Lovable Cloud accounts and data via expo-backend-api operations — one source for both.

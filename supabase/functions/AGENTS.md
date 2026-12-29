@@ -21,3 +21,5 @@
 - Aanvragen reads the external contact-request source only through contact-requests-proxy, which checks the caller with has_role(admin) before using HIBE_SPACE_KEY; never copy these requests locally or ship the key to the browser.
 
 - Server logic stays in these edge functions, not TanStack server functions: schedules, database triggers, outside callers and the phone app all need their fixed URLs.
+
+- Hibby (supabase/functions/hibby) answers only in the 'Informatie' channel and posts the Monday overview via a managed schedule at two UTC times that proceeds only at 08:xx Amsterdam; it posts as fixed bot user_id 00000000-0000-4000-8000-00000000b1bb (no users row) — keeps DST-safe timing and RLS untouched.
