@@ -53,3 +53,4 @@
 - Tenant safety: users.client_id/brandid change only via admins/server code (users_protect_tenant); definer tenant checks coalesce NULL to false.
 - has_role/is_beheerder/is_chat_member: no anon; last two answer only about the caller; a creator reaches a memberless room only via chat_room_claimable().
 - Stack: TanStack Start (src/routes); routing, styles and test rules in src/AGENTS.md.
+- Mobile app lives in expo/ (Expo Router, NativeWind) and shares the web app's Lovable Cloud accounts and data; phone data goes through the expo-backend-api operations, never direct table reads — installed builds keep working when tables change.
