@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from '@/lib/router-compat';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw, Inbox, FileText, Search, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';

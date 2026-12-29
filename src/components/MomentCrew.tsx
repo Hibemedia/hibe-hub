@@ -83,7 +83,7 @@ export function CrewEditor({ m, allMoments }: { m: { id: string; date: string | 
 
   const add = async () => {
     const { error } = await db.from("moment_crew").insert({ moment_id: m.id, user_id: pick, role: role.trim() || null });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     const c = crewConflicts(pick, m, allMoments, rows);
     if (c.length) toast.warning(`${member(pick)?.name} staat die dag ook op ${c.map((x: any) => x.title ?? "een andere draaidag").join(", ")}`);
     else toast.success(`${member(pick)?.name} ingepland`);
@@ -94,7 +94,7 @@ export function CrewEditor({ m, allMoments }: { m: { id: string; date: string | 
   const toggle = async (v: boolean) => {
     setShow(v);
     const { error } = await db.from("content_moments").update({ show_crew_to_client: v }).eq("id", m.id);
-    if (error) { setShow(!v); return toast.error(error.message); }
+    if (error) { setShow(!v); { toast.error(error.message); return; } }
     qc.invalidateQueries({ queryKey: ["content-moments"] });
   };
 

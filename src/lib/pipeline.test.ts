@@ -1,5 +1,4 @@
-// @ts-ignore
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect } from "vitest";
 import { ageTone, buildCards, daysIn, groupByClient } from "./pipeline";
 
 describe("pipeline", () => {
@@ -15,7 +14,7 @@ describe("pipeline", () => {
       videos: [{ id: "v", title: "V", client_id: "c", status: "client_review", current_version: 3, archived_at: null, status_changed_at: "x" }],
     }, "2026-11-12");
     expect(c.map((x) => x.phase)).toEqual(["script", "shoot", "plan", "client"]);
-    expect(c[3].turn).toBe("Klant"); expect(c[3].round).toBe(2);
+    expect(c[3]!.turn).toBe("Klant"); expect(c[3]!.round).toBe(2);
   });
 });
 
@@ -24,7 +23,7 @@ describe("done column", () => {
     const videos = ["approved_internal", "internal_review", "feedback"].map((status, i) => ({ id: String(i), title: status, client_id: "c", status, current_version: 1, archived_at: null, status_changed_at: "2026-11-20T12:00:00Z" }));
     const cards = buildCards({ tasks: [], moments: [], edits: [], videos }, "2026-11-25");
     expect(cards.map(c => c.phase)).toEqual(["capcut", "check", "feedback"]);
-    expect(groupByClient(cards, new Date("2026-11-25T12:00:00Z"))[0].clientWait).toBe(0);
+    expect(groupByClient(cards, new Date("2026-11-25T12:00:00Z"))[0]!.clientWait).toBe(0);
   });
   const base = { tasks: [], moments: [], edits: [] };
   const v = (id: string, at: string) => ({ id, title: id, client_id: "c", status: "scheduled", current_version: 1, archived_at: null, status_changed_at: at });
@@ -44,7 +43,7 @@ describe("SLA per maand", () => {
       { client_id: "a", status: "scheduled", status_changed_at: new Date(2026, 9, 30).toISOString() },
       { client_id: "a", status: "client_review", status_changed_at: new Date(2026, 10, 4).toISOString() },
     ], now);
-    expect(c.a).toBe(1);
+    expect(c["a"]).toBe(1);
   });
   it("target gehaald, op schema of achter", () => {
     expect(slaTone(8, 8, now)).toBe("met");
@@ -84,11 +83,11 @@ describe("groupByClient", () => {
   it("sorts by longest open wait and ignores done", () => {
     const rows = groupByClient(cards as any, now);
     expect(rows.map((r) => r.client_id)).toEqual(["a", "b", "c"]);
-    expect(rows[0].phases.edit).toEqual({ n: 2, maxDays: 14 });
-    expect(rows[2].maxWait).toBe(0);
+    expect(rows[0]!.phases.edit).toEqual({ n: 2, maxDays: 14 });
+    expect(rows[2]!.maxWait).toBe(0);
   });
   it("client sort uses wait in Klant review", () => {
-    expect(groupByClient(cards as any, now, "client")[0].client_id).toBe("b");
+    expect(groupByClient(cards as any, now, "client")[0]!.client_id).toBe("b");
   });
 });
 

@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { createFileCache, resolveThumbs } from "./privateMedia";
 
 const blob = () => new Blob(["x"]);

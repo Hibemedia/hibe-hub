@@ -1,5 +1,4 @@
-// @ts-ignore bun types are provided by the test runner
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect } from "vitest";
 import { agendaDayPreview, defaultAgendaFilters, filterAgendaEntries, readAgendaFilters, writeAgendaFilters } from "./agenda-filters";
 import type { AgendaEntry } from "./agenda";
 

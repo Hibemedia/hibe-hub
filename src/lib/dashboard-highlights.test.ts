@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { nextContentMoment, type HighlightMoment } from "./dashboard-highlights";
 
 test("next content moment is the earliest upcoming active moment in Amsterdam time", () => {

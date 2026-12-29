@@ -1,5 +1,4 @@
-// @ts-ignore project tests run with Bun
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { inviteLinkActive, inviteUrl } from "./inviteLink";
 
 const now = new Date("2026-12-01T12:00:00Z");

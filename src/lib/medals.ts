@@ -25,8 +25,8 @@ function build(key: keyof typeof LEVELS, value: number, achieved: (level: number
   const lv = LEVELS[key];
   let idx = -1;
   lv.forEach((l, i) => { if (value >= l) idx = i; });
-  const reached = idx >= 0 ? lv[idx] : null;
-  const next = idx + 1 < lv.length ? lv[idx + 1] : null;
+  const reached = idx >= 0 ? lv[idx] ?? null : null;
+  const next = lv[idx + 1] ?? null;
   const base = reached ?? 0;
   const progress = next == null ? 100 : Math.max(0, Math.min(100, ((value - base) / (next - base)) * 100));
   const a = reached != null ? achieved(reached) : { date: null, video: null };
@@ -49,7 +49,7 @@ export function postStreak(postDates: string[], today = new Date()) {
   const sorted = [...weeks].sort();
   let longest = 1, run = 1;
   for (let i = 1; i < sorted.length; i++) {
-    const gap = (Date.parse(sorted[i]) - Date.parse(sorted[i - 1])) / 864e5;
+    const gap = (Date.parse(sorted[i]!) - Date.parse(sorted[i - 1]!)) / 864e5;
     run = gap === 7 ? run + 1 : 1;
     longest = Math.max(longest, run);
   }
@@ -69,7 +69,7 @@ export function computeMedals(videos: MedalVideo[], stats: MedalStat[], today = 
   const top = byViews[0];
   const biggest = build("biggestVideo", top?.views ?? 0, (l) => {
     const v = byDate.find((x) => (x.views ?? 0) >= l) ?? top;
-    return { date: day(v?.published_at ?? null), video: v };
+    return { date: day(v?.published_at ?? null), video: v ?? null };
   });
 
   // (b) total followers over all channels (carry each channel's last known value forward)
@@ -96,7 +96,7 @@ export function computeMedals(videos: MedalVideo[], stats: MedalStat[], today = 
   const over = byDate.filter((v) => (v.views ?? 0) > 10_000);
   const over10k = build("videosOver10k", videos.filter((v) => (v.views ?? 0) > 10_000).length, (l) => {
     const v = over[l - 1] ?? null;
-    return { date: day(v?.published_at ?? null), video: v };
+    return { date: day(v?.published_at ?? null), video: v ?? null };
   });
 
   // (e) weekly post streak (video publish dates + days with posts in daily stats)

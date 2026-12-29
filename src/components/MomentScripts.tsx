@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { FileText, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -23,7 +23,7 @@ export function MomentScripts({ momentId, clientId, canEdit }: { momentId: strin
   const free = all.filter((s) => s.moment_id !== momentId);
   const setMoment = async (id: string, moment_id: string | null) => {
     const { error } = await supabase.from("scripts").update({ moment_id }).eq("id", id);
-    if (error) return toast.error("Koppelen lukt niet");
+    if (error) { toast.error("Koppelen lukt niet"); return; }
     qc.invalidateQueries({ queryKey: ["scripts"] });
   };
   if (!canEdit && !linked.length) return null;

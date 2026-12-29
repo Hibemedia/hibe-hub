@@ -7,7 +7,7 @@ export type PlayerHandle = { seek: (t: number) => void; pause: () => void; time:
 type Marker = { id: string; t: number; label: string; muted?: boolean };
 
 /** Video with timeline markers, keyboard shortcuts (space, ←, →), speed and fullscreen. */
-export const Player = forwardRef<PlayerHandle, { url?: string | null; markers: Marker[]; maxH?: string; keyboard?: boolean }>(function Player({ url, markers, maxH = "calc(100vh - 220px)", keyboard = true }, ref) {
+export const Player = forwardRef<PlayerHandle, { url?: string | null | undefined; markers: Marker[]; maxH?: string | undefined; keyboard?: boolean | undefined }>(function Player({ url, markers, maxH = "calc(100vh - 220px)", keyboard = true }, ref) {
   const v = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [dur, setDur] = useState(0), [now, setNow] = useState(0), [playing, setPlaying] = useState(false), [rate, setRate] = useState(1), [portrait, setPortrait] = useState(true), [airOk, setAirOk] = useState(false);
@@ -54,7 +54,7 @@ export const Player = forwardRef<PlayerHandle, { url?: string | null; markers: M
             onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
             className={cn("block h-auto", portrait ? "w-auto" : "w-full")} style={{ maxHeight: maxH, maxWidth: "100%" }} />
         ) : <div className="flex aspect-[9/16] items-center justify-center text-sm text-background/70" style={{ maxHeight: maxH, maxWidth: "100%" }}>Video laden…</div>}
-        <div className={cn("absolute inset-x-0 bottom-0 bg-foreground/55 px-2 pb-1.5 pt-1 backdrop-blur-sm transition-opacity duration-200", playing && !drag ? "opacity-0 group-hover:opacity-100 focus-within:opacity-100" : "opacity-100")}>
+        <div className={cn("absolute inset-x-0 bottom-0 bg-foreground/55 px-2 pb-1.5 pt-1 backdrop-blur-xs transition-opacity duration-200", playing && !drag ? "opacity-0 group-hover:opacity-100 focus-within:opacity-100" : "opacity-100")}>
           <div className="group/tl relative h-4 cursor-pointer touch-none" aria-label="Tijdlijn"
             onPointerDown={startDrag}
             onPointerMove={(e) => { if (drag) seekAt(e); }}

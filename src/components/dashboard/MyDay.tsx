@@ -1,6 +1,6 @@
 import { Tag } from "@/components/ui/tag";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";

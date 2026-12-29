@@ -1,5 +1,4 @@
-// @ts-ignore project tests run with Bun
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { buildWrapped, followerGrowth, wrappedYear, type WrappedRow } from "./wrapped";
 
 const row = (o: Partial<WrappedRow> & { id: string }): WrappedRow => ({ network: "ig", title: o.id, views: 0, likes: 0, comments: 0, shares: 0, saves: null, published_at: "2026-03-02T10:00:00Z", url: null, thumbnail_url: null, ...o });

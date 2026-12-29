@@ -2,7 +2,7 @@ import { safeUrl } from "@/lib/safeUrl";
 import { Tag } from "@/components/ui/tag";
 import { useEffect, useMemo, useState } from "react";
 import { UserAvatar } from "@/components/UserAvatar";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Plus, Upload, MessageSquareWarning, Film, Trash2, Link2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,7 +65,7 @@ function useFilters() {
   return [f, (p: Partial<EditFilters>) => setF((o) => ({ ...o, ...p }))] as const;
 }
 
-function Avatar({ m, size = 24 }: { m?: Member; size?: number }) {
+function Avatar({ m, size = 24 }: { m?: Member | undefined; size?: number | undefined }) {
   if (!m) return <span className="shrink-0 rounded-full border border-dashed border-border" style={{ width: size, height: size }} />;
   return <UserAvatar userId={m.id} name={m.name} url={m.avatar_url} size={size} />;
 }
@@ -321,7 +321,7 @@ function NewEdits({ open, onOpenChange, defaultClient, defaultDay, edits, onDone
     setBusy(true);
     const { error } = await db.from("edits").insert(titles.map((title) => ({ client_id: client, title, status: "assign", drive_link: drive.trim() || null, shoot_date: shoot || null, moment_id: day === "custom" ? null : chosen?.momentId ?? null })));
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`${titles.length} edit${titles.length === 1 ? "" : "s"} toegevoegd`);
     onDone(client, shoot || null); onOpenChange(false);
   };

@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { parseTitles, statusAfterAssign, filterEdits, progressLabel, shootDays, shootDayOptions, type Edit } from "./edits";
 
 const e = (p: Partial<Edit>): Edit => ({ id: "x", client_id: "c1", title: "t", editor_id: null, status: "assign", deadline: null, notes: null, video_item_id: null, created_at: "", ...p });

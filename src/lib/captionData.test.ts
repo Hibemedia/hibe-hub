@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { ownHashtags, styleExamples } from "../../supabase/functions/_shared/captionData";
 
 const NOW = new Date("2026-12-08T10:00:00Z");

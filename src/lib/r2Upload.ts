@@ -44,7 +44,7 @@ function putPart(url: string, blob: Blob, onProgress: (n: number) => void, signa
  * is uploaded again for the same target after a dropped connection.
  */
 export async function uploadVideo(opts: {
-  file: File; itemId?: string; clientId?: string; title?: string; uploaderId?: string; targetStatus?: string;
+  file: File; itemId?: string | undefined; clientId?: string | undefined; title?: string | undefined; uploaderId?: string | undefined; targetStatus?: string | undefined;
   onProgress: (fraction: number) => void; signal: AbortSignal;
 }) {
   const { file, signal } = opts;
@@ -102,6 +102,6 @@ export async function uploadVideo(opts: {
 /** Forget local resume info for a deleted video so a new upload starts clean. */
 export function forgetResume(itemId: string) {
   const r = readResume();
-  for (const k of Object.keys(r)) if (r[k].item_id === itemId) delete r[k];
+  for (const k of Object.keys(r)) if (r[k]?.item_id === itemId) delete r[k];
   writeResume(r);
 }

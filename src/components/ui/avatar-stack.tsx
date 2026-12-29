@@ -5,7 +5,7 @@ import { Button } from "./button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { cn } from "@/lib/utils";
 
-export type StackUser = { id?: string; name: string; avatar_url?: string | null };
+export type StackUser = { id?: string | undefined; name: string; avatar_url?: string | null | undefined };
 function StackAvatar({ user }: { user: StackUser }) {
   const [open, setOpen] = useState(false);
   return <Tooltip open={open} onOpenChange={setOpen} delayDuration={150}><TooltipTrigger asChild>

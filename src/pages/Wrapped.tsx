@@ -67,7 +67,7 @@ function useClientLogo(path: string | null | undefined) {
 }
 
 /** HIBE and the client side by side, on every slide. The white HIBE logo turns dark on a lime slide. */
-function Brand({ logo, name, tone }: { logo: string | null; name: string; tone?: "lime" }) {
+function Brand({ logo, name, tone }: { logo: string | null; name: string; tone?: "lime" | undefined }) {
   return (
     <div className="flex items-center gap-3" data-testid="wrapped-brand">
       <img src={hibeLogo} alt="HIBE" className={cn("h-9 w-auto", tone === "lime" && "brightness-0")} />
@@ -177,7 +177,7 @@ function WrappedDownload({ items, index, name, year, logo }: { items: Slide[]; i
     if (!files) return;
     setVideo({ state: "busy", pct: 0 });
     try {
-      const file = await buildWrappedVideo(files.images.map((image, n) => ({ image, tone: items[n].tone })), (f) => alive.current && setVideo({ state: "busy", pct: Math.round(f * 100) }), () => !alive.current);
+      const file = await buildWrappedVideo(files.images.map((image, n) => ({ image, tone: items[n]?.tone })), (f) => alive.current && setVideo({ state: "busy", pct: Math.round(f * 100) }), () => !alive.current);
       if (!alive.current) return;
       if (!file) { setVideo({ state: "idle", pct: 0 }); toast.error("Deze browser kan geen video maken. Probeer het in Chrome, Edge of Safari."); return; }
       setVideo({ state: "ready", pct: 100, file });
@@ -194,7 +194,7 @@ function WrappedDownload({ items, index, name, year, logo }: { items: Slide[]; i
         </Button>
       ) : files && (
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button variant="outline" onClick={() => deliverImage(files.images[index], `${base}-${String(index + 1).padStart(2, "0")}.png`)}><Download aria-hidden />Deze dia</Button>
+          <Button variant="outline" onClick={() => deliverImage(files.images[index]!, `${base}-${String(index + 1).padStart(2, "0")}.png`)}><Download aria-hidden />Deze dia</Button>
           <Button variant="outline" onClick={() => downloadBlob(files.zip, `${base}.zip`)}><Download aria-hidden />Alle {items.length} dia's (zip)</Button>
           {video.state === "ready" && video.file
             ? <Button className="sm:col-span-2" onClick={() => deliverVideo(video.file!, `${base}.mp4`)}><Download aria-hidden />Video downloaden</Button>
@@ -236,7 +236,7 @@ function Story({ items, name, year, logo }: { items: Slide[]; name: string; year
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [go]);
-  const s = items[i];
+  const s = items[i]!; // i always points at an existing slide
   return (
     <div className="mx-auto flex w-full max-w-[420px] flex-col gap-3">
       <section aria-roledescription="carousel" aria-label="Wrapped" data-tone={s.tone} className="wrapped-stage relative flex h-[min(calc(100dvh-17rem),720px)] min-h-[420px] md:h-[min(calc(100dvh-13rem),720px)] flex-col overflow-hidden rounded-lg transition-colors duration-300">
@@ -249,8 +249,8 @@ function Story({ items, name, year, logo }: { items: Slide[]; name: string; year
         </div>
         <div className="px-7 pt-1"><Brand logo={logo} name={name} tone={s.tone} /></div>
         <div key={s.key} aria-live="polite" className="wrapped-in flex min-h-0 flex-1 flex-col items-start justify-center gap-5 px-7 pb-6 pt-3">{s.body}</div>
-        <button type="button" aria-label="Vorige" onClick={() => go(-1)} className="absolute inset-y-8 left-0 w-1/3 focus-visible:outline-none" tabIndex={-1} />
-        <button type="button" aria-label="Volgende" onClick={() => go(1)} className="absolute inset-y-8 right-0 w-2/3 focus-visible:outline-none" tabIndex={-1} />
+        <button type="button" aria-label="Vorige" onClick={() => go(-1)} className="absolute inset-y-8 left-0 w-1/3 focus-visible:outline-hidden" tabIndex={-1} />
+        <button type="button" aria-label="Volgende" onClick={() => go(1)} className="absolute inset-y-8 right-0 w-2/3 focus-visible:outline-hidden" tabIndex={-1} />
       </section>
       <div className="flex items-center justify-between gap-2">
         <Button variant="outline" size="icon" onClick={() => go(-1)} disabled={i === 0} aria-label="Vorige dia"><ChevronLeft /></Button>

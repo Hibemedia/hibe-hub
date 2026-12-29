@@ -3,7 +3,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { privateFileUrls } from "@/hooks/useStorageBlobUrl";
 import { MetricoolService } from "@/integrations/Metricool.service";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useClient, ClientRow } from "@/context/ClientContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,7 +37,7 @@ export default function Klanten() {
   const toggleArchive = async (c: ClientRow) => {
     const archived_at = c.archived_at ? null : new Date().toISOString();
     const { error } = await supabase.from("clients").update({ archived_at } as any).eq("id", c.id);
-    if (error) return toast.error("Opslaan mislukt: " + error.message);
+    if (error) { toast.error("Opslaan mislukt: " + error.message); return; }
     toast.success(archived_at ? `${c.name} gearchiveerd` : `${c.name} teruggezet`);
     await refreshClients();
   };
@@ -80,11 +80,11 @@ export default function Klanten() {
     if (!editing) return;
     const name = (editing.name ?? "").trim();
     const blog = editing.metricool_blog_id ?? null;
-    if (!name) return toast.error("Vul een naam in");
+    if (!name) { toast.error("Vul een naam in"); return; }
     const videoOnly = !!editing.video_only;
-    if (!blog && !videoOnly) return toast.error("Kies een Metricool-merk");
+    if (!blog && !videoOnly) { toast.error("Kies een Metricool-merk"); return; }
     const dup = blog ? allClients.find((c) => c.metricool_blog_id === blog && c.id !== editing.id) : undefined;
-    if (dup) return toast.error(`Dit Metricool-merk hoort al bij "${dup.name}"`);
+    if (dup) { toast.error(`Dit Metricool-merk hoort al bij "${dup.name}"`); return; }
     setBusy(true);
     try {
       const payload = { name, monthly_video_target: (editing as any).monthly_video_target === "" || (editing as any).monthly_video_target == null ? null : Math.max(0, Number((editing as any).monthly_video_target)), video_only: videoOnly, metricool_blog_id: blog, tiktok_handle: (editing.tiktok_handle ?? "").replace(/^@/, "").trim() || null, capcut_style: ((editing as any).capcut_style ?? "").trim() || null } as any;
@@ -143,7 +143,7 @@ export default function Klanten() {
               const group = clientGroupName(c.name);
               const grouped = allClients.filter(x => clientGroupName(x.name) === group).length > 1;
               return (<Fragment key={c.id}>
-                {grouped && (index === 0 || clientGroupName(clients[index - 1].name) !== group) && <TableRow key={`group-${group}`}><TableCell colSpan={5} className="bg-muted text-sm font-semibold">{group} <span className="text-xs font-normal text-muted-foreground">· kanalen</span></TableCell></TableRow>}
+                {grouped && (index === 0 || clientGroupName(clients[index - 1]?.name ?? "") !== group) && <TableRow key={`group-${group}`}><TableCell colSpan={5} className="bg-muted text-sm font-semibold">{group} <span className="text-xs font-normal text-muted-foreground">· kanalen</span></TableCell></TableRow>}
                 <TableRow key={c.id} className={c.archived_at ? "opacity-60" : undefined}>
                   <TableCell><div className="flex items-center gap-3">
                     {c.logo_url && logos[c.logo_url] ? <img src={logos[c.logo_url]} alt="" className="h-8 w-8 rounded object-cover" /> : <div className="h-8 w-8 rounded bg-muted" />}

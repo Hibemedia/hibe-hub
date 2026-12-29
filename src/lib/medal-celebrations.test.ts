@@ -1,5 +1,4 @@
-// @ts-ignore bun types are not installed in the app tsconfig
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { almostThereRemaining, canCelebrate, celebrationKey, medalMaterial } from "./medal-celebrations";
 import { computeMedals } from "./medals";
 
@@ -31,13 +30,13 @@ describe("medal celebrations", () => {
   });
   test("only uncelebrated achieved levels or maxed levels get the prominent action", () => {
     const medals = computeMedals([], [{ network: "ig", date: "2026-10-14", followers: 50_000, views: 10_000_000, posts: 0 }]);
-    expect(canCelebrate(medals[0], false)).toBe(false);
-    expect(canCelebrate(medals[1], false)).toBe(true);
-    expect(canCelebrate(medals[1], true)).toBe(false);
-    expect(canCelebrate(medals[2], true)).toBe(true);
+    expect(canCelebrate(medals[0]!, false)).toBe(false);
+    expect(canCelebrate(medals[1]!, false)).toBe(true);
+    expect(canCelebrate(medals[1]!, true)).toBe(false);
+    expect(canCelebrate(medals[2]!, true)).toBe(true);
   });
   test("celebration acknowledgement stays separate by client and level", () => {
-    const m = computeMedals([], [{ network: "ig", date: "2026-10-14", followers: 50_000, views: 0, posts: 0 }])[1];
+    const m = computeMedals([], [{ network: "ig", date: "2026-10-14", followers: 50_000, views: 0, posts: 0 }])[1]!;
     expect(celebrationKey("a", m)).not.toBe(celebrationKey("b", m));
     expect(celebrationKey("a", m)).not.toBe(celebrationKey("a", { ...m, reached: 100_000 }));
   });

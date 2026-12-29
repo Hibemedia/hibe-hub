@@ -1,5 +1,4 @@
-// @ts-ignore Bun supplies the test runtime in this project.
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { selectedZipVideos, uniqueVideoZipNames } from "./videoZip";
 
 describe("ZIP-download van geselecteerde video's", () => {

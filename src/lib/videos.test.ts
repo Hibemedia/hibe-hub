@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { clientSees, clientWaiting, clientVersion, clientApprovalBatch } from "./videos";
 import { VIDEO_STATUSES, VIDEO_STATUS_LABEL, clientsReadyToSend, isClientVisible, hibeNext, fmtTime, fmtStamp, clientArchive, missingFeedbackEditors, capcutEditorOf } from "./videos";
 
@@ -200,7 +199,7 @@ describe("Media menu order", () => {
     expect(active(stepUrl("feedback"))).toEqual(["Feedback verwerken"]);
     expect(active(stepUrl("feedback"), "?soort=capcut")).toEqual(["Feedback verwerken"]);
     expect(feedbackUrl("capcut")).toContain("soort=capcut");
-    expect(active(internalUrl("capcut").split("?")[0], "?soort=capcut")).toEqual(["Interne controle"]);
+    expect(active(internalUrl("capcut")!.split("?")[0]!, "?soort=capcut")).toEqual(["Interne controle"]);
     expect(internalUrl("edit")).toBe(stepUrl("internal_review"));
     expect(active(stepUrl("scheduled"))).toEqual(["Goedgekeurd / Ingepland"]);
   });

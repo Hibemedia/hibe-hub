@@ -2,7 +2,7 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { Tag } from "@/components/ui/tag";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UserAvatar } from "@/components/UserAvatar";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Lock, PanelLeftClose, PanelLeftOpen, Download, Upload, Undo2, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,7 +86,7 @@ export default function HibeReview() {
   const send = async () => {
     if (!text.trim() || !version || !item) return;
     const { error } = await db.from("video_comments").insert({ kind: about ?? defaultAbout, item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? 0) * 100) / 100, text: text.trim(), internal: tab === "internal" });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setText(""); setStamp(null); await autoFeedback(); reload();
   };
   /** Feedback written during the internal check puts the video in Feedback verwerken right away; the reviewer stays here to add more. */
@@ -108,7 +108,7 @@ export default function HibeReview() {
     if (!item || editorSaving) return;
     if (item.status === "feedback" && to !== "feedback") return;
     if (to === "approved_client" && !window.confirm(`Heeft de klant akkoord gegeven op “${item.title}”? Je keurt deze video namens de klant goed.`)) return;
-    if (to === "feedback" && !feedbackEditorId && item.status !== "client_review") return toast.error(kind === "capcut" ? "Kies eerst wie de CapCut-feedback verwerkt" : "Kies eerst een editor bij deze video");
+    if (to === "feedback" && !feedbackEditorId && item.status !== "client_review") { toast.error(kind === "capcut" ? "Kies eerst wie de CapCut-feedback verwerkt" : "Kies eerst een editor bij deze video"); return; }
     setBusy(true);
     try {
       await setVideoStatus(item.id, to);

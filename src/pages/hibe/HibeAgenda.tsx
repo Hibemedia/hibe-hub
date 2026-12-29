@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Plus, Trash2, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -69,7 +69,7 @@ export default function HibeAgenda({ momentsOnly = false }: { momentsOnly?: bool
   const [weekRef, setWeekRef] = useState(now);
   const grid = useMemo(() => monthGrid(cursor.y, cursor.m), [cursor]);
   const week = useMemo(() => workWeek(weekRef), [weekRef]);
-  const from = view === "week" ? ymd(week[0]) : ymd(grid[0]), to = view === "week" ? ymd(week[4]) : ymd(grid[41]);
+  const from = view === "week" ? ymd(week[0]!) : ymd(grid[0]!), to = view === "week" ? ymd(week[4]!) : ymd(grid[41]!); // fixed-size week and month grids
   const { data, isLoading, error: agendaError } = useAgenda(from, to, momentsOnly);
   const { data: team = [] } = useTeamMembers();
   const { clients, isAdmin } = useClient();
@@ -148,12 +148,12 @@ export default function HibeAgenda({ momentsOnly = false }: { momentsOnly?: bool
       catch (e: any) { toast.error(e.message ?? "Opslaan mislukt"); } finally { setSaving(false); }
       return;
     }
-    if (!form.title.trim()) return toast.error("Geef een titel op");
-    if (form.end_date < form.start_date) return toast.error("Einddatum ligt voor de begindatum");
+    if (!form.title.trim()) { toast.error("Geef een titel op"); return; }
+    if (form.end_date < form.start_date) { toast.error("Einddatum ligt voor de begindatum"); return; }
     setSaving(true);
     try {
       if (form.kind === "shoot") {
-        if (!form.client_id) return toast.error("Kies een klant");
+        if (!form.client_id) { toast.error("Kies een klant"); return; }
         const { data: ins, error } = await db.from("content_moments").insert(shootRow({ title: form.title, client_id: form.client_id, date: form.start_date, start_time: form.start_time, location: form.location, notes: form.notes }, me)).select("id").single();
         if (error) throw error;
         const mid = (ins as any).id as string;
@@ -188,14 +188,14 @@ export default function HibeAgenda({ momentsOnly = false }: { momentsOnly?: bool
   const remove = async () => {
     if (!form?.id) return;
     const { error } = await db.from("calendar_events").delete().eq("id", form.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setForm(null); qc.invalidateQueries({ queryKey: ["agenda"] });
   };
 
   const today = ymd(now);
   const title = new Date(cursor.y, cursor.m, 1).toLocaleDateString("nl-NL", { month: "long", year: "numeric" });
   const shiftWeek = (d: number) => setWeekRef((w) => new Date(w.getFullYear(), w.getMonth(), w.getDate() + d * 7));
-  const weekTitle = `${week[0].toLocaleDateString("nl-NL", { day: "numeric", month: "short" })} – ${week[4].toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })}`;
+  const weekTitle = `${week[0]!.toLocaleDateString("nl-NL", { day: "numeric", month: "short" })} – ${week[4]!.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })}`;
   const people = visibleTeam.map((t) => t.id);
   const unassigned = entries.filter((e) => e.kind === "edit" && e.people.length === 0);
   const shift = (d: number) => setCursor((c) => { const x = new Date(c.y, c.m + d, 1); return { y: x.getFullYear(), m: x.getMonth() }; });

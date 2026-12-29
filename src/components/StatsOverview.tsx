@@ -20,7 +20,7 @@ export function EmptyState({ text = "Nog geen data", action }: { text?: string; 
   return <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-muted-foreground"><p>{text}</p>{action}</div>;
 }
 
-export function Section({ title, aside, children, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Section({ title, aside, children, className }: { title: string; aside?: React.ReactNode | undefined; children: React.ReactNode; className?: string | undefined }) {
   return (
     <section className={cn("min-w-0 rounded-lg bg-card p-5 md:p-7", className)}>
       <header className="mb-5 flex items-center justify-between gap-3">
@@ -76,12 +76,12 @@ export function DailyChart({ stats, range }: { stats: DailyStat[]; range: Range 
     for (const r of stats) {
       if (range.start && r.date < range.start) continue;
       const e = map.get(r.date) ?? { date: r.date, views: 0, interactions: 0 };
-      e.views = Number(e.views) + (r.views ?? 0);
-      e.interactions = Number(e.interactions) + (r.interactions ?? 0);
+      e["views"] = Number(e["views"]) + (r.views ?? 0);
+      e["interactions"] = Number(e["interactions"]) + (r.interactions ?? 0);
       e[r.network] = Number(e[r.network] ?? 0) + (r.views ?? 0);
       map.set(r.date, e);
     }
-    return Array.from(map.values()).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    return Array.from(map.values()).sort((a, b) => String(a["date"]).localeCompare(String(b["date"])));
   }, [stats, range]);
   const short = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
   const lines = mode === "total"

@@ -1,5 +1,4 @@
-// @ts-ignore project tests run with Bun
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { passwordLinkTarget, verifyPasswordLink } from "./passwordRecovery";
 
 const url = (path: string) => new URL(path, "https://hibespace.com");

@@ -1,0 +1,136 @@
+{
+ "functions": [
+  {
+   "name": "agenda-ics",
+   "classification": "custom response",
+   "signal": "returns text/calendar from a token URL that phone calendar apps subscribe to (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "assign-edit-editor",
+   "classification": "internal-only",
+   "signal": "called from src/pages/hibe/HibeEdits.tsx; supabase/functions/AGENTS.md pins handovers to this function and it shares the managed email registry in _shared with notify-feedback; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "assign-feedback-editor",
+   "classification": "internal-only",
+   "signal": "called from src/components/videos/FeedbackEditor.tsx; same pinned handover rule and shared managed email registry; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "assign-task",
+   "classification": "internal-only",
+   "signal": "called from src/components/TaskDialog.tsx; same pinned handover rule and shared managed email registry; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "verifies a webhook signature from the auth system; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "contact-requests-proxy",
+   "classification": "internal-only",
+   "signal": "called from src/pages/hibe/HibeAanvragen.tsx; supabase/functions/AGENTS.md pins Aanvragen to this proxy; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "deleteUser",
+   "classification": "internal-only",
+   "signal": "called from src/pages/GebruikersBeheer.tsx and src/context/AuthContext.jsx; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "hibby",
+   "classification": "cron target",
+   "signal": "managed schedule posts the Monday overview (cron-auth, drizzle/migrations/0036_migration.sql); also called from src",
+   "outcome": "left"
+  },
+  {
+   "name": "invite-link",
+   "classification": "internal-only",
+   "signal": "called from src/pages/InviteLink.tsx and InviteLinkDialog.tsx; public token endpoint pinned in supabase/functions/AGENTS.md; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "inviteUser",
+   "classification": "internal-only",
+   "signal": "called from src/pages/GebruikersBeheer.tsx and src/context/AuthContext.jsx; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "metricool-proxy",
+   "classification": "internal-only",
+   "signal": "called from src; root AGENTS.md rule: frontend calls Metricool only via supabase.functions.invoke('metricool-proxy'); keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "metricool-sync",
+   "classification": "cron target",
+   "signal": "managed schedule at two UTC times (cron-auth) plus EdgeRuntime.waitUntil background work; also called from src",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-feedback",
+   "classification": "cron target",
+   "signal": "called by the video_items_notify_feedback Postgres trigger through pg_net (NOTIFY_FEEDBACK_SECRET); no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "preview-transactional-email",
+   "classification": "unknown",
+   "signal": "no src call sites; used by the managed email preview",
+   "outcome": "left"
+  },
+  {
+   "name": "r2-video",
+   "classification": "internal-only",
+   "signal": "called from src/lib/r2Upload.ts; root AGENTS.md rule pins video uploads to the r2-video function; referenced by video-ai-check and video-caption; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "script-ideas",
+   "classification": "internal-only",
+   "signal": "called from src/components/ScriptIdeas.tsx; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "socials-proxy",
+   "classification": "internal-only",
+   "signal": "called from src/lib/socials.ts; root AGENTS.md rule pins the checklist to the admin-only socials-proxy function; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "split-scripts",
+   "classification": "internal-only",
+   "signal": "called from src/components/ScriptPdfImport.tsx; keeps its fixed URL because the phone app this upgrade prepares for calls the backend by that URL",
+   "outcome": "left"
+  },
+  {
+   "name": "video-ai-check",
+   "classification": "Deno-only dependency",
+   "signal": "background run through EdgeRuntime.waitUntil with memory limits tuned to the edge runtime; also called from src",
+   "outcome": "left"
+  },
+  {
+   "name": "video-caption",
+   "classification": "Deno-only dependency",
+   "signal": "background run through EdgeRuntime.waitUntil with memory limits tuned to the edge runtime; also called from src",
+   "outcome": "left"
+  },
+  {
+   "name": "video-trash-cleanup",
+   "classification": "cron target",
+   "signal": "scheduled clean-up guarded by cron-auth; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "website-requests",
+   "classification": "unknown",
+   "signal": "external caller authenticates with x-hibe-api-key; no src call sites",
+   "outcome": "left"
+  }
+ ]
+}

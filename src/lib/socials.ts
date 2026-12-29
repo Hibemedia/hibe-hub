@@ -13,7 +13,7 @@ export const STATUSES: { key: PostStatus; symbol: string; label: string }[] = [
   { key: "scheduled", symbol: "X", label: WORKFLOW.scheduled.label },
 ];
 export const WEEKLY: PostStatus[] = ["in_progress", "internal_check", "client_check", "to_post", "scheduled"];
-export const statusOf = (k: string) => STATUSES.find((s) => s.key === k) ?? STATUSES[0];
+export const statusOf = (k: string) => STATUSES.find((s) => s.key === k) ?? STATUSES[0]!;
 export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** Monday of the week containing d (local date). */
 export const mondayOf = (d: Date) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
@@ -34,7 +34,7 @@ export function monthWeeks(d: Date): WeekBand[] {
   const m = mondayOf(first);
   while (ymd(m) <= ymd(last)) {
     const dates = weekDates(m);
-    out.push({ start: dates[0], end: dates[6], dates });
+    out.push({ start: dates[0]!, end: dates[6]!, dates }); // a week always has seven dates
     m.setDate(m.getDate() + 7);
   }
   return out;
@@ -131,7 +131,7 @@ export const cellCls = (s: PostStatus) =>
 
 /** Click cycles a cell to the next status in this order. */
 export const STATUS_CYCLE: PostStatus[] = ["none", "to_post", "internal_check", "client_check", "in_progress", "to_schedule", "scheduled"];
-export const nextStatus = (cur: PostStatus): PostStatus => STATUS_CYCLE[(STATUS_CYCLE.indexOf(cur) + 1) % STATUS_CYCLE.length];
+export const nextStatus = (cur: PostStatus): PostStatus => STATUS_CYCLE[(STATUS_CYCLE.indexOf(cur) + 1) % STATUS_CYCLE.length]!;
 
 /** A linked checklist cell follows the status of its video in Video's. */
 export const videoToPostStatus = (s: string): PostStatus =>
@@ -291,13 +291,13 @@ export function moveDraft<T>(list: T[], index: number, dir: -1 | 1): T[] {
   const to = index + dir;
   if (index < 0 || index >= list.length || to < 0 || to >= list.length) return list;
   const out = [...list];
-  [out[index], out[to]] = [out[to], out[index]];
+  [out[index], out[to]] = [out[to]!, out[index]!];
   return out;
 }
 
 /** Live call to the HIBE Review Hub checklist through the server-side proxy. */
 export async function callSocials<T>(body: unknown): Promise<T> {
-  const { data, error } = await supabase.functions.invoke("socials-proxy", { body });
+  const { data, error } = await supabase.functions.invoke("socials-proxy", { body: body as Record<string, unknown> });
   if (error) {
     // Pass on the readable reason the proxy gave (e.g. why a client cannot be removed).
     let reason: unknown;

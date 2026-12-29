@@ -1,10 +1,11 @@
+import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ViewAsProvider } from "@/context/ViewAs";
 import { useLogoUrls, ClientLogo } from "@/hooks/useLogoUrl";
-import { Navigate, Outlet, useParams } from "react-router-dom";
+import { Navigate, Outlet, useParams } from "@/lib/router-compat";
 import { useClient } from "@/context/ClientContext";
 import { AppSidebar } from "@/components/AppSidebar";
 import { FrameTopBar, ClientScopeBar } from "@/components/TopBar";
@@ -102,7 +103,7 @@ export function ViewAsEnv() {
 }
 
 /** Video-only clients (HIBE doesn't post for them) see these pages locked: a preview of what a larger package offers. */
-export function FullClientOnly({ feature, children }: { feature: LockedKey; children: JSX.Element }) {
+export function FullClientOnly({ feature, children }: { feature: LockedKey; children: ReactElement }) {
   const { client } = useClient();
   if (client?.video_only) return <LockedFeature feature={feature} />;
   return children;

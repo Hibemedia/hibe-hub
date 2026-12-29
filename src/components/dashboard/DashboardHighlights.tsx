@@ -1,6 +1,6 @@
 import { Tag } from "@/components/ui/tag";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, CalendarDays, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +13,7 @@ import { CONTENT_MOMENT_PHOTOS, DEFAULT_CONTENT_MOMENT_PHOTO } from "@/lib/conte
 
 type ReviewItem = { id: string; title: string; client_id: string };
 
-function ClientImage({ url, className }: { url?: string; className?: string }) {
+function ClientImage({ url, className }: { url?: string | undefined; className?: string | undefined }) {
   const [failed, setFailed] = useState(false);
   return url && !failed ? <img src={url} alt="" className={className} onError={() => setFailed(true)} /> : null;
 }

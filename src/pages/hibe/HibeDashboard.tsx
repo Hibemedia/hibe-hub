@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, ArrowUpDown, ClipboardCheck, Hourglass, MessageSquare, Plus, Upload, Scissors, CalendarPlus, UserX, MessagesSquare, ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -125,19 +125,19 @@ function ViewsChart({ data, names }: { data: NonNullable<ReturnType<typeof useHi
     for (const r of data.stats) {
       if ((data.range.start && r.date < data.range.start) || r.date > data.range.end) continue;
       const e = map.get(r.date) ?? { date: r.date, total: 0 };
-      e.total = Number(e.total) + (r.views ?? 0);
+      e["total"] = Number(e["total"]) + (r.views ?? 0);
       const k = top.includes(r.client_id) ? r.client_id : "other";
       e[k] = Number(e[k] ?? 0) + (r.views ?? 0);
       map.set(r.date, e);
     }
-    return { daily: [...map.values()].sort((a, b) => String(a.date).localeCompare(String(b.date))), top };
+    return { daily: [...map.values()].sort((a, b) => String(a["date"]).localeCompare(String(b["date"]))), top };
   }, [data]);
   const color = (i: number) => `hsl(var(--series-${Math.min(i + 1, 7)}))`;
   const lines = mode === "total" ? [{ key: "total", name: "Alle klanten", color: "hsl(var(--foreground))" }] : [...top.map((id, i) => ({ key: id, name: names[id] ?? "Klant", color: color(i) })), { key: "other", name: "Overige klanten", color: color(6) }];
   const short = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
   return <div className="min-w-0" aria-label="Weergavegrafiek"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Weergaven</h3><SegmentedControl label="Grafiekweergave" value={mode} onChange={(value) => { if (value === "total" || value === "client") setMode(value); }} options={[{ value: "total", label: "Totaal" }, { value: "client", label: "Per klant" }]} /></div>
     {mode === "client" && <div className="mb-3 flex flex-wrap gap-3 text-xs text-muted-foreground">{lines.map((l) => <span key={l.key}>{l.name}</span>)}</div>}
-    {daily.length === 0 ? <p className="text-sm text-muted-foreground">Geen cijfers in deze periode.</p> : <div className="h-64" data-last-day={daily[daily.length - 1]?.date}><ResponsiveContainer width="100%" height="100%"><LineChart data={daily} margin={{ left: -12, right: 4, top: 4 }}>
+    {daily.length === 0 ? <p className="text-sm text-muted-foreground">Geen cijfers in deze periode.</p> : <div className="h-64" data-last-day={daily[daily.length - 1]?.["date"]}><ResponsiveContainer width="100%" height="100%"><LineChart data={daily} margin={{ left: -12, right: 4, top: 4 }}>
       <CartesianGrid vertical={false} stroke="hsl(var(--border))" /><XAxis dataKey="date" tickFormatter={short} fontSize={11} tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" minTickGap={24} /><YAxis fontSize={11} tickLine={false} axisLine={false} stroke="hsl(var(--muted-foreground))" tickFormatter={(v) => formatNumber(v)} /><Tooltip labelFormatter={(d) => short(String(d))} formatter={(v: number) => formatNumber(v)} />{lines.map((l) => <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color} strokeWidth={2} dot={false} />)}
     </LineChart></ResponsiveContainer></div>}
   </div>;
@@ -153,7 +153,7 @@ function Ranking({ rows }: { rows: ClientSummary[] }) {
   const val = (x: typeof list[number]) => sort.k === "name" ? x.c.name.toLowerCase() : x.s?.[sort.k] ?? -Infinity;
   list.sort((a, b) => { const A = val(a), B = val(b); const r = A < B ? -1 : A > B ? 1 : 0; return sort.desc ? -r : r; });
   const th = (k: SortKey, label: string) => <th key={k} className={cn("py-2 font-normal", k !== "name" && "text-right")} aria-sort={sort.k === k ? (sort.desc ? "descending" : "ascending") : "none"}><Button variant="ghost" size="sm" onClick={() => setSort({ k, desc: sort.k === k ? !sort.desc : k !== "name" })} className="px-1 text-xs">{label}<ArrowUpDown /></Button></th>;
-  return <section className="min-w-0 border-t border-border pt-4" aria-label="Ranglijst klanten"><h2 className="mb-3 text-lg font-semibold">Ranglijst klanten</h2><div className="overflow-x-auto"><table className="w-full min-w-[660px] text-sm tabular"><thead><tr className="text-left text-xs text-muted-foreground">{th("name", "Klant")}{th("views", "Weergaven")}{th("viewsChange", "Groei")}{th("followers", "Volgers")}{th("posts", "Gepubliceerde posts")}</tr></thead><tbody>{list.map(({ c, s }) => <tr key={c.id} tabIndex={0} aria-label={`Prestaties van ${c.name}`} onClick={() => nav(`/hibe/klant/${c.id}/performance`)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nav(`/hibe/klant/${c.id}/performance`); } }} className="cursor-pointer border-t border-border transition-colors hover:bg-popover focus-visible:bg-popover focus-visible:outline-none">
+  return <section className="min-w-0 border-t border-border pt-4" aria-label="Ranglijst klanten"><h2 className="mb-3 text-lg font-semibold">Ranglijst klanten</h2><div className="overflow-x-auto"><table className="w-full min-w-[660px] text-sm tabular"><thead><tr className="text-left text-xs text-muted-foreground">{th("name", "Klant")}{th("views", "Weergaven")}{th("viewsChange", "Groei")}{th("followers", "Volgers")}{th("posts", "Gepubliceerde posts")}</tr></thead><tbody>{list.map(({ c, s }) => <tr key={c.id} tabIndex={0} aria-label={`Prestaties van ${c.name}`} onClick={() => nav(`/hibe/klant/${c.id}/performance`)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nav(`/hibe/klant/${c.id}/performance`); } }} className="cursor-pointer border-t border-border transition-colors hover:bg-popover focus-visible:bg-popover focus-visible:outline-hidden">
     <td className="py-3"><Link to={`/hibe/klant/${c.id}/performance`} className="flex min-w-0 items-center gap-2 !no-underline"><ClientLogo url={c.logo_url ? logos[c.logo_url] : null} name={c.name} size={28} /><span className="max-w-64 break-words font-medium">{c.name}</span></Link></td><td className="py-3 text-right">{formatNumber(s?.views ?? null)}</td><td className="py-3 text-right">{s?.viewsChange == null ? "—" : isNewGrowth(s.viewsChange) ? <Tag variant="success">nieuw</Tag> : <Change value={s.viewsChange} />}</td><td className="py-3 text-right">{formatNumber(s?.followers ?? null)}</td><td className="py-3 text-right">{formatNumber(s?.posts ?? null)}</td>
   </tr>)}</tbody></table></div></section>;
 }

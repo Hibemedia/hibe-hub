@@ -2,7 +2,7 @@ import hibeLogoUrl from "@/assets/hibe-logo.png";
 const hibeLogo = { url: hibeLogoUrl };
 import { useState } from "react";
 import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, Lock, Gift, Inbox, type LucideIcon } from "lucide-react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "@/lib/router-compat";
 import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MEDIA_NAV, MediaNavItem, isMediaActive, mediaLeaves } from "@/lib/mediaNav";
@@ -21,7 +21,7 @@ import { User } from "lucide-react";
 import { LOCKED_URLS } from "@/components/LockedFeature";
 import { wrappedYear } from "@/lib/wrapped";
 
-type Item = { title: string; url: string; icon: LucideIcon; prefix?: string; locked?: boolean };
+type Item = { title: string; url: string; icon: LucideIcon; prefix?: string | undefined; locked?: boolean | undefined };
 export const CLIENT_MENU: Item[] = [
   { title: "Home", url: "/", icon: Home },
   { title: "Video's", url: "/videos", icon: Film, prefix: "/videos/" },
@@ -67,8 +67,8 @@ export function useMediaCounts(enabled: boolean) {
         for (const v of (vers ?? []) as any[]) capcutIds.add(v.item_id);
       }
       const capcut = feedback.filter((id) => capcutIds.has(id)).length, internalCapcut = internal.filter((id) => capcutIds.has(id)).length;
-      c.feedback_capcut = capcut; c.feedback_edit = feedback.length - capcut;
-      c.internal_capcut = internalCapcut; c.internal_edit = internal.length - internalCapcut;
+      c["feedback_capcut"] = capcut; c["feedback_edit"] = feedback.length - capcut;
+      c["internal_capcut"] = internalCapcut; c["internal_edit"] = internal.length - internalCapcut;
       return c;
     },
   });
@@ -105,7 +105,7 @@ function MediaGroup({ item, collapsed }: { item: Item; collapsed: boolean }) {
         <NavLink to={item.url} end className={cn("flex h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 transition-colors", active ? "bg-lime/25 font-semibold" : "hover:bg-muted")}>
           <item.icon className={cn("h-5 w-5 shrink-0", active && "text-lime-strong")} strokeWidth={1.8} /><span className="truncate">{item.title}</span>
         </NavLink>
-        <button onClick={toggle} aria-label={open ? "Stappen inklappen" : "Stappen uitklappen"} aria-expanded={open} className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none"><ChevronDown className={cn("h-4 w-4 transition-transform", !open && "-rotate-90")} /></button>
+        <button onClick={toggle} aria-label={open ? "Stappen inklappen" : "Stappen uitklappen"} aria-expanded={open} className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-hidden"><ChevronDown className={cn("h-4 w-4 transition-transform", !open && "-rotate-90")} /></button>
       </div>
       {open && (
         <div className="mt-0.5 flex flex-col gap-0.5 pl-9">{MEDIA_NAV.map(leaf)}</div>
@@ -149,12 +149,12 @@ function useActive(item: Item) {
   return path === item.url || (!!item.prefix && path.startsWith(item.prefix));
 }
 
-function Badge({ n }: { n?: number }) {
+function Badge({ n }: { n?: number | undefined }) {
   if (!n) return null;
   return <span className="ml-auto min-w-5 rounded-full bg-lime px-1.5 text-center text-[11px] font-bold leading-5 text-lime-foreground tabular" aria-label={`${n} wachtend`}>{n}</span>;
 }
 
-function SideLink({ item, collapsed, badge }: { item: Item; collapsed: boolean; badge?: number }) {
+function SideLink({ item, collapsed, badge }: { item: Item; collapsed: boolean; badge?: number | undefined }) {
   const active = useActive(item);
   const link = (
     <NavLink to={item.url} end data-tour={item.url} aria-label={collapsed ? item.title : undefined}
@@ -234,7 +234,7 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
           {!collapsed && <Brand variant={variant} collapsed={false} />}
           <Tooltip>
             <TooltipTrigger asChild>
-              <button onClick={toggle} aria-label={collapsed ? "Menu uitklappen" : "Menu inklappen"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none">
+              <button onClick={toggle} aria-label={collapsed ? "Menu uitklappen" : "Menu inklappen"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-hidden">
                 {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
               </button>
             </TooltipTrigger>
@@ -273,7 +273,7 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
   );
 }
 
-function BottomLink({ item, badge }: { item: Item; badge?: number }) {
+function BottomLink({ item, badge }: { item: Item; badge?: number | undefined }) {
   const active = useActive(item);
   const short = item.title.replace("-checklist", "").replace(" & Archief", "").replace("Contentmomenten", "Momenten");
   return (

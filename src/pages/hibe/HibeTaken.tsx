@@ -3,7 +3,7 @@ import { Tag } from "@/components/ui/tag";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Check, Scissors, Play } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useClient } from "@/context/ClientContext";
 import { useTeamMembers } from "@/hooks/useChat";
@@ -53,7 +53,7 @@ export default function HibeTaken() {
 
   const toggle = async (t: Task) => {
     const { error } = await db.from("tasks").update({ done_at: t.done_at ? null : new Date().toISOString() }).eq("id", t.id);
-    if (error) return toast.error("Alleen degene met de taak of een beheerder kan hem afvinken");
+    if (error) { toast.error("Alleen degene met de taak of een beheerder kan hem afvinken"); return; }
     qc.invalidateQueries({ queryKey: ["tasks"] }); qc.invalidateQueries({ queryKey: ["agenda"] });
   };
 

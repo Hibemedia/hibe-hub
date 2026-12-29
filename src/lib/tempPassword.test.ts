@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { tempPassword } from "../../supabase/functions/invite-link/tempPassword";
 import { accountMessage, PORTAL_URL } from "./inviteLink";
 

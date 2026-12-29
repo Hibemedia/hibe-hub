@@ -1,8 +1,8 @@
-import { useMatch } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 /** Base path for client pages: "" in the client environment, "/hibe/klant/:id" inside HIBE, "/hibe/als/:id" when viewing as a client. */
 export function useBase() {
-  const m = useMatch("/hibe/klant/:id/*");
-  const v = useMatch("/hibe/als/:id/*");
-  return m ? `/hibe/klant/${m.params.id}` : v ? `/hibe/als/${v.params.id}` : "";
+  const { pathname } = useLocation();
+  const m = pathname.match(/^\/hibe\/(klant|als)\/([^/]+)/);
+  return m ? `/hibe/${m[1]}/${m[2]}` : "";
 }

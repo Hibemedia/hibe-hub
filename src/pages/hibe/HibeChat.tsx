@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UserAvatar } from "@/components/UserAvatar";
 import { HibbyAvatar } from "@/components/HibbyAvatar";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bell, Hash, ImagePlus, MoreHorizontal, Paperclip, FileText, Download, Plus, Send, Settings2, Users, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,11 +26,11 @@ const HIBBY: Member = { id: HIBBY_ID, name: "Hibby", avatar_url: null };
 const isInfo = (r: Room) => r.kind === "channel" && r.name === "Informatie";
 const ASKED = "hibe.chat.notifyAsked";
 
-function Avatar({ m, size = 32, thinking = false }: { m?: Member; size?: number; thinking?: boolean }) {
+function Avatar({ m, size = 32, thinking = false }: { m?: Member | undefined; size?: number | undefined; thinking?: boolean | undefined }) {
   if (m?.id === HIBBY_ID) return <HibbyAvatar size={size} thinking={thinking} />;
   return <UserAvatar userId={m?.id} name={m?.name ?? "?"} url={m?.avatar_url ?? null} size={size} />;
 }
-const Count = ({ n }: { n?: number }) => (n ? <span className="ml-auto min-w-5 rounded-full bg-lime px-1.5 text-center text-[11px] font-bold leading-5 text-lime-foreground tabular" aria-label={`${n} ongelezen`}>{n}</span> : null);
+const Count = ({ n }: { n?: number | undefined }) => (n ? <span className="ml-auto min-w-5 rounded-full bg-lime px-1.5 text-center text-[11px] font-bold leading-5 text-lime-foreground tabular" aria-label={`${n} ongelezen`}>{n}</span> : null);
 
 export default function HibeChat() {
   const me = ((UserAuth() as any)?.user?.id as string) ?? null;
@@ -48,7 +48,7 @@ export default function HibeChat() {
   const open = (id: string | null) => setParams(id ? { room: id } : {}, { replace: false });
 
   useEffect(() => { // desktop: open the first channel by default
-    if (!roomId && rooms.length && window.matchMedia("(min-width: 768px)").matches) open(rooms.find((r) => r.kind === "channel")?.id ?? rooms[0].id);
+    if (!roomId && rooms.length && window.matchMedia("(min-width: 768px)").matches) open(rooms.find((r) => r.kind === "channel")?.id ?? rooms[0]!.id);
   }, [rooms.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (roomId) sessionStorage.setItem("hibe.chat.room", roomId); else sessionStorage.removeItem("hibe.chat.room"); return () => sessionStorage.removeItem("hibe.chat.room"); }, [roomId]);
 
@@ -175,7 +175,7 @@ function Conversation({ room, me, team, title, others, onBack, onSettings, onRea
     } catch (e: any) { toast.error(e.message ?? "Versturen lukte niet"); }
     setSending(false);
   };
-  const pickImage = (f?: File | null) => { if (!f) return; const err = fileError(f); if (err) return toast.error(err); setImg(f); };
+  const pickImage = (f?: File | null) => { if (!f) return; const err = fileError(f); if (err) { toast.error(err); return; } setImg(f); };
   const remove = async (m: Message) => { const { error } = await db.from("chat_messages").delete().eq("id", m.id); if (error) toast.error(error.message); qc.invalidateQueries({ queryKey: ["chat-messages", room.id] }); };
 
   let lastDay = "";
@@ -236,7 +236,7 @@ function Conversation({ room, me, team, title, others, onBack, onSettings, onRea
             <Paperclip className="h-5 w-5" /><input type="file" className="hidden" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
           <Textarea ref={taRef} rows={1} value={text} onChange={(e) => setText(e.target.value)} aria-label="Bericht"
-            onKeyDown={(e) => { if (isSendKey(e.nativeEvent as any)) { e.preventDefault(); if (suggestions.length && q && handleOf(suggestions[0].name) !== q) pickMention(suggestions[0]); else send(); } }}
+            onKeyDown={(e) => { if (isSendKey(e.nativeEvent as any)) { e.preventDefault(); if (suggestions.length && q && suggestions[0] && handleOf(suggestions[0].name) !== q) pickMention(suggestions[0]); else send(); } }}
             onPaste={(e) => { const f = Array.from(e.clipboardData.files)[0]; if (f) { e.preventDefault(); pickImage(f); } }}
             placeholder={`Bericht aan ${title}`} className="max-h-40 min-h-10 resize-none" />
           <Button size="icon" aria-label="Versturen" disabled={(!text.trim() && !img) || sending} onClick={send}><Send className="h-4 w-4" /></Button>
@@ -324,7 +324,7 @@ function SettingsDialog({ room, team, me, onClose, onLeft }: { room: Room; team:
     const res = await Promise.all(ops);
     const err = res.find((r: any) => r.error);
     setBusy(false);
-    if (err) return toast.error((err as any).error.message);
+    if (err) { toast.error((err as any).error.message); return; }
     qc.invalidateQueries({ queryKey: ["chat-rooms"] }); toast.success("Opgeslagen"); onClose();
   };
   const leave = async () => { await db.from("chat_members").delete().eq("room_id", room.id).eq("user_id", me); qc.invalidateQueries({ queryKey: ["chat-rooms"] }); onClose(); onLeft(); };

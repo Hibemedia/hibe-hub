@@ -9,7 +9,7 @@ import { errorMessage } from "@/lib/functions";
 import { prepareAiVideo } from "@/lib/aiCopy";
 import { fmtStamp } from "@/lib/videos";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 type Caption = { label: string; text: string };

@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { uploadTarget, editorAfterUpload } from "../../supabase/functions/r2-video/target";
 
 describe("uploadTarget", () => {

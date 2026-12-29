@@ -122,7 +122,7 @@ export function MomentDialog({ m, allMoments = [], onClose, onEdit }: { m: Momen
 
   const setStatus = async (status: Status) => {
     const { error } = await supabase.from("content_moments").update({ status }).eq("id", m.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Status: ${STATUS[normalizeMomentStatus(status) as keyof typeof STATUS].toLowerCase()}`);
     qc.invalidateQueries({ queryKey: ["content-moments"] });
   };
@@ -130,7 +130,7 @@ export function MomentDialog({ m, allMoments = [], onClose, onEdit }: { m: Momen
   const status = momentStatus(m) as keyof typeof STATUS;
   const send = async () => {
     const { error } = await supabase.from("content_moment_comments").insert({ moment_id: m.id, text: text.trim() });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setText(""); refetch();
   };
 
@@ -202,7 +202,7 @@ export function EditDialog({ clientId, moment, onClose }: { clientId: string; mo
       ? await supabase.from("content_moments").update(row).eq("id", moment.id)
       : await supabase.from("content_moments").insert({ ...row, client_id: clientId, requested_by: user?.id });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(moment ? "Moment bijgewerkt" : isAdmin ? "Moment toegevoegd" : "Aanvraag verstuurd");
     qc.invalidateQueries({ queryKey: ["content-moments"] });
     onClose();

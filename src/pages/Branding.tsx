@@ -54,7 +54,7 @@ export default function Branding() {
   const open = async (f: LibFile) => {
     // Loaded with the signed-in session instead of a shareable link.
     const { data, error } = await supabase.storage.from("library").download(f.storage_path);
-    if (error || !data) return toast.error("Openen lukt niet");
+    if (error || !data) { toast.error("Openen lukt niet"); return; }
     setPreview({ f, url: URL.createObjectURL(data) });
   };
   const download = async (f: LibFile) => {
@@ -66,7 +66,7 @@ export default function Branding() {
     forgetPrivateFile("library", f.storage_path);
     qc.removeQueries({ queryKey: ["storage-blob", "library", f.storage_path] });
     const { error } = await supabase.from("library_files").delete().eq("id", f.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Bestand verwijderd");
     qc.invalidateQueries({ queryKey: ["library"] });
   };
@@ -179,13 +179,13 @@ function UploadDialog({ clientId, existing, onClose }: { clientId: string; exist
     setBusy(true);
     const path = `${clientId}/${category}/${file.name}`;
     const { error: upErr } = await supabase.storage.from("library").upload(path, file, { contentType: file.type || undefined });
-    if (upErr) { setBusy(false); return toast.error(/exist|duplicate/i.test(upErr.message) ? "Er bestaat al een bestand met deze naam" : upErr.message); }
+    if (upErr) { setBusy(false); { toast.error(/exist|duplicate/i.test(upErr.message) ? "Er bestaat al een bestand met deze naam" : upErr.message); return; } }
     const { error } = await supabase.from("library_files").insert({
       client_id: clientId, category, file_name: file.name, storage_path: path, description: description.trim() || null,
       mime_type: file.type || null, size_bytes: file.size, uploaded_by: user?.id,
     });
     setBusy(false);
-    if (error) { await supabase.storage.from("library").remove([path]); return toast.error(error.code === "23505" ? "Er bestaat al een bestand met deze naam" : error.message); }
+    if (error) { await supabase.storage.from("library").remove([path]); { toast.error(error.code === "23505" ? "Er bestaat al een bestand met deze naam" : error.message); return; } }
     toast.success("Bestand geüpload");
     qc.invalidateQueries({ queryKey: ["library"] });
     onClose();

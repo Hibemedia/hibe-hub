@@ -1,6 +1,5 @@
 // Run with: bun test src/lib/overview.test.ts
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { selectBestVideo, selectUpcomingMoments } from "./overview";
 import type { VideoRow } from "@/hooks/useClientStats";
 

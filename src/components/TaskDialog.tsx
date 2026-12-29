@@ -107,7 +107,7 @@ export function TaskDialog({ initial, onClose }: { initial: TaskForm | null; onC
   };
   const remove = async () => {
     const { error } = await db.from("tasks").delete().eq("id", form!.id);
-    if (error) return toast.error(error.message); done();
+    if (error) { toast.error(error.message); return; } done();
   };
   return (
     <Dialog open={!!form} onOpenChange={(o) => !o && onClose()}>

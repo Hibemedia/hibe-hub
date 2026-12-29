@@ -52,3 +52,4 @@
 - Edits page lists every active client (also without edits) whenever no editor/status/mine filter is set, each with its own add button — a new client must be able to get its first edit from the page.
 - Tenant safety: users.client_id/brandid change only via admins/server code (users_protect_tenant); definer tenant checks coalesce NULL to false.
 - has_role/is_beheerder/is_chat_member: no anon; last two answer only about the caller; a creator reaches a memberless room only via chat_room_claimable().
+- Stack: TanStack Start (src/routes); routing, styles and test rules in src/AGENTS.md.

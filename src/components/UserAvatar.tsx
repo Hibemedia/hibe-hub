@@ -26,7 +26,7 @@ export function useAvatarSrc(url: string | null | undefined) {
 }
 
 /** One avatar everywhere: photo, or initials in a fixed colour per person. Pass userId to look it up. */
-export function UserAvatar({ userId, name, url, size = 32, className }: { userId?: string | null; name?: string; url?: string | null; size?: number; className?: string }) {
+export function UserAvatar({ userId, name, url, size = 32, className }: { userId?: string | null | undefined; name?: string | undefined; url?: string | null | undefined; size?: number | undefined; className?: string | undefined }) {
   const { data: profiles } = useProfiles();
   const p = userId ? profiles?.[userId] : undefined;
   const label = name ?? p?.name ?? "?";

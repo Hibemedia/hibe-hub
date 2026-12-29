@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import { SOCIAL_QUERY_KEYS, deliveryWeeks, clientDraftsError, moveDraft, type ClientDraft, type DeliveredVideo } from "./socials";
 import { mondayOf, weekDates, monthWeeks, isoWeek, ymd, statusOf, socialPreviewRows, filterPickableVideos, filterPickableEdits, socialVideos, socialLinkStatus, autoWeekItems, type SClient, type Post, type Week, type SocialVideoLink } from "./socials";
@@ -33,7 +32,7 @@ describe("socials", () => {
     expect(allocation.get("2026-12-14")?.every((i) => i.sourceWeek === "2026-12-07")).toBe(true);
   });
   it("later deliveries use the remaining room, never count another client's videos", () => {
-    const other = { ...batch(1)[0], id: "other", client_id: "another" };
+    const other = { ...batch(1)[0]!, id: "other", client_id: "another" };
     const allocation = deliveryWeeks(deliveryClient, [...batch(7), ...batch(3, "2026-12-14"), other], hibe, []);
     expect(["2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"].map((ws) => allocation.get(ws)?.length)).toEqual([3, 3, 3, 1]);
   });
@@ -60,8 +59,8 @@ describe("socials", () => {
     const weeks: Week[] = [{ client_id: "glu", week_start: "2026-12-07", count: 7, items: null }];
     const allocation = deliveryWeeks(deliveryClient, [], [], weeks);
     const ds = weekDates(new Date("2026-12-14T00:00:00"));
-    const p = socialPreviewRows([deliveryClient], [], weeks, [], [], ds, ds[0], 6, [], (_, ws) => allocation.get(ws) ?? []);
-    expect([p.rows[0].done, p.rows[0].target]).toEqual([3, 3]);
+    const p = socialPreviewRows([deliveryClient], [], weeks, [], [], ds, ds[0]!, 6, [], (_, ws) => allocation.get(ws) ?? []);
+    expect([p.rows[0]!.done, p.rows[0]!.target]).toEqual([3, 3]);
   });
   it("Media mutations invalidate the automatic Afleveren data", async () => {
     const qc = new QueryClient();
@@ -87,7 +86,7 @@ describe("socials", () => {
   });
   it("monday of a sunday is the previous monday", () => expect(ymd(mondayOf(new Date(2026, 10, 15)))).toBe("2026-11-09"));
   it("monday of a monday is itself", () => expect(ymd(mondayOf(new Date(2026, 10, 9)))).toBe("2026-11-09"));
-  it("scheduled shows X", () => expect(statusOf("scheduled").symbol).toBe("X"));
+  it("scheduled shows X", () => expect(statusOf("scheduled")!.symbol).toBe("X"));
   it("weekDates runs Monday to Sunday", () => {
     const d = weekDates(new Date(2026, 10, 11));
     expect(d).toHaveLength(7);
@@ -103,16 +102,16 @@ describe("socials", () => {
   it("monthWeeks runs whole weeks, never a cut week", () => {
     const w = monthWeeks(new Date(2026, 10, 1)); // november 2026: 1st is a sunday, 30th a monday
     expect(w.map((x) => x.start)).toEqual(["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"]);
-    expect(w[0].dates[0]).toBe("2026-10-26");
-    expect(w[0].dates[6]).toBe("2026-11-01");
-    expect(w[w.length - 1].end).toBe("2026-12-06");
+    expect(w[0]!.dates[0]).toBe("2026-10-26");
+    expect(w[0]!.dates[6]).toBe("2026-11-01");
+    expect(w[w.length - 1]!.end).toBe("2026-12-06");
     expect(w.every((x) => x.dates.length === 7 && ymd(mondayOf(new Date(x.start + "T00:00:00"))) === x.start)).toBe(true);
   });
   it("monthWeeks keeps a month that starts and ends mid-week whole", () => {
     const w = monthWeeks(new Date(2026, 9, 1)); // oktober 2026: 1st thursday, 31st saturday
-    expect(w[0].start).toBe("2026-09-28");
-    expect(w[w.length - 1].end).toBe("2026-11-01");
-    expect(w.every((x) => x.dates[0] < x.dates[6])).toBe(true);
+    expect(w[0]!.start).toBe("2026-09-28");
+    expect(w[w.length - 1]!.end).toBe("2026-11-01");
+    expect(w.every((x) => x.dates[0]! < x.dates[6]!)).toBe(true);
   });
   it("isoWeek numbers weeks Monday-based and equal for the whole week", () => {
     expect(isoWeek(new Date(2026, 10, 9))).toBe(46);
@@ -129,40 +128,40 @@ describe("socials", () => {
 
   it("preview puts open clients first, caps the list and totals all clients", () => {
     const clients = [sc("a", "Appelboom"), sc("b", "Bloom"), sc("c", "Cedar", "weekly", 2)];
-    const posts = [post("a", D[0], "scheduled"), post("a", D[1], "to_post"), post("b", D[0], "scheduled"), post("b", D[1], "scheduled")];
-    const weeks: Week[] = [{ client_id: "c", week_start: D[0], count: 0, items: [
+    const posts = [post("a", D[0]!, "scheduled"), post("a", D[1]!, "to_post"), post("b", D[0]!, "scheduled"), post("b", D[1]!, "scheduled")];
+    const weeks: Week[] = [{ client_id: "c", week_start: D[0]!, count: 0, items: [
       { id: "1", title: "Reel 1", status: "scheduled", note: "" },
       { id: "2", title: "Reel 2", status: "in_progress", note: "" },
     ] }];
-    const r = socialPreviewRows(clients, posts, weeks, [], [], D, D[0], 2);
+    const r = socialPreviewRows(clients, posts, weeks, [], [], D, D[0]!, 2);
     expect(r.rows.map((x) => x.name)).toEqual(["Appelboom", "Cedar"]);
     expect(r.hidden).toBe(1);
     expect(r.done).toBe(4);
     expect(r.planned).toBe(6);
-    expect(r.rows[1].done).toBe(1);
-    expect(r.rows[1].target).toBe(2);
+    expect(r.rows[1]!.done).toBe(1);
+    expect(r.rows[1]!.target).toBe(2);
   });
 
   it("preview pads weekly slots to the target", () => {
     const clients = [sc("c", "Cedar", "weekly", 3)];
-    const weeks: Week[] = [{ client_id: "c", week_start: D[0], count: 0, items: [{ id: "1", title: "Reel 1", status: "scheduled", note: "" }] }];
-    const r = socialPreviewRows(clients, [], weeks, [], [], D, D[0], 6);
-    expect(r.rows[0].cells.map((x) => x.status)).toEqual(["scheduled", "none", "none"]);
-    expect(r.rows[0].done).toBe(1);
-    expect(r.rows[0].target).toBe(3);
-    expect(r.rows[0].open).toBe(true);
+    const weeks: Week[] = [{ client_id: "c", week_start: D[0]!, count: 0, items: [{ id: "1", title: "Reel 1", status: "scheduled", note: "" }] }];
+    const r = socialPreviewRows(clients, [], weeks, [], [], D, D[0]!, 6);
+    expect(r.rows[0]!.cells.map((x) => x.status)).toEqual(["scheduled", "none", "none"]);
+    expect(r.rows[0]!.done).toBe(1);
+    expect(r.rows[0]!.target).toBe(3);
+    expect(r.rows[0]!.open).toBe(true);
   });
 
   it("preview follows a linked video's status", () => {
     const clients = [sc("a", "Appelboom")];
-    const posts = [post("a", D[0], "scheduled")];
-    const links: SocialVideoLink[] = [{ id: "l1", social_client_id: "a", post_date: D[1], video_item_id: "v1" }];
-    const r = socialPreviewRows(clients, posts, [], links, [{ id: "v1", status: "scheduled" }], D, D[0], 6);
-    expect(r.rows[0].cells[1].status).toBe("scheduled");
-    expect(r.rows[0].cells[1].linked).toBe(true);
-    expect(r.rows[0].done).toBe(2);
-    expect(r.rows[0].target).toBe(2);
-    expect(r.rows[0].open).toBe(false);
+    const posts = [post("a", D[0]!, "scheduled")];
+    const links: SocialVideoLink[] = [{ id: "l1", social_client_id: "a", post_date: D[1]!, video_item_id: "v1" }];
+    const r = socialPreviewRows(clients, posts, [], links, [{ id: "v1", status: "scheduled" }], D, D[0]!, 6);
+    expect(r.rows[0]!.cells[1]!.status).toBe("scheduled");
+    expect(r.rows[0]!.cells[1]!.linked).toBe(true);
+    expect(r.rows[0]!.done).toBe(2);
+    expect(r.rows[0]!.target).toBe(2);
+    expect(r.rows[0]!.open).toBe(false);
   });
 
   const vid = (id: string, client_id: string, title: string, status = "approved_client") =>
@@ -175,15 +174,15 @@ describe("socials", () => {
     expect(filterPickableEdits(edits, "todo", names, "Appelboom").map((e) => e.id)).toEqual(["todo"]);
   });
   it("a planned unfinished edit counts as open montage, never as already scheduled", () => {
-    const links: SocialVideoLink[] = [{ id: "l", social_client_id: "a", post_date: D[0], video_item_id: null, edit_id: "e" }];
+    const links: SocialVideoLink[] = [{ id: "l", social_client_id: "a", post_date: D[0]!, video_item_id: null, edit_id: "e" }];
     const edits = [{ ...vid("e", "a", "Montage", "editing"), video_item_id: null }];
-    const r = socialPreviewRows([sc("a", "Appelboom")], [], [], links, [], D, D[0], 6, edits);
-    expect(r.rows[0].cells[0]).toEqual({ date: D[0], status: "in_progress", linked: true });
+    const r = socialPreviewRows([sc("a", "Appelboom")], [], [], links, [], D, D[0]!, 6, edits);
+    expect(r.rows[0]!.cells[0]).toEqual({ date: D[0], status: "in_progress", linked: true });
     expect(r.done).toBe(0);
     expect(r.planned).toBe(1);
   });
   it("after delivery the same reservation follows the delivered video", () => {
-    const link: SocialVideoLink = { id: "l", social_client_id: "a", post_date: D[0], video_item_id: "v", edit_id: null };
+    const link: SocialVideoLink = { id: "l", social_client_id: "a", post_date: D[0]!, video_item_id: "v", edit_id: null };
     expect(socialLinkStatus(link, [{ id: "v", status: "internal_review" }], [])).toBe("internal_check");
     expect(socialLinkStatus(link, [{ id: "v", status: "scheduled" }], [])).toBe("scheduled");
   });

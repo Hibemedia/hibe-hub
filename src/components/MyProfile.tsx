@@ -51,7 +51,7 @@ export function MyProfile({ saveRef }: { saveRef?: React.MutableRefObject<(() =>
   const pick = (file?: File) => {
     if (!file) return;
     const err = avatarFileError(file);
-    if (err) return toast.error(err);
+    if (err) { toast.error(err); return; }
     setSrc(URL.createObjectURL(file)); setZoom(1); setCrop({ x: 0, y: 0 });
   };
   const refresh = () => { qc.invalidateQueries({ queryKey: ["visible-profiles"] }); qc.invalidateQueries({ queryKey: ["hibe-team"] }); qc.invalidateQueries({ queryKey: ["chat-team"] }); qc.invalidateQueries({ queryKey: ["moment-crew"] }); };
@@ -79,7 +79,7 @@ export function MyProfile({ saveRef }: { saveRef?: React.MutableRefObject<(() =>
     if (!user?.id) return;
     if (src) { setSrc(null); return; }
     const { error } = await db.from("users").update({ avatar_url: null }).eq("id", user.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     if (avatar?.startsWith("storage:avatars/")) supabase.storage.from("avatars").remove([avatar.slice(16)]);
     setAvatar(null); refresh(); toast.success("Foto verwijderd");
   };
@@ -97,7 +97,7 @@ export function MyProfile({ saveRef }: { saveRef?: React.MutableRefObject<(() =>
               <div className="relative h-56 w-full overflow-hidden rounded-lg bg-muted">
                 <Cropper image={src} crop={crop} zoom={zoom} aspect={1} cropShape="round" showGrid={false} onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={(_, px) => setArea(px)} />
               </div>
-              <Slider aria-label="Zoom" min={1} max={3} step={0.05} value={[zoom]} onValueChange={(v) => setZoom(v[0])} />
+              <Slider aria-label="Zoom" min={1} max={3} step={0.05} value={[zoom]} onValueChange={(v) => setZoom(v[0] ?? 1)} />
             </>
           ) : (
             <button type="button" onClick={() => input.current?.click()}

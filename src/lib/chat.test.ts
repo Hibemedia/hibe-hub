@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { extractMentions, fileError, fileNameOf, isImagePath, isSendKey, roomTitle } from "./chat";
 
 const team = [{ id: "j", name: "Jeroen Beijer", avatar_url: null }, { id: "n", name: "nick", avatar_url: null }];
@@ -21,7 +20,7 @@ describe("chat", () => {
     expect(isSendKey({ key: "Enter", shiftKey: true })).toBe(false);
   });
   test("a DM is titled after the other person", () => {
-    expect(roomTitle({ kind: "dm", name: null }, [team[1]])).toBe("nick");
+    expect(roomTitle({ kind: "dm", name: null }, [team[1]!])).toBe("nick");
     expect(roomTitle({ kind: "channel", name: "Montage" }, [])).toBe("Montage");
   });
 });

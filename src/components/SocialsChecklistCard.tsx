@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 import { Section, EmptyState } from "@/components/StatsOverview";
@@ -33,7 +33,7 @@ export function SocialsChecklistPreview({ className }: { className?: string }) {
   const p = useMemo(
     () => {
       const allocations = new Map((data?.clients ?? []).map((c) => [c.id, deliveryWeeks(c, delivered, hibeClients, data?.weeks ?? [])]));
-      const all = socialPreviewRows(data?.clients ?? [], data?.posts ?? [], data?.weeks ?? [], links, videos, ds, ds[0], Number.MAX_SAFE_INTEGER, edits, (c, ws) => allocations.get(c.id)?.get(ws) ?? []);
+      const all = socialPreviewRows(data?.clients ?? [], data?.posts ?? [], data?.weeks ?? [], links, videos, ds, ds[0]!, Number.MAX_SAFE_INTEGER, edits, (c, ws) => allocations.get(c.id)?.get(ws) ?? []);
       const open = openChecklistRows(all.rows);
       return { ...all, rows: open.slice(0, MAX_ROWS), hidden: Math.max(0, open.length - MAX_ROWS) };
     },

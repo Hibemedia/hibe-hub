@@ -1,0 +1,4 @@
+- One file per page under src/routes (layouts: _client = klantomgeving, hibe = HIBE, hibe_.als.$id = bekijk als klant); the signed-in layouts and /reset-password set ssr:false because they depend on the browser session.
+- Existing pages keep react-router style calls through src/lib/router-compat.tsx — its Navigate navigates once per target (TanStack's own loops inside location-aware components).
+- Styles are Tailwind v4 in src/styles.css: tokens stay HSL triplets mapped in @theme inline, and custom rules sit in @layer utilities after Tailwind's own — a more specific utility still wins, as the app was built.
+- Tests run with vitest (`bun run test`); test files import from "vitest".

@@ -7,3 +7,7 @@
 ## Eerder open werk
 - [ ] Uitnodigingslogo op hibespace.com beschikbaar maken: wacht op publiceren; echte mailontvangst nog niet getest.
 - [ ] Automatische AI-check bij iedere upload: wacht op het oordeel van de gebruiker over de proef.
+
+## Mobiele app (App Store en Android)
+- [x] Project overgezet naar TanStack Start; 22 achtergronddiensten blijven op hun vaste adres.
+- [ ] Mobiele app toevoegen in dit project: start bij het volgende bericht van de gebruiker.

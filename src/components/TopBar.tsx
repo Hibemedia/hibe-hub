@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "@/lib/router-compat";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { useClient } from "@/context/ClientContext";
 import { UserAuth } from "@/context/AuthContext.jsx";
@@ -34,7 +34,7 @@ function Avatar() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 rounded-full p-0" aria-label="Profielmenu">
-          <UserAvatar userId={u?.id} size={32} name={undefined} />
+          <UserAvatar userId={u?.id} size={32} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">

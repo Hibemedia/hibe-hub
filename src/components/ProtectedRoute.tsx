@@ -1,12 +1,13 @@
+import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "@/lib/router-compat";
 import { UserAuth } from "@/context/AuthContext.jsx";
 import { supabase } from "@/integrations/supabase/client";
 import { TwoFactor } from "@/components/TwoFactor";
 import { Button } from "@/components/ui/button";
 import { forgetLoginPassword } from "@/lib/passwordRecovery";
 
-const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
+const ProtectedRoute = ({ children }: { children: ReactElement }) => {
   const { user, loading } = UserAuth();
   const loc = useLocation();
   const [checkedFor, setCheckedFor] = useState<string | null>(null);

@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
  * A rejected call carries the function's own message in `error.context`.
  */
 export async function callFunction<T = any>(name: string, body: unknown): Promise<T> {
-  const { data, error } = await supabase.functions.invoke(name, { body });
+  const { data, error } = await supabase.functions.invoke(name, { body: body as Record<string, unknown> });
   if (error) throw new Error(await errorMessage(error));
   return data as T;
 }

@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { filterMedia, type MediaFilters } from "./media-overview";
 
 const items = [
@@ -11,7 +10,7 @@ const all: MediaFilters = { client: "all", uploader: "all", q: "", phase: "all" 
 
 describe("Media overview filters", () => {
   it("the running total opens running files, not scheduled files", () => {
-    const scheduled = { ...items[0], id: "scheduled", status: "scheduled" as const };
+    const scheduled = { ...items[0]!, id: "scheduled", status: "scheduled" as const };
     expect(filterMedia([...items, scheduled], { ...all, phase: "running" }).map((i) => i.id)).toEqual(["script-final", "capcut", "other-client"]);
   });
   it("a phase card selects only that phase's files", () => {
@@ -28,6 +27,6 @@ describe("Media overview filters", () => {
   });
   it("combines search, client, phase and uploader without changing the source", () => {
     expect(filterMedia(items, { client: "dht", phase: "client_review", uploader: "bram", q: "avond" })).toEqual([]);
-    expect(items[0].status).toBe("client_review");
+    expect(items[0]!.status).toBe("client_review");
   });
 });

@@ -67,7 +67,7 @@ export function ClientTour() {
   const [closed, setClosed] = useState(false);
   const open = !closed && shouldShowTour({ loaded: isSuccess, isAdmin, seenAt: data?.seenAt });
   const steps = tourSteps(!!client?.video_only);
-  const step = steps[Math.min(i, steps.length - 1)];
+  const step = steps[Math.min(i, steps.length - 1)]!; // the tour always has steps
   const last = i >= steps.length - 1;
 
   const card = useRef<HTMLDivElement>(null);

@@ -4,7 +4,7 @@ export const FADE_SECONDS = 0.4;
 export const FPS = 30;
 const W = 1080, H = 1920;
 
-export type VideoSlide = { image: Blob; tone?: "lime" };
+export type VideoSlide = { image: Blob; tone?: "lime" | undefined };
 
 /** What is on screen at time t: the slide, how far it is (0..1) and how far the fade-in from the slide before is (1 = done). */
 export function frameAt(t: number, count: number) {
@@ -46,11 +46,11 @@ export async function buildWrappedVideo(slides: VideoSlide[], onProgress: (fract
     for (let f = 0; f < total; f++) {
       if (cancelled()) { await output.cancel(); return null; }
       const { index, progress, fade } = frameAt(f / FPS, slides.length);
-      if (fade < 1) ctx.drawImage(bitmaps[index - 1], 0, 0, W, H);
+      if (fade < 1) ctx.drawImage(bitmaps[index - 1]!, 0, 0, W, H);
       ctx.globalAlpha = fade * fade * (3 - 2 * fade);
-      ctx.drawImage(bitmaps[index], 0, 0, W, H);
+      ctx.drawImage(bitmaps[index]!, 0, 0, W, H);
       ctx.globalAlpha = 1;
-      bars(ctx, slides.length, index, progress, slides[index].tone === "lime" ? "#111111" : "#ffffff");
+      bars(ctx, slides.length, index, progress, slides[index]!.tone === "lime" ? "#111111" : "#ffffff");
       await source.add(f / FPS, 1 / FPS);
       if (f % 15 === 0) onProgress(f / total);
     }

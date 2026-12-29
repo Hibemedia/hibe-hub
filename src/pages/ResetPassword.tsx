@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,8 +37,8 @@ export default function ResetPassword() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (linkState !== "ready" || busy) return;
-    if (password.length < 8) return toast.error("Gebruik minstens 8 tekens");
-    if (password !== confirm) return toast.error("De wachtwoorden zijn niet gelijk");
+    if (password.length < 8) { toast.error("Gebruik minstens 8 tekens"); return; }
+    if (password !== confirm) { toast.error("De wachtwoorden zijn niet gelijk"); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser(temporary
       ? { password, ...(current ? { current_password: current } : {}), data: { must_change_password: false } }
@@ -46,7 +46,7 @@ export default function ResetPassword() {
     if (error) {
       setBusy(false);
       const code = (error as { code?: string }).code;
-      return toast.error(
+      toast.error(
         code === "same_password" ? "Kies een ander wachtwoord dan het tijdelijke" :
         code === "current_password_required" || code === "current_password_mismatch" || /current password/i.test(error.message) ? "Het tijdelijke wachtwoord klopt niet" :
         error.message);

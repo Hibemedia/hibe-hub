@@ -34,7 +34,7 @@ export default function Settings() {
 
   const save = async () => {
     if (!user?.id) return;
-    if (phone && !/^[+0-9 ()-]{6,20}$/.test(phone)) return toast.error("Telefoonnummer is ongeldig");
+    if (phone && !/^[+0-9 ()-]{6,20}$/.test(phone)) { toast.error("Telefoonnummer is ongeldig"); return; }
     setSaving(true);
     try { await profileSave.current?.(); } catch { setSaving(false); return; }
     const { error } = await supabase.from("profiles_settings").upsert({
@@ -47,13 +47,13 @@ export default function Settings() {
   };
 
   const changePassword = async () => {
-    if (pw.length < 8) return toast.error("Gebruik minstens 8 tekens");
-    if (pw !== pw2) return toast.error("De nieuwe wachtwoorden zijn niet gelijk");
+    if (pw.length < 8) { toast.error("Gebruik minstens 8 tekens"); return; }
+    if (pw !== pw2) { toast.error("De nieuwe wachtwoorden zijn niet gelijk"); return; }
     setPwBusy(true);
     // deno-lint-ignore no-explicit-any
     const { error } = await supabase.auth.updateUser({ password: pw, current_password: current } as any);
     setPwBusy(false);
-    if (error) return toast.error("Wachtwoord wijzigen mislukt: " + error.message);
+    if (error) { toast.error("Wachtwoord wijzigen mislukt: " + error.message); return; }
     setCurrent(""); setPw(""); setPw2("");
     toast.success("Je wachtwoord is gewijzigd");
   };
@@ -85,7 +85,7 @@ export default function Settings() {
             <Switch id="chat-notify" checked={browserNotify} onCheckedChange={async enabled => {
               if (enabled && "Notification" in window && Notification.permission !== "granted") {
                 const permission = await Notification.requestPermission();
-                if (permission !== "granted") return toast.error("Sta meldingen toe in je browser om ze te ontvangen.");
+                if (permission !== "granted") { toast.error("Sta meldingen toe in je browser om ze te ontvangen."); return; }
               }
               localStorage.setItem(`hibe.chat.notifications:${user?.id}`, enabled ? "on" : "off");
               setBrowserNotify(enabled);

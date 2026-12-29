@@ -34,7 +34,7 @@ export default function GebruikersBeheer() {
   const qc = useQueryClient();
   const setTeamRole = async (id: string, role: string) => {
     const { error } = await (supabase as any).from("team_roles").upsert({ user_id: id, role });
-    if (error) return toast.error("Alleen een Beheerder kan rollen aanpassen");
+    if (error) { toast.error("Alleen een Beheerder kan rollen aanpassen"); return; }
     toast.success("Rol aangepast"); qc.invalidateQueries({ queryKey: ["team-roles"] });
   };
 
@@ -57,9 +57,9 @@ export default function GebruikersBeheer() {
     if (error) {
       let msg = error.message;
       try { msg = (await (error as any).context?.json())?.error ?? msg; } catch { /* ignore */ }
-      return toast.error(msg);
+      { toast.error(msg); return; }
     }
-    if (data?.error) return toast.error(data.error);
+    if (data?.error) { toast.error(data.error); return; }
     toast.success(`Uitnodiging verstuurd naar ${form.email}`);
     setOpen(false); setForm({ email: "", full_name: "", role: "client", client_id: "" });
     load();

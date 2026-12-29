@@ -1,6 +1,6 @@
 import { Tag } from "@/components/ui/tag";
 import { PageHeader } from "@/components/PageHeader";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, ArrowUpRight, Check, Gift, Play } from "lucide-react";
 import { wrappedYear } from "@/lib/wrapped";
 import { KpiBand, EmptyState, DailyChart, NetworkBreakdown, TopVideoList } from "@/components/StatsOverview";

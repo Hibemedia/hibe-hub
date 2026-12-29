@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { Upload, Send, ArrowUpDown, ArrowRight, Search, Clock, Check, ChevronRight } from "lucide-react";
 import { MediaNavSelect } from "@/components/videos/StepTabs";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";

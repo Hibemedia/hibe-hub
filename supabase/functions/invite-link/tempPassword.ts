@@ -9,7 +9,7 @@ export function tempPassword(random: (n: number) => Uint8Array = (n) => crypto.g
   const chars: string[] = [];
   while (chars.length < GROUPS * GROUP_SIZE) {
     for (const b of random(32)) {
-      if (b < max && chars.length < GROUPS * GROUP_SIZE) chars.push(ALPHABET[b % ALPHABET.length]);
+      if (b < max && chars.length < GROUPS * GROUP_SIZE) chars.push(ALPHABET[b % ALPHABET.length]!);
     }
   }
   return Array.from({ length: GROUPS }, (_, i) => chars.slice(i * GROUP_SIZE, (i + 1) * GROUP_SIZE).join("")).join("-");

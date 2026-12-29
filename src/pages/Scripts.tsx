@@ -89,12 +89,12 @@ export default function Scripts({ scope = "client" }: { scope?: "hibe" | "client
   const toggleAllDays = () => setOpenDays(Object.fromEntries(groups.map((g) => [g.id ?? "__none", !allDaysOpen])));
 
   const save = async () => {
-    if (!edit?.client_id || !edit.title?.trim()) return toast.error("Kies een klant en vul een titel in");
+    if (!edit?.client_id || !edit.title?.trim()) { toast.error("Kies een klant en vul een titel in"); return; }
     const row = { client_id: edit.client_id, title: edit.title.trim(), body: edit.body ?? "", link: edit.link?.trim() || null,
       moment_id: edit.moment_id || null, updated_at: new Date().toISOString() };
     const res = edit.id ? await supabase.from("scripts").update(row).eq("id", edit.id).select().single()
       : await supabase.from("scripts").insert(row).select().single();
-    if (res.error) return toast.error("Opslaan lukt niet");
+    if (res.error) { toast.error("Opslaan lukt niet"); return; }
     toast.success("Script opgeslagen"); setSelId(res.data.id); setEdit(null);
     qc.invalidateQueries({ queryKey: ["scripts"] });
   };
@@ -102,27 +102,27 @@ export default function Scripts({ scope = "client" }: { scope?: "hibe" | "client
     if (!confirm(`"${s.title}" verwijderen? Nog niet ingeleverde edits van dit script worden ook verwijderd.`)) return;
     const db = supabase as any;
     const del = await db.from("edits").delete().eq("script_id", s.id).neq("status", "delivered");
-    if (del.error) return toast.error("Edits verwijderen lukt niet");
+    if (del.error) { toast.error("Edits verwijderen lukt niet"); return; }
     const { error } = await supabase.from("scripts").delete().eq("id", s.id);
-    if (error) return toast.error("Verwijderen lukt niet");
+    if (error) { toast.error("Verwijderen lukt niet"); return; }
     setSelId(null); qc.invalidateQueries({ queryKey: ["scripts"] }); qc.invalidateQueries({ queryKey: ["edits"] });
   };
   const toggleShare = async (s: Script) => {
     const { error } = await supabase.from("scripts").update({ shared_with_client: !s.shared_with_client }).eq("id", s.id);
-    if (error) return toast.error("Aanpassen lukt niet");
+    if (error) { toast.error("Aanpassen lukt niet"); return; }
     toast.success(s.shared_with_client ? "Script teruggehaald" : "Script naar klant gestuurd");
     qc.invalidateQueries({ queryKey: ["scripts"] });
   };
   const readFile = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > 2e6) return toast.error("Bestand is te groot");
+    if (f.size > 2e6) { toast.error("Bestand is te groot"); return; }
     const text = await f.text();
     setEdit((e) => ({ ...e, body: text, title: e?.title || f.name.replace(/\.[^.]+$/, "") }));
   };
   const byDay = useMemo(() => {
     const m = new Map<string, Script[]>();
     for (const s of scripts) if (s.moment_id && days[s.moment_id] && (scope === "client" || clientFilter === "all" || s.client_id === clientFilter)) m.set(s.moment_id, [...(m.get(s.moment_id) ?? []), s]);
-    return [...m.entries()].map(([id, list]) => ({ id, moment: days[id], client: list[0].client_id, list: [...list].sort((a, b) => a.created_at.localeCompare(b.created_at)) }))
+    return [...m.entries()].map(([id, list]) => ({ id, moment: days[id]!, client: list[0]!.client_id, list: [...list].sort((a, b) => a.created_at.localeCompare(b.created_at)) }))
       .sort((a, b) => clientName(a.client).localeCompare(clientName(b.client)) || (b.moment.date ?? "").localeCompare(a.moment.date ?? ""));
   }, [scripts, days, clientFilter, scope, clients]); // eslint-disable-line react-hooks/exhaustive-deps
   const today = new Date().toISOString().slice(0, 10);
@@ -140,7 +140,7 @@ export default function Scripts({ scope = "client" }: { scope?: "hibe" | "client
     catch { toast.error("Niet alle edits zijn aangemaakt"); }
     qc.invalidateQueries({ queryKey: ["edits"] });
   };
-  const newScript = () => setEdit({ client_id: scope === "client" ? clientId ?? undefined : clientFilter !== "all" ? clientFilter : undefined, shared_with_client: false, body: "" });
+  const newScript = () => { const client = scope === "client" ? clientId : clientFilter !== "all" ? clientFilter : null; setEdit({ ...(client ? { client_id: client } : {}), shared_with_client: false, body: "" }); };
   const changeWorkflow = (value: string) => {
     setWorkflow(value as "new" | "shoot");
     setDayFilter("all");
@@ -279,7 +279,7 @@ export default function Scripts({ scope = "client" }: { scope?: "hibe" | "client
                           {scope === "hibe" && <Tag>{clientName(s.client_id)}</Tag>}
                           <span>{fmt(s.created_at)}</span>
                           {canEdit && s.shared_with_client && <span>· naar klant gestuurd</span>}
-                          {canEdit && editMap[s.id] && <span>· edit{editMap[s.id].editor_id ? " toegewezen" : ""}</span>}
+                          {canEdit && editMap[s.id] && <span>· edit{editMap[s.id]?.editor_id ? " toegewezen" : ""}</span>}
                         </div>
                       </button>
                     ))}

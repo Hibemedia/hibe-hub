@@ -45,7 +45,7 @@ export function ScriptPdfImport({ open, onOpenChange, clients, initialClient }: 
     setBusy(true);
     const { error } = await supabase.from("scripts").insert(rows);
     setBusy(false);
-    if (error) return toast.error("Opslaan lukt niet");
+    if (error) { toast.error("Opslaan lukt niet"); return; }
     toast.success(`${rows.length} scripts opgeslagen bij de draaidag`);
     qc.invalidateQueries({ queryKey: ["scripts"] }); close();
   };

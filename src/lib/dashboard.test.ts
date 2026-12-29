@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { isNewGrowth, weekElapsed, weekBehind, canSeeTotals, normName, rankingRange, rankGrowthNote, RANK_SCOPES } from "./dashboard";
 
 // Friday 13 November 2026, 09:00 UTC = 10:00 Amsterdam.

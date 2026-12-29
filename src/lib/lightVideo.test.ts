@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { AI_DIRECT_MAX_BYTES, lightPlan, needsLightCopy } from "./lightVideo";
 
 describe("light copy for the AI-check", () => {

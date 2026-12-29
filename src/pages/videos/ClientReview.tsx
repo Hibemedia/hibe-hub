@@ -1,7 +1,7 @@
 import { Tag } from "@/components/ui/tag";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "@/components/UserAvatar";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Check, MessageSquare, Lock, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,14 +104,14 @@ function ReviewOne({ itemId, pos, readOnly, onPrev, onNext, onDone }: { itemId: 
   const post = async () => {
     if (!text.trim() || !version || !kind) return;
     const { error } = await db.from("video_comments").insert({ kind, item_id: item.id, version_id: version.id, time_seconds: Math.round((stamp ?? player.current?.time() ?? 0) * 100) / 100, text: text.trim(), internal: false });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setText(""); setStamp(null); qc.invalidateQueries({ queryKey: ["video-comments"] });
   };
   const action = async (a: "approve" | "feedback") => {
     setBusy(true);
     const { error } = await db.rpc("video_client_action", { _item_id: item.id, _action: a });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(a === "approve" ? "Goedgekeurd" : "Wijzigingen verstuurd");
     onDone(a === "approve" ? "approved" : "changes");
   };

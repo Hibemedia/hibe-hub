@@ -1,7 +1,7 @@
 export type Member = { id: string; name: string; avatar_url: string | null };
 
 /** Handle used for @mentions: first word of the name, lowercase. */
-export const handleOf = (name: string) => name.trim().split(/\s+/)[0].toLowerCase();
+export const handleOf = (name: string) => (name.trim().split(/\s+/)[0] ?? "").toLowerCase();
 
 /** Team members mentioned as @name in a message (case-insensitive, whole word). */
 export function extractMentions(body: string, team: Member[]) {

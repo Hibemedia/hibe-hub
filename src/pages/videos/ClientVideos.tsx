@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Play } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useClient } from "@/context/ClientContext";

@@ -1,5 +1,4 @@
-// @ts-ignore bun provides its own test types
-import { it, expect } from "bun:test";
+import { it, expect } from "vitest";
 import { crewOverflow, filterMomentStatus, momentReferenceImage, momentStatus, amsterdamToday, normalizeMomentStatus } from "./content-moment-list";
 it("five team members have three visible avatars and two remaining", () => {
   expect(crewOverflow(5)).toBe(2);

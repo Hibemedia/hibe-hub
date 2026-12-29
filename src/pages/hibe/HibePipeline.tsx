@@ -1,7 +1,7 @@
 import { FilterChip } from "@/components/ui/filter-chip";
 import { Tag } from "@/components/ui/tag";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useClient } from "@/context/ClientContext";
@@ -94,7 +94,7 @@ function SlaBlock({ clients, logo }: { clients: { id: string; name: string; logo
     const val = raw.trim() === "" ? null : Math.max(0, parseInt(raw, 10) || 0);
     if (val === (data?.targets[id] ?? null)) return;
     const { error } = await db.from("clients").update({ monthly_video_target: val }).eq("id", id);
-    if (error) return toast.error("SLA opslaan mislukt");
+    if (error) { toast.error("SLA opslaan mislukt"); return; }
     qc.invalidateQueries({ queryKey: ["sla"] });
   };
   const month = now.toLocaleDateString("nl-NL", { month: "long" });
@@ -172,7 +172,7 @@ function DoneColumn({ n, cards, now, byId, logo }: { n: number; cards: Card[]; n
 }
 
 const SEG = { ok: "bg-lime text-lime-foreground", warn: "bg-tag-warning text-foreground", late: "bg-tag-danger text-foreground" } as const;
-function ClientProgress({ r, now, client, logo }: { r: ClientRow; now: Date; client?: { name: string; logo_url: string | null }; logo: (u: string | null) => string | null | undefined }) {
+function ClientProgress({ r, now, client, logo }: { r: ClientRow; now: Date; client?: { name: string; logo_url: string | null } | undefined; logo: (u: string | null) => string | null | undefined }) {
   const [sel, setSel] = useState<string | null>(null);
   const pick = (k: string) => setSel((x) => (x === k ? null : k));
   const list = r.cards.filter((c) => (sel === "all" ? c.phase !== "done" : c.phase === sel)).sort((a, b) => daysIn(b.since, now) - daysIn(a.since, now));

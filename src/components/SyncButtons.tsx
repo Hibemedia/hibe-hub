@@ -23,7 +23,7 @@ export function SyncButtons() {
     setBusy(mode);
     const { data, error } = await supabase.functions.invoke("metricool-sync", { body: { mode, clientId } });
     setBusy(null);
-    if (error || data?.error) return toast.error("Verversen mislukt");
+    if (error || data?.error) { toast.error("Verversen mislukt"); return; }
     if (mode === "backfill") toast.success("Historie wordt opgehaald — dit duurt een paar minuten.");
     else toast.success("Cijfers ververst");
     qc.invalidateQueries({ queryKey: ["client-stats"] });

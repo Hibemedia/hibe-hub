@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMediaCounts } from "@/components/AppSidebar";
@@ -17,7 +17,7 @@ export function StepTabs({ set }: { set: StepTabSet }) {
   const { pathname, search } = useLocation();
   const { data: counts = {} } = useMediaCounts(true);
   const { label, tabs } = SETS[set];
-  const current = tabs.find((t) => isMediaActive(t, pathname, search)) ?? tabs[0];
+  const current = tabs.find((t) => isMediaActive(t, pathname, search)) ?? tabs[0]!;
   return (
     <SegmentedControl label={label} value={current.url} onChange={(url) => nav(url)}
       options={tabs.map((t) => ({ value: t.url, label: <>{t.title}{t.count && counts[t.count] ? <span className="ml-1.5 tabular opacity-70">{counts[t.count]}</span> : null}</> }))} />

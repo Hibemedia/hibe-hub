@@ -13,7 +13,7 @@ export function TwoFactor({ challenge = false, onVerified }: { challenge?: boole
   const [busy, setBusy] = useState(false);
   const refresh = async () => {
     const { data, error } = await supabase.auth.mfa.listFactors();
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setFactors(data.totp);
   };
   useEffect(() => { refresh(); }, []);
@@ -24,7 +24,7 @@ export function TwoFactor({ challenge = false, onVerified }: { challenge?: boole
     for (const factor of factors.filter(f => f.status !== "verified")) await supabase.auth.mfa.unenroll({ factorId: factor.id });
     const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "HIBE Hub" });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSetup({ id: data.id, qr: data.totp.qr_code });
   };
   const verify = async () => {
@@ -33,7 +33,7 @@ export function TwoFactor({ challenge = false, onVerified }: { challenge?: boole
     setBusy(true);
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: id, code });
     setBusy(false);
-    if (error) return toast.error("De code klopt niet of is verlopen.");
+    if (error) { toast.error("De code klopt niet of is verlopen."); return; }
     setCode(""); setSetup(null); await refresh();
     toast.success(challenge ? "Inloggen bevestigd" : "Tweestapsverificatie staat aan");
     onVerified?.();
@@ -43,7 +43,7 @@ export function TwoFactor({ challenge = false, onVerified }: { challenge?: boole
     setBusy(true);
     const { error } = await supabase.auth.mfa.unenroll({ factorId: verified.id });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await refresh(); toast.success("Tweestapsverificatie uitgeschakeld");
   };
   return <section className="space-y-3 border-t border-border pt-5">

@@ -33,12 +33,12 @@ export function ScriptIdeas({ open, onOpenChange, initialClient }: { open: boole
     setSavingBrief(true);
     const { error } = await supabase.from("clients").update({ brief: brief.trim() || null }).eq("id", clientId);
     setSavingBrief(false);
-    if (error) return toast.error("Opslaan lukt niet");
+    if (error) { toast.error("Opslaan lukt niet"); return; }
     refreshClients(); toast.success("Klantinformatie opgeslagen");
   };
 
   const generate = async () => {
-    if (!clientId) return toast.error("Kies eerst een klant");
+    if (!clientId) { toast.error("Kies eerst een klant"); return; }
     setBusy(true); setRes(null); setSaved(new Set());
     const cur = clients.find((c) => c.id === clientId)?.brief ?? "";
     if (brief.trim() !== cur) { await supabase.from("clients").update({ brief: brief.trim() || null }).eq("id", clientId); refreshClients(); }
@@ -47,13 +47,13 @@ export function ScriptIdeas({ open, onOpenChange, initialClient }: { open: boole
     if (error || data?.error) {
       let msg = data?.error;
       try { msg ??= (await (error as any)?.context?.json())?.error; } catch { /* ignore */ }
-      return toast.error(msg ?? "Ideeën maken lukt nu niet");
+      { toast.error(msg ?? "Ideeën maken lukt nu niet"); return; }
     }
     setRes(data);
   };
   const save = async (i: number, idea: Idea) => {
     const { error } = await supabase.from("scripts").insert({ client_id: clientId, title: idea.title, body: `Hook: ${idea.hook}\n\n${idea.script}\n\nTrend: ${idea.trend}` });
-    if (error) return toast.error("Opslaan lukt niet");
+    if (error) { toast.error("Opslaan lukt niet"); return; }
     setSaved((s) => new Set(s).add(i)); qc.invalidateQueries({ queryKey: ["scripts"] }); toast.success("Opgeslagen bij Scripts");
   };
 

@@ -15,7 +15,7 @@ export function useLogoUrls(paths: (string | null | undefined)[]) {
   return urls;
 }
 
-export function ClientLogo({ url, name, size = 40 }: { url?: string | null; name: string; size?: number }) {
+export function ClientLogo({ url, name, size = 40 }: { url?: string | null | undefined; name: string; size?: number | undefined }) {
   return url
     ? <img src={url} alt="" className="shrink-0 rounded-full bg-popover object-cover" style={{ width: size, height: size }} />
     : <span className="flex shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background" style={{ width: size, height: size }}>{name.slice(0, 1).toUpperCase()}</span>;

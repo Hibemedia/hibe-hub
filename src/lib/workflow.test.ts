@@ -1,5 +1,4 @@
-// @ts-ignore project tests run with Bun
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect } from "vitest";
 import { waitTone, waitDays, trashDaysLeft, clientGroupName, sortTrash, sortNewestFirst, sortArchived, archivedAt } from "./workflow";
 describe("platform rules", () => {
   it("wait is green below 3, orange at 3 through 5, red after 5", () => {
@@ -50,7 +49,7 @@ describe("platform rules", () => {
       { id: "midden", created_at: "2026-11-28T10:00:00Z", status_changed_at: "2026-12-01T12:00:00Z" },
     ];
     expect(sortNewestFirst(items).map((item) => item.id)).toEqual(["later-naar-klant", "midden", "later-geupload"]);
-    expect(items[0].id).toBe("later-geupload");
+    expect(items[0]!.id).toBe("later-geupload");
   });
   it("falls back to the step stamp when a video has no archive stamp", () => {
     expect(archivedAt({ archived_at: null, status_changed_at: "2026-11-05T08:00:00Z" })).toBe("2026-11-05T08:00:00Z");

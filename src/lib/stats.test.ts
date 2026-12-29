@@ -1,6 +1,5 @@
 // Run with: bun test src/lib/stats.test.ts
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { totalsFor, pctChange, periodRange, lastWeekRange } from "./stats";
 
 const row = (date: string, followers: number, views = 0) => ({ network: "ig", date, followers, views, interactions: 0, posts: 0 });

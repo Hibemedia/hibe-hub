@@ -1,5 +1,4 @@
-// @ts-ignore project tests run with Bun
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { FADE_SECONDS, SLIDE_SECONDS, frameAt } from "./wrappedVideo";
 
 describe("frameAt", () => {

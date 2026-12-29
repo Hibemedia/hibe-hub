@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { clientGroupName } from "@/lib/workflow";
 import { Tag } from "@/components/ui/tag";
 import { PageHeader, PrimaryAction } from "@/components/PageHeader";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Settings2, Eye, UserPlus } from "lucide-react";
 import { InviteLinkDialog } from "@/components/InviteLinkDialog";
 import { useMyTeamRole } from "@/hooks/useTeamRole";

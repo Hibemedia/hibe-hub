@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
 export function MediaTabs({ value }: { value: "overview" | "board" }) {

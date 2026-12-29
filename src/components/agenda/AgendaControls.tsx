@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Check, ChevronDown, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -31,7 +31,7 @@ export function useAgendaFilters(me: string, scope = "agenda") {
 }
 
 type Client = { id: string; name: string; logo_url: string | null };
-export function AgendaClientLogo({ client, url }: { client?: Client; url?: string }) {
+export function AgendaClientLogo({ client, url }: { client?: Client | undefined; url?: string | undefined }) {
   return <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card text-xs font-semibold text-foreground">{url ? <img src={url} alt="" className="h-full w-full object-contain" /> : client?.name.slice(0, 1) ?? "—"}</span>;
 }
 

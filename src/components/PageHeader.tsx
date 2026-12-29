@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 

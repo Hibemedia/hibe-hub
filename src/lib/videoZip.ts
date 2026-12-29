@@ -41,12 +41,12 @@ export async function prepareVideoZip(videos: ZipVideo[], onProgress: (message: 
   const zip = new JSZip();
   const names = uniqueVideoZipNames(videos);
   for (let index = 0; index < videos.length; index++) {
-    const video = videos[index];
+    const video = videos[index]!;
     onProgress(`Video ${index + 1} van ${videos.length}`);
     const { url } = await invokeVideo<{ url: string }>({ action: "play_url", version_id: video.versionId, download: true });
     const response = await fetch(url);
     if (!response.ok) throw new Error(`“${video.title}” kon niet worden opgehaald (${response.status})`);
-    zip.file(names[index], await response.blob());
+    zip.file(names[index]!, await response.blob());
   }
 
   return zip.generateAsync(

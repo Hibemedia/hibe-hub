@@ -132,7 +132,7 @@ function MediaPreview({ item }: { item: ReviewItem }) {
   const url = useStorageBlobUrl("review-media", item.storage_path);
   const src = url ?? item.external_link;
   if (!src) return <div className="flex aspect-video items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">Geen media</div>;
-  const path = (item.storage_path ?? item.external_link ?? "").toLowerCase().split("?")[0];
+  const path = (item.storage_path ?? item.external_link ?? "").toLowerCase().split("?")[0] ?? "";
   if (/\.(mp4|mov)$/.test(path)) return <video src={src} controls playsInline className="max-h-[60vh] w-full rounded-md bg-foreground" />;
   if (/\.(jpe?g|png|webp)$/.test(path)) return <img src={src} alt="" className="max-h-[60vh] w-full rounded-md object-contain bg-muted" />;
   return <a href={src} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-md border p-3 text-sm hover:bg-muted/40"><ExternalLink className="h-4 w-4" /> Open de link</a>;
@@ -160,14 +160,14 @@ export function ReviewDialog({ item, onClose }: { item: ReviewItem; onClose: () 
     setBusy(true);
     const { error } = await supabase.rpc("review_action", { _item_id: item.id, _action: action, ...extra });
     setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success(action === "new_version" ? "Nieuwe versie staat klaar" : `Opgeslagen: ${REVIEW_ACTION_LABEL[action].toLowerCase()}`);
+    if (error) { toast.error(error.message); return; }
+    toast.success(action === "new_version" ? "Nieuwe versie staat klaar" : `Opgeslagen: ${(REVIEW_ACTION_LABEL[action] ?? "").toLowerCase()}`);
     setMode(null); setNote("");
     invalidate();
   };
 
   const newVersion = async (file: File) => {
-    if (file.size > MAX_BYTES) return toast.error("Bestand is groter dan 500 MB");
+    if (file.size > MAX_BYTES) { toast.error("Bestand is groter dan 500 MB"); return; }
     try {
       setProgress(0);
       const path = await uploadReviewMedia(item.client_id, file, setProgress);
@@ -263,7 +263,7 @@ export function CreateDialog({ clientId, onClose }: { clientId: string; onClose:
   const valid = useMemo(() => title.trim() && (file || /^https?:\/\//.test(link.trim())), [title, file, link]);
 
   const save = async () => {
-    if (file && file.size > MAX_BYTES) return toast.error("Bestand is groter dan 500 MB");
+    if (file && file.size > MAX_BYTES) { toast.error("Bestand is groter dan 500 MB"); return; }
     setBusy(true);
     try {
       let storage_path: string | null = null;
@@ -272,7 +272,7 @@ export function CreateDialog({ clientId, onClose }: { clientId: string; onClose:
       const { error } = await supabase.from("review_items").insert({
         client_id: clientId, title: title.trim(), caption: caption.trim() || null,
         planned_date: date ? new Date(date).toISOString() : null, networks: nets, source: "hibe",
-        storage_path, external_link: file ? null : link.trim(), created_by: user?.id,
+        storage_path, external_link: file ? null : link.trim(), ...(user?.id ? { created_by: user.id } : {}),
       });
       if (error) throw error;
       toast.success("Item staat klaar voor de klant");

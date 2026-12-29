@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Link2, Plus, Settings, Trash2 } from "lucide-react";
 import { SocialsSettings } from "@/components/SocialsSettings";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EmptyState } from "@/components/StatsOverview";
@@ -41,8 +41,9 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
       const base = new Date();
       base.setDate(base.getDate() + offset * 7);
       const ds = weekDates(base);
-      const monday = new Date(ds[0] + "T00:00:00");
-      return { dates: ds, from: ds[0], to: ds[6], weekFrom: ds[0], label: `week van ${monday.getDate()} ${monday.toLocaleString("nl-NL", { month: "short" })}`, bands: [] as { start: string }[], focusMonth: -1 };
+      const [first, last] = [ds[0]!, ds[6]!]; // a week always has seven dates
+      const monday = new Date(first + "T00:00:00");
+      return { dates: ds, from: first, to: last, weekFrom: first, label: `week van ${monday.getDate()} ${monday.toLocaleString("nl-NL", { month: "short" })}`, bands: [] as { start: string }[], focusMonth: -1 };
     }
     // Whole weeks only: the month starts on the Monday of the week containing the 1st
     // and ends on the Sunday of the week containing the last day, so no week is cut off.
@@ -53,9 +54,9 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
     const ds = weeks.flatMap((w) => w.dates);
     return {
       dates: ds,
-      from: weeks[0].start,
-      to: weeks[weeks.length - 1].end,
-      weekFrom: weeks[0].start,
+      from: weeks[0]!.start, // a month always has weeks
+      to: weeks[weeks.length - 1]!.end,
+      weekFrom: weeks[0]!.start,
       label: base.toLocaleString("nl-NL", { month: "long", year: "numeric" }),
       bands: weeks.map((w) => ({ start: w.start })),
       focusMonth: base.getMonth(),
@@ -278,7 +279,7 @@ export function SocialsWeekGrid({ weekOnly = false }: { weekOnly?: boolean } = {
                 </PopoverTrigger>
                 <PopoverContent className="w-72 space-y-3">
                   <p className="text-sm font-semibold">{c.name} · video {auto.length + idx + 1}</p>
-                  {it?.sourceWeek < from && <p className="text-xs text-muted-foreground">Vooruit afgeleverd vanuit de week van {it.sourceWeek}.</p>}
+                  {it && it.sourceWeek < from && <p className="text-xs text-muted-foreground">Vooruit afgeleverd vanuit de week van {it.sourceWeek}.</p>}
                   <div className="overflow-hidden rounded-md border border-border">
                     {WEEKLY.map((s) => { const x = statusOf(s); return (
                       <button key={s} onClick={() => { patchItem(idx, { status: s }); if (!it) setMenu(null); }}

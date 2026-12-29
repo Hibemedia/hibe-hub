@@ -7,7 +7,7 @@ export function splitScripts(text: string, fallbackTitle = "Script"): SplitScrip
   const out: SplitScript[] = []; let cur: { title: string; lines: string[] } | null = null; const pre: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(HEAD);
-    if (m) { if (cur) out.push(done(cur)); cur = { title: m[2].trim() || `Script ${m[1]}`, lines: [] }; }
+    if (m) { if (cur) out.push(done(cur)); cur = { title: (m[2] ?? "").trim() || `Script ${m[1]}`, lines: [] }; }
     else (cur ? cur.lines : pre).push(line);
   }
   if (cur) out.push(done(cur));

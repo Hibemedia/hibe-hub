@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Archive, Download, Loader2, Search } from "lucide-react";
 import { useClient } from "@/context/ClientContext";
 import { useBase } from "@/lib/paths";

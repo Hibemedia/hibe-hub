@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Edit, upcomingForCapcut } from "@/lib/edits";
 import { Upload, MessageSquare, MoreHorizontal, Search, Send, Trash2, RotateCcw, Download, Loader2, Check } from "lucide-react";
@@ -36,7 +36,7 @@ const toneCls = { ok: "text-muted-foreground", warn: "text-warning font-medium",
 const typeOf = (m: string | null, n: string | null) => (m?.split("/")[1] ?? n?.split(".").pop() ?? "").toUpperCase();
 
 export async function downloadVideo(versionId: string | null, name: string) {
-  if (!versionId) return toast.error("Nog geen versie beschikbaar");
+  if (!versionId) { toast.error("Nog geen versie beschikbaar"); return; }
   try { const { url } = await invokeVideo<{ url: string }>({ action: "play_url", version_id: versionId }); const a = document.createElement("a"); a.href = url; a.download = name; a.target = "_blank"; a.click(); }
   catch (e: any) { toast.error(e.message); }
 }
@@ -89,10 +89,10 @@ export default function MediaStep() {
   const ready = status === "ready_for_client" ? [...new Set(m.live.filter((i) => i.status === "ready_for_client").map((i) => i.client_id))] : [];
 
   const move = async (ids: string[], to: VideoStatus) => {
-    if (ids.some((id) => savingEditors.has(id))) return toast.error("Wacht tot de editor is opgeslagen");
+    if (ids.some((id) => savingEditors.has(id))) { toast.error("Wacht tot de editor is opgeslagen"); return; }
     if (to === "feedback") {
       const missing = missingFeedbackEditors([...m.live, ...m.trash].filter((item) => ids.includes(item.id)));
-      if (missing.length) return toast.error(`Kies eerst een editor voor ${missing.map((item) => `“${item.title}”`).join(", ")}`);
+      if (missing.length) { toast.error(`Kies eerst een editor voor ${missing.map((item) => `“${item.title}”`).join(", ")}`); return; }
     }
     try { for (const id of ids) await setVideoStatus(id, to); toast.success(`${ids.length > 1 ? `${ids.length} video's` : "Video"} naar ${VIDEO_STATUS_LABEL[to]}`); } catch (e: any) { toast.error(e.message); }
     setSel(new Set()); refresh();
@@ -112,8 +112,8 @@ export default function MediaStep() {
   const approveSelection = async () => {
     if (approvingBatch) return;
     const batch = clientApprovalBatch(m.live, sel);
-    if (!batch.length || batch.length !== sel.size) return toast.error("Niet alle geselecteerde video's staan nog bij Ter controle bij klant. Vernieuw de pagina.");
-    if (batch.some(i => savingEditors.has(i.id))) return toast.error("Wacht tot de editor is opgeslagen");
+    if (!batch.length || batch.length !== sel.size) { toast.error("Niet alle geselecteerde video's staan nog bij Ter controle bij klant. Vernieuw de pagina."); return; }
+    if (batch.some(i => savingEditors.has(i.id))) { toast.error("Wacht tot de editor is opgeslagen"); return; }
     if (!window.confirm(`Hebben de klanten akkoord gegeven op alle ${batch.length} geselecteerde video's? Je keurt deze batch namens hen goed en verplaatst die naar Goedgekeurd.`)) return;
     setApprovingBatch(true);
     const completed = new Set<string>();

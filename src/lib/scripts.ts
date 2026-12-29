@@ -41,6 +41,6 @@ export function dayBlockOpen(
 export function usedScripts(list: Script[], moments: Record<string, MomentInfo>) {
   return list
     .filter((s) => s.moment_id && moments[s.moment_id]?.date)
-    .map((s) => ({ script: s, moment: moments[s.moment_id!] }))
+    .map((s) => ({ script: s, moment: moments[s.moment_id!]! }))
     .sort((a, b) => b.moment.date!.localeCompare(a.moment.date!));
 }

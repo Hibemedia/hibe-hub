@@ -8,10 +8,10 @@ const emit = () => { jobs = [...jobs]; subs.forEach((f) => f()); };
 const patch = (id: string, p: Partial<UploadJob>) => { jobs = jobs.map((j) => (j.id === id ? { ...j, ...p } : j)); emit(); };
 
 /** Uploads keep running while you navigate between pages. */
-export function startUpload(a: { file: File; clientId?: string; title?: string; itemId?: string; uploaderId?: string; targetStatus?: string; onDone?: (t: { item_id: string; version_id: string }) => void }) {
+export function startUpload(a: { file: File; clientId?: string | undefined; title?: string | undefined; itemId?: string | undefined; uploaderId?: string | undefined; targetStatus?: string | undefined; onDone?: (t: { item_id: string; version_id: string }) => void }) {
   const id = crypto.randomUUID();
   const abort = new AbortController();
-  jobs.push({ id, name: a.title ?? a.file.name, clientId: a.clientId, itemId: a.itemId, progress: 0, state: "uploading", abort });
+  jobs.push({ id, name: a.title ?? a.file.name, ...(a.clientId ? { clientId: a.clientId } : {}), ...(a.itemId ? { itemId: a.itemId } : {}), progress: 0, state: "uploading", abort });
   emit();
   uploadVideo({ file: a.file, clientId: a.clientId, title: a.title, itemId: a.itemId, uploaderId: a.uploaderId, targetStatus: a.targetStatus, signal: abort.signal, onProgress: (f) => patch(id, { progress: f }) })
     .then((t) => { patch(id, { state: "done", progress: 1 }); a.onDone?.(t); })

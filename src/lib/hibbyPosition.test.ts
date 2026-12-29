@@ -1,5 +1,4 @@
-// @ts-ignore project tests run with Bun
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { clampFab, defaultFab, panelPlacement } from "./hibbyPosition";
 
 const phone = { width: 390, height: 844, floor: 780 }; // bottom menu starts at 780

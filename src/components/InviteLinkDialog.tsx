@@ -18,7 +18,7 @@ const fnError = async (error: any, data: any) => {
   try { return (await error.context?.json())?.error ?? error.message; } catch { return error.message as string; }
 };
 
-export function InviteLinkDialog({ open, onOpenChange, defaultClient }: { open: boolean; onOpenChange: (o: boolean) => void; defaultClient?: string }) {
+export function InviteLinkDialog({ open, onOpenChange, defaultClient }: { open: boolean; onOpenChange: (o: boolean) => void; defaultClient?: string | undefined }) {
   const { clients } = useClient();
   const qc = useQueryClient();
   const [clientId, setClientId] = useState(defaultClient ?? "");
@@ -48,7 +48,7 @@ export function InviteLinkDialog({ open, onOpenChange, defaultClient }: { open: 
     const { data, error } = await supabase.functions.invoke("invite-link", { body });
     setBusy(false);
     const msg = await fnError(error, data);
-    if (msg) return toast.error(msg);
+    if (msg) { toast.error(msg); return; }
     toast.success(ok);
     qc.invalidateQueries({ queryKey: key });
   };
@@ -60,12 +60,12 @@ export function InviteLinkDialog({ open, onOpenChange, defaultClient }: { open: 
   const createAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!clientId) return toast.error("Kies eerst een klant");
+    if (!clientId) { toast.error("Kies eerst een klant"); return; }
     setBusy(true);
     const { data, error } = await supabase.functions.invoke("invite-link", { body: { action: "create_account", client_id: clientId, email, full_name: name } });
     setBusy(false);
     const msg = await fnError(error, data);
-    if (msg) return toast.error(msg);
+    if (msg) { toast.error(msg); return; }
     setMade({ name: name.trim(), email: data.email, password: data.password });
     qc.invalidateQueries({ queryKey: ["users"] });
   };

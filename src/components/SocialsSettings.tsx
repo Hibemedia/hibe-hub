@@ -28,7 +28,7 @@ export function SocialsSettings({ open, onOpenChange, clients, hibeClients }: { 
   const error = clientDraftsError(drafts);
 
   const save = async () => {
-    if (error) return toast.error(error);
+    if (error) { toast.error(error); return; }
     setBusy(true);
     try {
       await callSocials({

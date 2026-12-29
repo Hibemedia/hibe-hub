@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { dashboardRange, upcomingDashboardMoments, personalFeedback, openChecklistRows } from "./dashboard-view";
 
 const now = new Date("2026-11-25T08:40:00Z");

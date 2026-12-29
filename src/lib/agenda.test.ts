@@ -1,5 +1,4 @@
-// @ts-ignore bun types not installed in app tsconfig
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect } from "vitest";
 import { monthGrid, entriesOn, absentOn, shootRow, ymd, AgendaEntry } from "./agenda";
 
 const list: AgendaEntry[] = [
@@ -12,8 +11,8 @@ describe("agenda", () => {
   it("month grid starts on Monday and has 42 days", () => {
     const g = monthGrid(2026, 10); // November 2026, 1st is a Sunday
     expect(g).toHaveLength(42);
-    expect(ymd(g[0])).toBe("2026-10-26");
-    expect(g[0].getDay()).toBe(1);
+    expect(ymd(g[0]!)).toBe("2026-10-26");
+    expect(g[0]!.getDay()).toBe(1);
   });
   it("multi-day vacation shows on every day in its range, ordered shoot first", () => {
     expect(entriesOn("2026-11-12", list).map((e) => e.id)).toEqual(["s", "m", "v"]);
@@ -39,7 +38,7 @@ describe("week occupancy", () => {
     { id: "2", kind: "edit" as const, title: "e", start: "2026-11-18", end: "2026-11-18", people: ["a"] },
     { id: "3", kind: "vacation" as const, title: "v", start: "2026-11-16", end: "2026-11-20", people: ["b"] },
   ];
-  it("work week is monday to friday", () => { const w = workWeek(new Date(2026, 10, 18)); expect(w[0].getDate()).toBe(16); expect(w[4].getDate()).toBe(20); });
+  it("work week is monday to friday", () => { const w = workWeek(new Date(2026, 10, 18)); expect(w[0]!.getDate()).toBe(16); expect(w[4]!.getDate()).toBe(20); });
   it("shoot plus edit on one day is overloaded", () => expect(personDayLoad("a", "2026-11-18", L).level).toBe("over"));
   it("empty day is free", () => expect(personDayLoad("a", "2026-11-17", L).level).toBe("free"));
   it("vacation removes capacity", () => { const t = teamDayLoad(["a", "b"], "2026-11-18", L); expect(t.available).toBe(1); expect(t.capacity).toBe(4); expect(t.load).toBe(5); });

@@ -1,5 +1,4 @@
-// @ts-ignore project tests run with Bun
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { videoType, AI_COPY_MAX } from "../../supabase/functions/r2-video/limits";
 
 describe("video upload limits", () => {

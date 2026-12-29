@@ -32,7 +32,7 @@ function wrap(text: string, font: any, size: number, width: number, maxLines: nu
     if (lines.length === maxLines) break;
   }
   if (lines.length < maxLines && cur) lines.push(cur);
-  if (lines.length === maxLines && lines.join(" ").length < text.length) lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…";
+  if (lines.length === maxLines && lines.join(" ").length < text.length) lines[maxLines - 1] = (lines[maxLines - 1] ?? "").replace(/\s*\S*$/, "") + "…";
   return lines;
 }
 
@@ -93,8 +93,8 @@ export async function buildPlanningPdf(clientName: string, posts: PlanPost[], re
       daily.forEach((d, i) => { const bh = (d.views / max) * (ch - 34);
         page.drawRectangle({ x: M + 12 + i * bw + bw * 0.15, y: y - ch + 18, width: bw * 0.7, height: Math.max(1, bh), color: d.views === max ? lime : rgb(0.75, 0.75, 0.73) }); });
       const dd = (x: string) => new Date(`${x}T12:00:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
-      page.drawText(dd(daily[0].date), { x: M + 12, y: y - ch + 6, size: 7, font: reg, color: grey });
-      const le = dd(daily[daily.length - 1].date); page.drawText(le, { x: M + cw - 12 - reg.widthOfTextAtSize(le, 7), y: y - ch + 6, size: 7, font: reg, color: grey });
+      page.drawText(dd(daily[0]!.date), { x: M + 12, y: y - ch + 6, size: 7, font: reg, color: grey });
+      const le = dd(daily[daily.length - 1]!.date); page.drawText(le, { x: M + cw - 12 - reg.widthOfTextAtSize(le, 7), y: y - ch + 6, size: 7, font: reg, color: grey });
       const pk = `Piek: ${fmt(max)}`; page.drawText(pk, { x: M + cw - 12 - bold.widthOfTextAtSize(pk, 8), y: y - 14, size: 8, font: bold, color: ink });
       y -= ch + 18;
     }
@@ -114,9 +114,9 @@ export async function buildPlanningPdf(clientName: string, posts: PlanPost[], re
       if (wd.some((v) => v > 0)) {
         const bx = M + half + 12; page.drawText("Beste dag", { x: bx, y: top - 10, size: 11, font: bold, color: ink });
         page.drawRectangle({ x: bx, y: top - 76, width: half, height: 58, color: card });
-        const best = wd.indexOf(Math.max(...wd));
-        page.drawText(days[best].charAt(0).toUpperCase() + days[best].slice(1), { x: bx + 12, y: top - 44, size: 16, font: bold, color: ink });
-        page.drawText(`Gemiddeld ${fmt(Math.round(wd[best]))} weergaven op ${days[best]}`, { x: bx + 12, y: top - 62, size: 8, font: reg, color: grey });
+        const best = wd.indexOf(Math.max(...wd)); const bestDay = days[best] ?? ""; const bestViews = wd[best] ?? 0;
+        page.drawText(bestDay.charAt(0).toUpperCase() + bestDay.slice(1), { x: bx + 12, y: top - 44, size: 16, font: bold, color: ink });
+        page.drawText(`Gemiddeld ${fmt(Math.round(bestViews))} weergaven op ${bestDay}`, { x: bx + 12, y: top - 62, size: 8, font: reg, color: grey });
         cy = Math.min(cy, top - 76);
       }
       y = cy - 16;
@@ -126,7 +126,7 @@ export async function buildPlanningPdf(clientName: string, posts: PlanPost[], re
       results.top.forEach((v, i) => {
         page.drawRectangle({ x: M, y: y - 24, width: W - 2 * M, height: 24, color: i % 2 ? rgb(1, 1, 1) : card });
         page.drawText(String(i + 1), { x: M + 10, y: y - 16, size: 9, font: bold, color: ink });
-        const t = wrap(pdfSafe(v.title ?? "") || "Zonder titel", reg, 9, 300, 1)[0];
+        const t = wrap(pdfSafe(v.title ?? "") || "Zonder titel", reg, 9, 300, 1)[0] ?? "";
         page.drawText(t, { x: M + 28, y: y - 16, size: 9, font: reg, color: ink });
         page.drawText(NET[v.network] ?? v.network, { x: M + 345, y: y - 16, size: 8, font: reg, color: grey });
         const vv = `${fmt(v.views)} weergaven`; page.drawText(vv, { x: W - M - 10 - bold.widthOfTextAtSize(vv, 9), y: y - 16, size: 9, font: bold, color: ink });
@@ -142,8 +142,8 @@ export async function buildPlanningPdf(clientName: string, posts: PlanPost[], re
       const dl = m.date ? new Date(`${m.date}T12:00:00`).toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" }) : "Datum volgt";
       page.drawText(dl, { x: M + 12, y: y - 16, size: 9, font: bold, color: ink });
       page.drawText(m.start_time ? m.start_time.slice(0, 5) : "", { x: M + 12, y: y - 30, size: 8, font: reg, color: grey });
-      page.drawText(wrap(pdfSafe(m.title) || "Contentmoment", bold, 10, 300, 1)[0], { x: M + 110, y: y - 16, size: 10, font: bold, color: ink });
-      if (m.location) page.drawText(wrap(pdfSafe(m.location), reg, 8, 300, 1)[0], { x: M + 110, y: y - 30, size: 8, font: reg, color: grey });
+      page.drawText(wrap(pdfSafe(m.title) || "Contentmoment", bold, 10, 300, 1)[0] ?? "", { x: M + 110, y: y - 16, size: 10, font: bold, color: ink });
+      if (m.location) page.drawText(wrap(pdfSafe(m.location), reg, 8, 300, 1)[0] ?? "", { x: M + 110, y: y - 30, size: 8, font: reg, color: grey });
       const st = m.status === "optie" || m.status === "in_optie" ? "In optie" : "Bevestigd", sw = reg.widthOfTextAtSize(st, 8) + 14;
       page.drawRectangle({ x: W - M - 12 - sw, y: y - 26, width: sw, height: 14, color: st === "Bevestigd" ? lime : rgb(1, 1, 1) });
       page.drawText(st, { x: W - M - 5 - sw, y: y - 22, size: 8, font: reg, color: ink });
@@ -160,7 +160,7 @@ export async function buildPlanningPdf(clientName: string, posts: PlanPost[], re
   }
   let lastDay = "";
   for (let i = 0; i < posts.length; i++) {
-    const p = posts[i]; const day = p.date?.slice(0, 10) ?? "";
+    const p = posts[i]!; const day = p.date?.slice(0, 10) ?? "";
     const needDay = day !== lastDay; const h = 96;
     if (y - h - (needDay ? 24 : 0) < M + 20) { page = doc.addPage([W, H]); n++; header(); lastDay = ""; }
     if (day !== lastDay) {

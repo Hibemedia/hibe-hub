@@ -25,7 +25,7 @@ export function useClientLogos() {
   return m;
 }
 
-export function ClientMark({ id, name, url, size = 28, className }: { id: string; name: string; url?: string; size?: number; className?: string }) {
+export function ClientMark({ id, name, url, size = 28, className }: { id: string; name: string; url?: string | undefined; size?: number | undefined; className?: string | undefined }) {
   if (url) return <img src={url} alt="" className={cn("shrink-0 rounded-full bg-popover object-cover", className)} style={{ width: size, height: size }} />;
   return (
     <span className={cn("flex shrink-0 items-center justify-center rounded-full font-bold", LETTER[clientColorSlot(id)], className)}
@@ -49,7 +49,7 @@ export function VideoThumb({ versionId, className, logo }: { versionId: string |
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: "200px" });
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: "200px" });
     io.observe(el); return () => io.disconnect();
   }, []);
   const { data: url } = usePlayUrl(seen && versionId ? versionId : undefined);

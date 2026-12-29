@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
