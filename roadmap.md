@@ -11,6 +11,6 @@
 ## Mobiele app (App Store en Android)
 - [x] Project overgezet naar TanStack Start; 22 achtergronddiensten blijven op hun vaste adres.
 - [x] Mobiele app aangemaakt in expo/ met HIBE-huisstijl, naam, pictogram en openingsscherm; koppelingspakketten geïnstalleerd.
-- [ ] Inloggen in de mobiele app (zelfde accounts): kan pas bij het volgende bericht, dan staat de gegevenskoppeling van de app klaar.
+- [x] Inloggen in de mobiele app met dezelfde accounts; welkomscherm toont naam, rol en klant via de gedeelde gegevensbron (getMe). Getest in het voorbeeld.
 - [ ] Schermen in de mobiele app met dezelfde gegevens als de website: klant (video's beoordelen, planning) en HIBE (Mijn dag, taken, media, chat), stap voor stap.
-- [ ] Indienen bij App Store en Google Play: wacht op betaalde ontwikkelaarsaccounts van de gebruiker.
+- [ ] Indienen bij App Store (gebruiker heeft account; koppelen zodra de schermen af zijn) en Google Play (account nog niet bevestigd).

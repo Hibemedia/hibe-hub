@@ -42,6 +42,8 @@ import { Route as HibeTakenRouteImport } from './routes/hibe.taken'
 import { Route as UitnodigingTokenRouteImport } from './routes/uitnodiging.$token'
 import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.index'
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as HibeKlantIdRouteImport } from './routes/hibe.klant.$id'
 import { Route as HibeKlantenIndexRouteImport } from './routes/hibe.klanten.index'
 import { Route as HibeKlantenBeheerRouteImport } from './routes/hibe.klanten.beheer'
@@ -236,6 +238,16 @@ const ClientVideosVideoIdRoute = ClientVideosVideoIdRouteImport.update({
   path: '/videos/$videoId',
   getParentRoute: () => ClientRoute,
 } as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HibeKlantIdRoute = HibeKlantIdRouteImport.update({
   id: '/klant/$id',
   path: '/klant/$id',
@@ -417,6 +429,8 @@ export interface FileRoutesByFullPath {
   '/uitnodiging/$token': typeof UitnodigingTokenRoute
   '/hibe/': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/hibe/klant/$id': typeof HibeKlantIdRouteWithChildren
   '/hibe/klanten/beheer': typeof HibeKlantenBeheerRoute
   '/hibe/videos/$id': typeof HibeVideosIdRoute
@@ -479,6 +493,8 @@ export interface FileRoutesByTo {
   '/': typeof ClientIndexRoute
   '/hibe': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/hibe/klanten/beheer': typeof HibeKlantenBeheerRoute
   '/hibe/videos/$id': typeof HibeVideosIdRoute
   '/videos': typeof ClientVideosIndexRoute
@@ -542,6 +558,8 @@ export interface FileRoutesById {
   '/_client/': typeof ClientIndexRoute
   '/hibe/': typeof HibeIndexRoute
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/hibe/klant/$id': typeof HibeKlantIdRouteWithChildren
   '/hibe/klanten/beheer': typeof HibeKlantenBeheerRoute
   '/hibe/videos/$id': typeof HibeVideosIdRoute
@@ -607,6 +625,8 @@ export interface FileRouteTypes {
     | '/uitnodiging/$token'
     | '/hibe/'
     | '/videos/$videoId'
+    | '/api/public/me'
+    | '/api/public/version'
     | '/hibe/klant/$id'
     | '/hibe/klanten/beheer'
     | '/hibe/videos/$id'
@@ -669,6 +689,8 @@ export interface FileRouteTypes {
     | '/'
     | '/hibe'
     | '/videos/$videoId'
+    | '/api/public/me'
+    | '/api/public/version'
     | '/hibe/klanten/beheer'
     | '/hibe/videos/$id'
     | '/videos'
@@ -731,6 +753,8 @@ export interface FileRouteTypes {
     | '/_client/'
     | '/hibe/'
     | '/_client/videos/$videoId'
+    | '/api/public/me'
+    | '/api/public/version'
     | '/hibe/klant/$id'
     | '/hibe/klanten/beheer'
     | '/hibe/videos/$id'
@@ -770,6 +794,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   HibeAlsIdRoute: typeof HibeAlsIdRouteWithChildren
 }
 
@@ -1005,6 +1031,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/videos/$videoId'
       preLoaderRoute: typeof ClientVideosVideoIdRouteImport
       parentRoute: typeof ClientRoute
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/hibe/klant/$id': {
       id: '/hibe/klant/$id'
@@ -1366,6 +1406,8 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UitnodigingTokenRoute: UitnodigingTokenRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   HibeAlsIdRoute: HibeAlsIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
