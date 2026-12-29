@@ -4,6 +4,24 @@
     "info": {
       "en-US": {
         "title": "HIBE Hub: Video Review",
+        "subtitle": "Watch, approve, give feedback",
+        "description": "Video feedback without the back and forth. HIBE Hub puts the videos HIBE made for you in one place, so you can watch and review them right away.\n\nSign in and open the video that is waiting for you. Play it, and approve it with one tap when everything is right.\n\nWant something changed? Leave a comment at the exact moment in the video and say whether it is about the edit or the subtitles. Everyone knows precisely what you mean.\n\nVideos that are being reworked or that you already approved stay neatly listed. If a video cannot play, the app tells you clearly, so you always know where you stand.\n\nFor anyone who wants to review quickly and clearly, straight from their phone.",
+        "keywords": [
+          "comment",
+          "approval",
+          "timecode",
+          "client",
+          "edit",
+          "subtitles",
+          "notes",
+          "revision",
+          "agency",
+          "content"
+        ],
+        "promoText": ""
+      },
+      "nl-NL": {
+        "title": "HIBE Hub: Video Review",
         "subtitle": "Bekijk, keur goed, reageer",
         "description": "Videofeedback zonder gedoe. HIBE Hub brengt je video's op één plek, zodat je ze direct kunt bekijken en beoordelen.\n\nLog in en open de video die voor je klaarstaat. Speel hem af en keur hem met één tik goed als alles klopt.\n\nIs er iets dat aangepast moet worden? Laat een opmerking achter en geef aan op welk moment in de video die over gaat. Zo weet iedereen precies waar je op doelt.\n\nVideo's die al zijn verwerkt, staan overzichtelijk voor je klaar. Een video die even niet afspeelt, meldt de app duidelijk, zodat je weet waar je aan toe bent.\n\nVoor wie snel en helder wil beoordelen, vanaf je telefoon.",
         "keywords": [
@@ -24,6 +42,11 @@
   "play": {
     "info": {
       "en-US": {
+        "title": "HIBE Hub: Video Review",
+        "shortDescription": "Watch your videos, approve them and give feedback at the exact moment.",
+        "fullDescription": "HIBE Hub is the app for watching, approving and commenting on the videos HIBE makes for you. Everything you need to review a video is in one place.\n\nSign in and open your videos from the overview. Play a video right in the app. Happy with the result? Approve it with one tap and everyone knows it is done.\n\nWant a change? Add a comment and link it to a specific moment in the video, and say whether it is about the edit or the subtitles. The timestamp makes feedback concrete, so the editor sees at once what you mean.\n\nWhat you do with the app:\n- Sign in with your account\n- Play videos on your phone\n- Approve a video\n- Add comments at a moment in the video\n\nIf a video cannot play, you get a clear message. Reviewing stays simple, also on the go.\n\nThe app is made for clients who want to respond to video quickly, without long email threads or loose files."
+      },
+      "nl-NL": {
         "title": "HIBE Hub: Video Review",
         "shortDescription": "Bekijk video's, keur ze goed en geef feedback op het juiste moment.",
         "fullDescription": "HIBE Hub is de app om video's te bekijken, goed te keuren en van commentaar te voorzien. Alles wat je nodig hebt om een opname te beoordelen, vind je op één plek.\n\nLog in en open je clips in het overzicht. Verwerkte video's speel je direct af in de app. Klopt het resultaat, dan keur je het goed met één tik en weet iedereen dat het klaar is.\n\nWil je iets laten aanpassen? Plaats een opmerking en koppel die aan een specifiek moment in de video. Die tijdsaanduiding maakt feedback concreet, zodat de maker meteen ziet waar het over gaat en niet hoeft te zoeken.\n\nWat je met de app doet:\n- Inloggen met je account\n- Video's afspelen op je telefoon\n- Een clip goedkeuren\n- Opmerkingen plaatsen met een tijdstip in de video\n\nSpeelt een film een keer niet af, dan krijg je daar een duidelijke melding van. Zo blijft het beoordelen eenvoudig, ook onderweg.\n\nDe app is gemaakt voor wie snel wil schakelen over videomateriaal, zonder lange mailketens of losse bestanden. Download hem en geef je feedback waar en wanneer het jou uitkomt."

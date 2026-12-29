@@ -152,6 +152,27 @@
       }
     },
     {
+      "name": "getAppLinks",
+      "method": "GET",
+      "path": "/api/public/links",
+      "file": "src/routes/api/public/links.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "privacyUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "privacyUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getClientVideo",
       "method": "GET",
       "path": "/api/public/client-videos/$id",
@@ -517,6 +538,7 @@
     "src/routes/api/public/client-videos.$id.ts": "sha256:7bf425124e6a19d5620e76f8aeef94a076e02d26cb14d53800fc836182cc483d",
     "src/routes/api/public/client-videos.ts": "sha256:825dc8e9a69502c4736e1ae683dd5044254395121ede623c9e8d9b4c38b3d63d",
     "src/routes/api/public/hooks/client-video-ready.ts": "sha256:4f8693168cfc91a50d514ad3c00c6de85b3ef30b0580ad87b1c41a7f050d8958",
+    "src/routes/api/public/links.ts": "sha256:62f06492fb2eb63a8e11fe3747a6df99c0ed1982824ccd757d6ce8131a7137ef",
     "src/routes/api/public/me.ts": "sha256:dbd05a3b276fd6692521f0f4e8f06d16aa0296626e20b5d3804212ae5241cec9",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"

@@ -68,6 +68,13 @@ export function decideClientVideo(input: DecideClientVideoInput): Promise<Decide
   return api.post<DecideClientVideoOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/decision`, rest).then((data) => _knownEnums(data, {"props":{"state":{"anyOf":{"string":{"enum":["review","waiting","approved"]}}}}}) as DecideClientVideoOutput);
 }
 
+export interface GetAppLinksOutput {
+  privacyUrl: string;
+}
+export function getAppLinks(): Promise<GetAppLinksOutput> {
+  return api.get<GetAppLinksOutput>(`/api/public/links`);
+}
+
 export interface GetClientVideoInput {
   id: string;
 }

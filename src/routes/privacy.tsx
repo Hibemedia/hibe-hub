@@ -1,0 +1,218 @@
+import type { ReactNode } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import logo from "@/assets/hibe-logo.png";
+
+const DESCRIPTION = "Welke gegevens HIBE Hub en de HIBE Hub-app verwerken, waarvoor, en met wie ze worden gedeeld.";
+
+export const Route = createFileRoute("/privacy")({
+  head: () => ({
+    meta: [
+      { title: "Privacybeleid | HIBE Hub" },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: "Privacybeleid | HIBE Hub" },
+      { property: "og:description", content: DESCRIPTION },
+      // Concept: weghalen zodra alle "Nog invullen"-punten zijn ingevuld.
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Privacy,
+});
+
+/** A fact only HIBE knows. Every one of these must be replaced before the policy counts as final. */
+function Todo({ children }: { children: ReactNode }) {
+  return <mark className="rounded-tag bg-[hsl(48_96%_89%)] px-1.5 py-0.5 text-sm font-medium text-foreground">Nog invullen: {children}</mark>;
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <div className="space-y-3 text-[15px] leading-relaxed text-foreground/85 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">{children}</div>
+    </section>
+  );
+}
+
+function Privacy() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="bg-primary-dark text-background">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4 md:px-6">
+          <a href="/" className="flex items-center gap-3">
+            <img src={logo} alt="HIBE" className="h-7 w-auto" />
+            <span className="border-l border-background/30 pl-3 text-sm font-medium">Hub</span>
+          </a>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl space-y-8 px-4 py-8 md:px-6 md:py-12">
+        <div className="space-y-3">
+          <h1 className="text-3xl font-semibold md:text-4xl">Privacybeleid</h1>
+          <p className="text-sm text-muted-foreground">
+            Laatst bijgewerkt: <Todo>datum</Todo>
+          </p>
+          <p className="rounded-lg border border-border bg-card p-4 text-sm">
+            Dit is een concept. De geel gemarkeerde punten moeten nog worden ingevuld en de tekst is nog niet juridisch
+            gecontroleerd.
+          </p>
+        </div>
+
+        <Section title="Wie zijn wij">
+          <p>
+            HIBE Hub is het platform van HIBE waarin klanten en het HIBE-team samenwerken aan video's en content. Dit
+            beleid geldt voor de website hibespace.com en voor de app HIBE Hub op iPhone en Android.
+          </p>
+          <p>
+            Verantwoordelijk voor de verwerking van je gegevens: <Todo>officiële bedrijfsnaam en rechtsvorm</Todo>,{" "}
+            <Todo>vestigingsadres</Todo>, KvK-nummer <Todo>KvK-nummer</Todo>. Voor vragen over privacy bereik je ons via{" "}
+            <Todo>e-mailadres voor privacyvragen</Todo>.
+          </p>
+        </Section>
+
+        <Section title="Welke gegevens we verwerken">
+          <p>Je kunt HIBE Hub alleen gebruiken met een account dat HIBE voor je aanmaakt of waarvoor je een uitnodiging krijgt.</p>
+          <ul>
+            <li>
+              <strong>Je account:</strong> naam, e-mailadres, je wachtwoord (niet leesbaar opgeslagen), bij welke klant je
+              hoort en je rol. Als je die zelf toevoegt ook je functie en een profielfoto. We houden bij wanneer je voor het
+              laatst actief was.
+            </li>
+            <li>
+              <strong>Je beoordelingen:</strong> welke video's je goedkeurt en de opmerkingen die je plaatst, met het moment in
+              de video en het tijdstip waarop je ze plaatste.
+            </li>
+            <li>
+              <strong>Content en bestanden:</strong> de video's, scripts, planning, huisstijlbestanden en omschrijvingen die
+              HIBE en de klant in de Hub zetten.
+            </li>
+            <li>
+              <strong>Resultaten van social media:</strong> cijfers van de gekoppelde kanalen van een klant, zoals volgers en
+              weergaven per bericht.
+            </li>
+            <li>
+              <strong>Meldingen op je telefoon:</strong> alleen als je meldingen aanzet in de app bewaren we de code waarmee
+              je toestel meldingen ontvangt en of het een iPhone of Android-toestel is.
+            </li>
+            <li>
+              <strong>HIBE-medewerkers:</strong> berichten en afbeeldingen in de teamchat, taken, agenda-afspraken en
+              gesprekken met de assistent Hibby. Als een medewerker de omgeving van een klant bekijkt, leggen we vast wie dat
+              deed en wanneer.
+            </li>
+            <li>
+              <strong>Aanvragen:</strong> berichten die via het contactformulier van HIBE binnenkomen (naam, bedrijf,
+              e-mailadres, telefoonnummer en bericht) zijn in de Hub alleen zichtbaar voor HIBE-medewerkers.
+            </li>
+          </ul>
+        </Section>
+
+        <Section title="Waarvoor we ze gebruiken">
+          <ul>
+            <li>Je laten inloggen en alleen de gegevens van je eigen bedrijf laten zien.</li>
+            <li>Video's laten beoordelen en je feedback bij de juiste editor brengen.</li>
+            <li>Je op de hoogte houden: e-mails over je account en, als je dat aanzet, een melding bij een nieuwe video.</li>
+            <li>Planning en resultaten van je content laten zien.</li>
+            <li>De Hub veilig houden en fouten opsporen.</li>
+          </ul>
+          <p>We verkopen je gegevens niet, tonen geen advertenties en volgen je niet in andere apps of op andere websites.</p>
+          <p>
+            Grondslagen volgens de AVG: <Todo>laten bevestigen, bijvoorbeeld uitvoering van de overeenkomst met de klant,
+            gerechtvaardigd belang en toestemming voor meldingen</Todo>.
+          </p>
+        </Section>
+
+        <Section title="Met wie we gegevens delen">
+          <p>We schakelen andere partijen alleen in om de Hub te laten werken:</p>
+          <ul>
+            <li>
+              <strong>Lovable:</strong> hosting van de website, de database, inloggen, het versturen van e-mails en
+              bezoekstatistieken.
+            </li>
+            <li><strong>Cloudflare:</strong> opslag van de videobestanden.</li>
+            <li>
+              <strong>Apple:</strong> bezorgt meldingen op je iPhone. Apple ontvangt daarvoor de code van je toestel en de
+              tekst van de melding, waaronder de titel van de video.
+            </li>
+            <li><strong>Metricool:</strong> levert de cijfers van de gekoppelde social kanalen.</li>
+            <li>
+              <strong>AI-diensten:</strong> voor suggesties bij video's, bijschriften, scriptideeën en de assistent Hibby
+              worden de betreffende video's en teksten naar een AI-model gestuurd.
+            </li>
+            <li>
+              <strong>Google:</strong> de website laadt het lettertype via Google Fonts. Je browser legt daarvoor contact met
+              Google, dat daarbij je IP-adres ontvangt.
+            </li>
+          </ul>
+          <p>
+            Waar deze partijen gegevens opslaan en welke afspraken daarover zijn gemaakt:{" "}
+            <Todo>landen of regio's van opslag en de verwerkersovereenkomsten</Todo>.
+          </p>
+        </Section>
+
+        <Section title="Bezoekstatistieken en cookies">
+          <p>
+            Voor bezoekstatistieken van de website gebruiken we de analytics van Lovable. Die gebruikt geen cookies, slaat
+            niets op je apparaat op, bewaart geen IP-adressen en herkent bezoekers niet. Lovable verzamelt deze gegevens
+            voor ons. Het{" "}
+            <a className="underline" href="https://lovable.dev/privacy" target="_blank" rel="noreferrer">
+              privacybeleid van Lovable
+            </a>{" "}
+            legt uit hoe het daarmee omgaat.
+          </p>
+          <p>
+            Vastgelegd wordt: welke pagina's worden bezocht, waar bezoekers vandaan komen, hun land, browser,
+            besturingssysteem en type apparaat, hoe lang ze blijven, hoe snel pagina's laden, fouten, en op welke knoppen
+            en links wordt geklikt. Gedetailleerde gegevens worden 90 dagen bewaard en dagelijkse samenvattingen een jaar.
+          </p>
+          <p>
+            We registreren klikken en andere handelingen van elke bezoeker, tenzij je browser een Global Privacy
+            Control-signaal meestuurt. We tellen voor elke bezoeker eenvoudige bezoekstatistieken: bezochte pagina's, tijd
+            op de pagina, laadsnelheid en fouten. Hiervoor gebruiken we geen cookies en je bent er niet mee te herkennen.
+          </p>
+          <p>
+            Onze hostingpartij plaatst één strikt noodzakelijke cookie. Die zorgt ervoor dat elke pagina die je laadt uit
+            dezelfde versie van de site komt. De cookie bevat geen informatie over jou en verloopt binnen 7 dagen.
+          </p>
+          <p>
+            Om je ingelogd te houden bewaart de website je inlogsessie in de opslag van je browser en de app in de
+            beveiligde opslag van je telefoon. Daarnaast onthoudt je browser of telefoon enkele voorkeuren, zoals de stand
+            van het menu en of je de vraag over meldingen al hebt beantwoord.
+          </p>
+        </Section>
+
+        <Section title="Hoe lang we gegevens bewaren">
+          <ul>
+            <li>Video's in de prullenbak worden na één maand definitief verwijderd.</li>
+            <li>
+              Accountgegevens, opmerkingen en overige content: <Todo>bewaartermijnen, bijvoorbeeld tot een bepaalde tijd na
+              het einde van de samenwerking</Todo>.
+            </li>
+          </ul>
+        </Section>
+
+        <Section title="Je rechten">
+          <p>
+            Je kunt ons vragen om je gegevens in te zien, te verbeteren, te verwijderen of over te dragen, en je kunt
+            bezwaar maken tegen het gebruik ervan. Wil je je account en de bijbehorende gegevens laten verwijderen, stuur
+            dan een bericht naar <Todo>e-mailadres voor privacyvragen</Todo>. We reageren binnen{" "}
+            <Todo>reactietermijn</Todo>.
+          </p>
+          <p>Meldingen zet je op elk moment uit in de instellingen van je telefoon.</p>
+          <p>
+            Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de toezichthouder:{" "}
+            <Todo>toezichthouder, in Nederland de Autoriteit Persoonsgegevens</Todo>.
+          </p>
+        </Section>
+
+        <Section title="Beveiliging">
+          <p>
+            Elke klant ziet alleen de gegevens van het eigen bedrijf. Video's en andere bestanden zijn niet openbaar en
+            worden alleen via tijdelijke links getoond aan wie is ingelogd. Verbindingen met de Hub zijn versleuteld.
+          </p>
+        </Section>
+
+        <Section title="Wijzigingen">
+          <p>Als dit beleid verandert, staat de nieuwe versie op deze pagina met de datum van de wijziging.</p>
+        </Section>
+      </main>
+    </div>
+  );
+}

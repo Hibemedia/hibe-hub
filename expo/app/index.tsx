@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ClientVideos } from "@/components/ClientVideos";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -90,6 +91,7 @@ function SignIn() {
       <Text variant="caption">
         Je gebruikt hetzelfde account als op hibespace.com. Wachtwoord vergeten? Vraag daar een nieuwe aan.
       </Text>
+      <PrivacyLink />
     </View>
   );
 }
@@ -141,7 +143,7 @@ function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
           <Text className="font-display text-[28px] leading-[34px]">Hoi {load.me.firstName}</Text>
           <Text className="text-muted-foreground">
             {load.me.role === "admin"
-              ? "Je bent ingelogd als HIBE-team. De schermen voor het team volgen; gebruik tot die tijd hibespace.com."
+              ? "Je bent ingelogd als HIBE-team. Deze app is er voor klanten; als team werk je op hibespace.com."
               : "Je account heeft nog geen toegang. Neem contact op met HIBE."}
           </Text>
           <Text className="text-muted-foreground">{load.me.email}</Text>
@@ -150,6 +152,7 @@ function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
       <Button variant="tinted" onPress={() => void signOut()}>
         Uitloggen
       </Button>
+      <PrivacyLink />
     </View>
   );
 }

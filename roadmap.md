@@ -16,4 +16,7 @@
 - [x] Meldingen op iPhone voor klanten bij een video die klaarstaat: toestelregistratie, meldingsdienst via database-trigger en kaart in de app gebouwd; registratie en dienst getest, echte bezorging nog niet.
 - [ ] Meldingen afmaken: Apple-sleutel is opgeslagen en door Apple geaccepteerd; wacht op publiceren en op een nieuwe iPhone-build om echte bezorging te testen; Android volgt met het Google Play-account.
 - [ ] Mobiele app stap 2: klant planning en overzicht. Stap 3: HIBE Mijn dag en taken. Stap 4: HIBE media en chat. Wacht op 'ga verder' van de gebruiker.
-- [ ] Indienen bij App Store (gebruiker heeft account; koppelen zodra de schermen af zijn) en Google Play (account nog niet bevestigd).
+- [x] App Store-voorbereiding: winkeltekst onder nl-NL plus Engelse versie onder en-US; conceptpagina /privacy; link naar privacybeleid in de app; controle op afkeurpunten gedaan.
+- [ ] Privacybeleid afmaken: wacht op bedrijfsgegevens, contactadres, bewaartermijnen, opslaglocaties en datum van de gebruiker; daarna 'concept' en noindex weghalen en na publiceren privacyPolicyUrl in store.config.json zetten.
+- [ ] Vóór indienen: demo-account met voorbeeldvideo's voor Apple (Testklant HIBE heeft nu geen video's), account verwijderen in de app, schermafbeeldingen, ondersteuningsadres; wacht op keuzes van de gebruiker.
+- [ ] Indienen bij App Store (gebruiker heeft account) en Google Play (account nog niet bevestigd); eerst publiceren.

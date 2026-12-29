@@ -13,6 +13,7 @@ import { Route as ClientRouteImport } from './routes/_client'
 import { Route as HibeRouteImport } from './routes/hibe'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ClientIndexRouteImport } from './routes/_client.index'
 import { Route as ClientSplatRouteImport } from './routes/_client.$'
@@ -43,6 +44,7 @@ import { Route as UitnodigingTokenRouteImport } from './routes/uitnodiging.$toke
 import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.index'
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
 import { Route as ApiPublicClientVideosRouteImport } from './routes/api/public/client-videos'
+import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPushDevicesRouteImport } from './routes/api/public/push-devices'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -97,6 +99,11 @@ const HomeRoute = HomeRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -247,6 +254,11 @@ const ClientVideosVideoIdRoute = ClientVideosVideoIdRouteImport.update({
 const ApiPublicClientVideosRoute = ApiPublicClientVideosRouteImport.update({
   id: '/api/public/client-videos',
   path: '/api/public/client-videos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
+  id: '/api/public/links',
+  path: '/api/public/links',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
@@ -441,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/hibe': typeof HibeRouteWithChildren
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof ClientSplatRoute
   '/branding': typeof ClientBrandingRoute
@@ -469,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/hibe/': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -510,6 +524,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof ClientSplatRoute
   '/branding': typeof ClientBrandingRoute
@@ -539,6 +554,7 @@ export interface FileRoutesByTo {
   '/hibe': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -581,6 +597,7 @@ export interface FileRoutesById {
   '/hibe': typeof HibeRouteWithChildren
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_client/$': typeof ClientSplatRoute
   '/_client/branding': typeof ClientBrandingRoute
@@ -610,6 +627,7 @@ export interface FileRoutesById {
   '/hibe/': typeof HibeIndexRoute
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -655,6 +673,7 @@ export interface FileRouteTypes {
     | '/hibe'
     | '/home'
     | '/login'
+    | '/privacy'
     | '/reset-password'
     | '/$'
     | '/branding'
@@ -683,6 +702,7 @@ export interface FileRouteTypes {
     | '/hibe/'
     | '/videos/$videoId'
     | '/api/public/client-videos'
+    | '/api/public/links'
     | '/api/public/me'
     | '/api/public/push-devices'
     | '/api/public/version'
@@ -724,6 +744,7 @@ export interface FileRouteTypes {
   to:
     | '/home'
     | '/login'
+    | '/privacy'
     | '/reset-password'
     | '/$'
     | '/branding'
@@ -753,6 +774,7 @@ export interface FileRouteTypes {
     | '/hibe'
     | '/videos/$videoId'
     | '/api/public/client-videos'
+    | '/api/public/links'
     | '/api/public/me'
     | '/api/public/push-devices'
     | '/api/public/version'
@@ -794,6 +816,7 @@ export interface FileRouteTypes {
     | '/hibe'
     | '/home'
     | '/login'
+    | '/privacy'
     | '/reset-password'
     | '/_client/$'
     | '/_client/branding'
@@ -823,6 +846,7 @@ export interface FileRouteTypes {
     | '/hibe/'
     | '/_client/videos/$videoId'
     | '/api/public/client-videos'
+    | '/api/public/links'
     | '/api/public/me'
     | '/api/public/push-devices'
     | '/api/public/version'
@@ -867,9 +891,11 @@ export interface RootRouteChildren {
   HibeRoute: typeof HibeRouteWithChildren
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
   ApiPublicClientVideosRoute: typeof ApiPublicClientVideosRouteWithChildren
+  ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPushDevicesRoute: typeof ApiPublicPushDevicesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -905,6 +931,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1115,6 +1148,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/client-videos'
       fullPath: '/api/public/client-videos'
       preLoaderRoute: typeof ApiPublicClientVideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/links': {
+      id: '/api/public/links'
+      path: '/api/public/links'
+      fullPath: '/api/public/links'
+      preLoaderRoute: typeof ApiPublicLinksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/me': {
@@ -1553,9 +1593,11 @@ const rootRouteChildren: RootRouteChildren = {
   HibeRoute: HibeRouteWithChildren,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UitnodigingTokenRoute: UitnodigingTokenRoute,
   ApiPublicClientVideosRoute: ApiPublicClientVideosRouteWithChildren,
+  ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPushDevicesRoute: ApiPublicPushDevicesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { PushPrompt } from "@/components/PushPrompt";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -170,6 +171,7 @@ export function ClientVideos({ clientName, email }: { clientName: string | null;
           <Button variant="tinted" onPress={() => void signOutThisPhone()}>
             Uitloggen
           </Button>
+          <PrivacyLink />
         </View>
       }
       stickySectionHeadersEnabled={false}
