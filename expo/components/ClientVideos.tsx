@@ -7,6 +7,7 @@ import { Pressable, RefreshControl, SectionList, View } from "react-native";
 
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { PushPrompt } from "@/components/PushPrompt";
+import { StillBadge, VideoStill } from "@/components/VideoStill";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { listClientVideos, type ListClientVideosOutput } from "@/lib/api.gen";
@@ -35,15 +36,13 @@ function Row({ video }: { video: Video }) {
       accessibilityRole="button"
       accessibilityLabel={video.title}
       onPress={() => router.push({ pathname: "/video/[id]", params: { id: video.id } })}
-      className="min-h-[64px] flex-row items-center gap-item px-margin py-stack active:bg-secondary"
+      className="min-h-[96px] flex-row items-center gap-item px-margin py-stack active:bg-secondary"
     >
-      <View className={`h-[40px] w-[40px] items-center justify-center rounded-control ${review ? "bg-accent" : "bg-muted"}`}>
-        <SymbolView
-          {...symbolProps(review ? "play.fill" : video.state === "waiting" ? "clock" : "checkmark")}
-          size={20}
-          tintColor={review ? colors.accentForeground : colors.mutedForeground}
-        />
-      </View>
+      <VideoStill
+        videoId={video.id}
+        version={video.changedAt}
+        badge={<StillBadge symbol={review ? "play.fill" : video.state === "waiting" ? "clock" : "checkmark"} strong={review} />}
+      />
       <View className="flex-1">
         <Text className="font-strong" numberOfLines={2}>
           {video.title}
@@ -142,7 +141,7 @@ export function ClientVideos({ clientName, email }: { clientName: string | null;
       {load.state === "loading" ? (
         <View className="gap-item">
           {[0, 1, 2].map((i) => (
-            <View key={i} className="h-[56px] rounded-control bg-muted" />
+            <View key={i} className="h-[80px] rounded-control bg-muted" />
           ))}
         </View>
       ) : null}
@@ -162,7 +161,7 @@ export function ClientVideos({ clientName, email }: { clientName: string | null;
           </Text>
         </View>
       )}
-      ItemSeparatorComponent={() => <View className="ml-[72px] mr-margin h-hairline bg-border" />}
+      ItemSeparatorComponent={() => <View className="ml-[77px] mr-margin h-hairline bg-border" />}
       ListHeaderComponent={header}
       ListFooterComponent={
         <View className="mt-pause gap-item px-margin">

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { categoryLabel, ClientLibrary, fileSize, networkLabel, shortDate } from "@/lib/api-schemas/client-app";
-import { callerClient, thumbLinks } from "@/lib/client-app.server";
+import { categoryLabel, ClientLibrary, fileSize, networkLabel, shortDate, thumbUrl } from "@/lib/api-schemas/client-app";
+import { callerClient } from "@/lib/client-app.server";
 import { groupPosted, type PostedRow } from "@/lib/posted-videos";
 
 const SHOWN = 30;
@@ -30,12 +30,11 @@ export const Route = createFileRoute("/api/public/client-library")({
           if (files.error) throw files.error;
           const grouped = groupPosted((posted.data ?? []) as PostedRow[]);
           const top = grouped.slice(0, SHOWN);
-          const links = await thumbLinks(supabase, top.map((v) => v.thumbnail_url));
           return {
             archive: (archive.data ?? []).map((v) => ({ id: v.id, title: v.title, dateLabel: shortDate(v.status_changed_at) })),
             posted: top.map((v) => ({
               id: v.id, title: v.title || "Zonder titel", views: v.views, dateLabel: shortDate(v.published_at),
-              thumb: (v.thumbnail_url && links.get(v.thumbnail_url)) || null,
+              thumb: thumbUrl(v.thumbnail_url),
               posts: v.posts.map((p) => ({ label: networkLabel(p.network), url: p.url && /^https?:\/\//i.test(p.url) ? p.url : null })),
             })),
             postedTotal: grouped.length,

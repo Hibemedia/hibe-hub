@@ -1,5 +1,16 @@
 import { z } from "zod/v4";
 
+const STORED_THUMB = "storage:thumbnails/";
+/**
+ * What the phone gets for a stored thumbnail reference: a path on this API that only answers the signed-in owner
+ * (the phone adds its sign-in), or an external https cover as it is. Never a link that works without sign-in.
+ */
+export function thumbUrl(ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  if (ref.startsWith(STORED_THUMB)) return `/api/public/client-thumb?p=${encodeURIComponent(ref.slice(STORED_THUMB.length))}`;
+  return /^https:\/\//i.test(ref) ? ref : null;
+}
+
 import { momentStatus } from "@/lib/content-moment-list";
 import { almostThereRemaining, medalMaterial, MEDAL_TIER_LABELS } from "@/lib/medal-celebrations";
 import type { Medal } from "@/lib/medals";

@@ -57,6 +57,16 @@ async function playUrl(request: Request, versionId: string): Promise<string | nu
   return typeof body.url === "string" ? body.url : null;
 }
 
+/** A short-lived link to the version the client may see, for the small still in lists; null when there is none. */
+export async function clientVideoFrame(supabase: SupabaseClient<Database>, userId: string, id: string, request: Request) {
+  const { item } = await loadClientVideo(supabase, userId, id);
+  const { data, error } = await supabase.from("video_versions").select("id, version").eq("item_id", item.id).eq("upload_status", "ready").order("version");
+  if (error) throw error;
+  const list = data ?? [];
+  const version = list.find((v) => v.version === clientVersionNo(item)) ?? list[list.length - 1];
+  return { url: version ? await playUrl(request, version.id) : null };
+}
+
 export async function clientVideoDetail(supabase: SupabaseClient<Database>, userId: string, id: string, request: Request) {
   const { item, state } = await loadClientVideo(supabase, userId, id);
   const [versions, comments] = await Promise.all([

@@ -57,7 +57,7 @@ export const Route = createFileRoute("/api/public/client-results")({
 
           const videos = await supabase
             .from("videos")
-            .select("id,network,title,views,url")
+            .select("id,network,title,views,url,thumbnail_url")
             .eq("client_id", clientId)
             .gte("published_at", range.start!)
             .order("views", { ascending: false, nullsFirst: false })

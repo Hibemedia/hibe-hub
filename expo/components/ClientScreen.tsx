@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import type { SFSymbol } from "expo-symbols";
@@ -115,21 +114,6 @@ export function Tag({ children, tone = "muted" }: { children: string; tone?: "mu
   return (
     <View className={cn("self-start rounded-control px-stack py-inline", tone === "accent" ? "bg-accent" : "bg-muted")}>
       <Text className={cn("font-strong text-[13px]", tone === "accent" ? "text-accent-foreground" : "text-foreground")}>{children}</Text>
-    </View>
-  );
-}
-
-/** A portrait still of a video; a quiet block when there is none. */
-export function Thumb({ uri, wide }: { uri: string | null; wide?: boolean }) {
-  const colors = useThemeColors();
-  const size = wide ? { width: 54, height: 96 } : { width: 40, height: 56 };
-  return (
-    <View className="items-center justify-center overflow-hidden rounded-control bg-muted" style={size}>
-      {uri ? (
-        <Image source={{ uri }} contentFit="cover" style={size} accessibilityIgnoresInvertColors />
-      ) : (
-        <SymbolView {...symbolProps("play")} size={18} tintColor={colors.mutedForeground} />
-      )}
     </View>
   );
 }

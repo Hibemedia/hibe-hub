@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 
+import { thumbUrl } from "@/lib/api-schemas/client-app";
 import { type DailyStat, NETWORK_LABELS, type Network, pctChange, periodRange, totalsFor } from "@/lib/stats";
 
 // What a client sees of their results on the phone: the same figures as Resultaten on the website.
@@ -32,7 +33,7 @@ export const ClientResults = z.object({
   series: z.array(Point),
   networks: z.array(z.object({ network: z.string(), label: z.string(), followers: z.number().nullable(), views: z.number() })),
   topVideos: z.array(
-    z.object({ id: z.uuid(), title: z.string(), label: z.string(), views: z.number(), url: z.string().nullable() }),
+    z.object({ id: z.uuid(), title: z.string(), label: z.string(), views: z.number(), url: z.string().nullable(), thumb: z.string().nullable().optional() }),
   ),
 });
 export type ClientResultsValue = z.infer<typeof ClientResults>;
@@ -43,6 +44,7 @@ export interface ResultVideoRow {
   title: string | null;
   views: number | null;
   url: string | null;
+  thumbnail_url?: string | null;
 }
 
 const MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
@@ -123,6 +125,6 @@ export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], perio
     },
     series: viewSeries(stats, period, start, range.end),
     networks,
-    topVideos: videos.slice(0, 5).map((v) => ({ id: v.id, title: v.title?.trim() || "Zonder titel", label: networkLabel(v.network), views: v.views ?? 0, url: v.url })),
+    topVideos: videos.slice(0, 5).map((v) => ({ id: v.id, title: v.title?.trim() || "Zonder titel", label: networkLabel(v.network), views: v.views ?? 0, url: v.url, thumb: thumbUrl(v.thumbnail_url) })),
   };
 }

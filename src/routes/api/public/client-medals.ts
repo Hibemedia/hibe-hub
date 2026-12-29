@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { ClientMedals, medalCard, networkLabel } from "@/lib/api-schemas/client-app";
-import { allRows, callerClient, thumbLinks } from "@/lib/client-app.server";
+import { ClientMedals, medalCard, networkLabel, thumbUrl } from "@/lib/api-schemas/client-app";
+import { allRows, callerClient } from "@/lib/client-app.server";
 import { computeMedals, type MedalStat, type MedalVideo } from "@/lib/medals";
 import { thisWeekRange } from "@/lib/stats";
 
@@ -31,10 +31,9 @@ export const Route = createFileRoute("/api/public/client-medals")({
           const wk = thisWeekRange();
           const hall = byViews.slice(0, 5);
           const week = byViews.filter((v) => v.published_at && v.published_at >= wk.start && v.published_at < wk.end).slice(0, 5);
-          const links = await thumbLinks(supabase, [...hall, ...week].map((v) => v.thumbnail_url));
           const row = (v: MedalVideo) => ({
             id: v.id, title: v.title || "Zonder titel", label: networkLabel(v.network), views: v.views ?? 0,
-            url: v.url && /^https?:\/\//i.test(v.url) ? v.url : null, thumb: (v.thumbnail_url && links.get(v.thumbnail_url)) || null,
+            url: v.url && /^https?:\/\//i.test(v.url) ? v.url : null, thumb: thumbUrl(v.thumbnail_url),
           });
           return { state: "ready" as const, medals: computeMedals(videos, stats).map(medalCard), week: week.map(row), hall: hall.map(row) };
         },

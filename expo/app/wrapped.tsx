@@ -1,6 +1,6 @@
-import { Image } from "expo-image";
 import { View } from "react-native";
 
+import { VideoStill } from "@/components/VideoStill";
 import { LoadState, LockedNotice, Notice, ScreenList, useLoad } from "@/components/ClientScreen";
 import { Text } from "@/components/ui/Text";
 import { getClientWrapped, type GetClientWrappedOutput } from "@/lib/api.gen";
@@ -15,7 +15,7 @@ function SlideCard({ s }: { s: Slide }) {
   return (
     <View className={cn("mx-margin mb-item min-h-[280px] justify-end gap-item rounded-card p-margin", lime ? "bg-accent" : "bg-foreground")}>
       <Text className={cn("font-strong text-[13px] uppercase opacity-70", ink)}>{s.label}</Text>
-      {s.thumb ? <Image source={{ uri: s.thumb }} contentFit="cover" style={{ width: 96, height: 170, borderRadius: 12 }} accessibilityIgnoresInvertColors /> : null}
+      {s.thumb ? <VideoStill uri={s.thumb} width={96} /> : null}
       {s.title ? (
         <Text className={cn("font-strong text-[17px] leading-[22px]", ink)} numberOfLines={3}>
           {s.title}

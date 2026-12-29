@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { ClientWrapped, wrappedSlides } from "@/lib/api-schemas/client-app";
-import { allRows, callerClient, thumbLinks } from "@/lib/client-app.server";
+import { ClientWrapped, thumbUrl, wrappedSlides } from "@/lib/api-schemas/client-app";
+import { allRows, callerClient } from "@/lib/client-app.server";
 import { buildWrapped, followerGrowth, wrappedYear, type WrappedRow } from "@/lib/wrapped";
 
 // The year review of the caller's own client, derived at read time like the website; open in December and January only.
@@ -29,8 +29,7 @@ export const Route = createFileRoute("/api/public/client-wrapped")({
               .not("followers", "is", null).order("date").order("network").order("id").range(from, to),
           );
           const slides = wrappedSlides(w, followerGrowth(points, [...points].reverse()), client.name);
-          const links = await thumbLinks(supabase, slides.map((s) => s.thumb));
-          return { state: "ready" as const, year, slides: slides.map((s) => ({ ...s, thumb: (s.thumb && links.get(s.thumb)) || null })) };
+          return { state: "ready" as const, year, slides: slides.map((s) => ({ ...s, thumb: thumbUrl(s.thumb) })) };
         },
       }),
     ),

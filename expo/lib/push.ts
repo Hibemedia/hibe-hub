@@ -7,6 +7,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import { registerPushDevice, unregisterPushDevice } from "@/lib/api.gen";
+import { forgetStills } from "@/lib/stills";
 import { signOut } from "@/lib/supabase-auth";
 
 export const pushSupported = Platform.OS === "ios";
@@ -38,6 +39,7 @@ export async function signOutThisPhone(): Promise<void> {
     // Best effort and never longer than a few seconds: signing out must always work.
     await Promise.race([unregisterPushDevice({ token }).catch(() => undefined), new Promise<void>((done) => setTimeout(() => done(), 4000))]);
   }
+  forgetStills();
   await signOut();
 }
 

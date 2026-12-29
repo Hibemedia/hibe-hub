@@ -2,7 +2,8 @@ import * as WebBrowser from "expo-web-browser";
 import { View } from "react-native";
 
 import { fmtCount } from "@/components/ClientResults";
-import { ListRow, LoadState, LockedNotice, Notice, ScreenList, Tag, Thumb, useLoad } from "@/components/ClientScreen";
+import { VideoStill } from "@/components/VideoStill";
+import { ListRow, LoadState, LockedNotice, Notice, ScreenList, Tag, useLoad } from "@/components/ClientScreen";
 import { Text } from "@/components/ui/Text";
 import { getClientMedals, type GetClientMedalsOutput } from "@/lib/api.gen";
 
@@ -60,7 +61,7 @@ export default function MedalsScreen() {
             value={fmtCount(i.video.views)}
             label={`${i.rank}. ${i.video.title}, ${fmtCount(i.video.views)} weergaven`}
             onPress={url ? () => void WebBrowser.openBrowserAsync(url) : undefined}
-            leading={<Thumb uri={i.video.thumb} />}
+            leading={<VideoStill uri={i.video.thumb} />}
           />
         );
       }}

@@ -969,6 +969,12 @@
                     "string",
                     "null"
                   ]
+                },
+                "thumb": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1160,6 +1166,41 @@
           "playUrl",
           "comments",
           "earlierComments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getClientVideoFrame",
+      "method": "GET",
+      "path": "/api/public/client-videos/$id/frame",
+      "file": "src/routes/api/public/client-videos.$id.frame.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "url"
         ],
         "additionalProperties": false
       }
@@ -2037,13 +2078,13 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/client-app.ts": "sha256:24bd7244a0f8f2230cdfe1388aa7a1a92a5bf91d4064b5f3e91863216d609017",
+    "src/lib/api-schemas/client-app.ts": "sha256:c2601d0797a377cc5bb18ef3706e3a009e86db198773c5d55de14c144cc95bff",
     "src/lib/api-schemas/client-chat.ts": "sha256:03f51481483d91ddd0f81bc1eab12a774ed06b41e9d7d2e5a598e2b9c5d4b822",
-    "src/lib/api-schemas/client-results.ts": "sha256:c4cf99c8e1e9d0b7c28ef7656a95a5f4542a97de9316ce68687461be6684e671",
+    "src/lib/api-schemas/client-results.ts": "sha256:d9a09c2a0595f628f2b2515630f63fad73b6733df88ed752d171203e9b95ab8a",
     "src/lib/api-schemas/client-video.ts": "sha256:c80e85122a19f2091df90886345b49e7797db98da1d26836696a25f70e08cf0b",
-    "src/lib/client-app.server.ts": "sha256:6607e16263aa8183debcb0e800901b84d2140778406f92d7a9a1b5939dc87e05",
+    "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-video-push.server.ts": "sha256:cb7bed0716fae6aed01baf9088fa948560bccbcf2c96d51b023e5234cac05314",
-    "src/lib/client-video.server.ts": "sha256:28c681c37ea4d7e52ed371e45b94ce0b1015f054ab4de2c9b3fd7c10ce3ba4b4",
+    "src/lib/client-video.server.ts": "sha256:780bedb8bf1c2601b0c23d707caa03a68099f2c88b1f167f06cefc77ca8f68fe",
     "src/lib/content-moment-list.ts": "sha256:2d3b873c2aed0db8a0392ded2fd02764d94c911b11f888ab1882fc8c6ff075ef",
     "src/lib/medal-celebrations.ts": "sha256:8e3ee26ba4009be410e416c190e09d46faadcbd03a44b7656d64962db3a31d8d",
     "src/lib/medals.ts": "sha256:634651c95f011918fb897c6d102699c88a72960fbe99fbaea001839532106506",
@@ -2055,18 +2096,20 @@
     "src/routes/api/public/client-account.ts": "sha256:4792d01dd0e4dae7a1dfbc27f347240557ee2863f738c01157073ee0451160c1",
     "src/routes/api/public/client-chat.ts": "sha256:81eebaec5220290955676b35782b3a6cafdc487a4288312e63ce77ac0b623829",
     "src/routes/api/public/client-library.$id.link.ts": "sha256:2d6a2e3d1e56659eef8599509dc7de0ff55812472302ce165446870880a327a7",
-    "src/routes/api/public/client-library.ts": "sha256:2a66cf8fde3c8f1ed7a164c84547da10f3b90b8062559348a10ba8e769982b61",
-    "src/routes/api/public/client-medals.ts": "sha256:07d42aa6021762cd87992c4e0f127628682d4ec22d55d2e2321b867915d24d5b",
+    "src/routes/api/public/client-library.ts": "sha256:2c27158842f3d21d9f26381920403335eaba2cbac63f1c56b6541e2eaf312f27",
+    "src/routes/api/public/client-medals.ts": "sha256:52b92a507486ecb4bc6e08e700541351b007e4d440bda2359624a6709d05d9fa",
     "src/routes/api/public/client-moments.$id.comments.ts": "sha256:79ec01859a5b59b145515c4c11d79abd13f3d557ad7f20b08a4baa4200d23ac0",
     "src/routes/api/public/client-moments.ts": "sha256:e0c79638474ad6a94cdedd8c5b830cc47b86b71aacb666316e6ca5122b64b6c8",
     "src/routes/api/public/client-planning.ts": "sha256:02e5f36ce7f2e587c8e3554a8aa6e23e573fb3644929905fd5d2691310705ffd",
-    "src/routes/api/public/client-results.ts": "sha256:c9cc45e77067260b30d8687b52418440d6771b57f6f85bd4e1f3c3e28dd39d03",
+    "src/routes/api/public/client-results.ts": "sha256:f3c5a7d7c0499ac180315dd304c898bd9a32d1cbf8f9363bec5e0095fe53c7d7",
     "src/routes/api/public/client-scripts.ts": "sha256:afc961a9a43e7a49a1a418916f53c4addc2a7326878ce530122c8121f71ee7ed",
+    "src/routes/api/public/client-thumb.ts": "sha256:17303868f19559f806d5d31ce1e619000ab09f4bd9ee97de4ed27a5a393edb09",
     "src/routes/api/public/client-videos.$id.comments.ts": "sha256:fa584536364ace626757fc3138a63ceac9009a0086093328e5662c45e59d09c0",
     "src/routes/api/public/client-videos.$id.decision.ts": "sha256:72e71a23f3dae28cdc5520b939443565bb96dcd0c5e2e18748136e83972b43bc",
+    "src/routes/api/public/client-videos.$id.frame.ts": "sha256:879b825c0bb05dd9256b419c69fd33ba7e5f2d93315f3e807807d6d194c1e3fd",
     "src/routes/api/public/client-videos.$id.ts": "sha256:7bf425124e6a19d5620e76f8aeef94a076e02d26cb14d53800fc836182cc483d",
     "src/routes/api/public/client-videos.ts": "sha256:825dc8e9a69502c4736e1ae683dd5044254395121ede623c9e8d9b4c38b3d63d",
-    "src/routes/api/public/client-wrapped.ts": "sha256:a1023804d29c8926874f7e77fe56e8bb263205bcdaacd4c6e9b7b8cf06605262",
+    "src/routes/api/public/client-wrapped.ts": "sha256:22c21638b3609c9653193949cb3696e2d080f78226100021626cca6532ae8310",
     "src/routes/api/public/hooks/client-video-ready.ts": "sha256:4f8693168cfc91a50d514ad3c00c6de85b3ef30b0580ad87b1c41a7f050d8958",
     "src/routes/api/public/links.ts": "sha256:62f06492fb2eb63a8e11fe3747a6df99c0ed1982824ccd757d6ce8131a7137ef",
     "src/routes/api/public/me.ts": "sha256:9b6a91902d1820f7f129cd76410dc14a2911921e7f30f15b50206b5d2da69db9",

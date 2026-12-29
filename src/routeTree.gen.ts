@@ -52,6 +52,7 @@ import { Route as ApiPublicClientMomentsRouteImport } from './routes/api/public/
 import { Route as ApiPublicClientPlanningRouteImport } from './routes/api/public/client-planning'
 import { Route as ApiPublicClientResultsRouteImport } from './routes/api/public/client-results'
 import { Route as ApiPublicClientScriptsRouteImport } from './routes/api/public/client-scripts'
+import { Route as ApiPublicClientThumbRouteImport } from './routes/api/public/client-thumb'
 import { Route as ApiPublicClientVideosRouteImport } from './routes/api/public/client-videos'
 import { Route as ApiPublicClientWrappedRouteImport } from './routes/api/public/client-wrapped'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
@@ -89,6 +90,7 @@ import { Route as ApiPublicClientLibraryIdLinkRouteImport } from './routes/api/p
 import { Route as ApiPublicClientMomentsIdCommentsRouteImport } from './routes/api/public/client-moments.$id.comments'
 import { Route as ApiPublicClientVideosIdCommentsRouteImport } from './routes/api/public/client-videos.$id.comments'
 import { Route as ApiPublicClientVideosIdDecisionRouteImport } from './routes/api/public/client-videos.$id.decision'
+import { Route as ApiPublicClientVideosIdFrameRouteImport } from './routes/api/public/client-videos.$id.frame'
 import { Route as HibeKlantIdVideosIndexRouteImport } from './routes/hibe.klant.$id.videos.index'
 import { Route as HibeKlantIdVideosVideoIdRouteImport } from './routes/hibe.klant.$id.videos.$videoId'
 import { Route as HibeAlsIdVideosIndexRouteImport } from './routes/hibe_.als.$id.videos.index'
@@ -308,6 +310,11 @@ const ApiPublicClientScriptsRoute = ApiPublicClientScriptsRouteImport.update({
   path: '/api/public/client-scripts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicClientThumbRoute = ApiPublicClientThumbRouteImport.update({
+  id: '/api/public/client-thumb',
+  path: '/api/public/client-thumb',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicClientVideosRoute = ApiPublicClientVideosRouteImport.update({
   id: '/api/public/client-videos',
   path: '/api/public/client-videos',
@@ -500,6 +507,12 @@ const ApiPublicClientVideosIdDecisionRoute =
     path: '/decision',
     getParentRoute: () => ApiPublicClientVideosIdRoute,
   } as any)
+const ApiPublicClientVideosIdFrameRoute =
+  ApiPublicClientVideosIdFrameRouteImport.update({
+    id: '/frame',
+    path: '/frame',
+    getParentRoute: () => ApiPublicClientVideosIdRoute,
+  } as any)
 const HibeKlantIdVideosIndexRoute = HibeKlantIdVideosIndexRouteImport.update({
   id: '/videos/',
   path: '/videos/',
@@ -564,6 +577,7 @@ export interface FileRoutesByFullPath {
   '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-scripts': typeof ApiPublicClientScriptsRoute
+  '/api/public/client-thumb': typeof ApiPublicClientThumbRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/client-wrapped': typeof ApiPublicClientWrappedRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -602,6 +616,7 @@ export interface FileRoutesByFullPath {
   '/api/public/client-moments/$id/comments': typeof ApiPublicClientMomentsIdCommentsRoute
   '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
   '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
+  '/api/public/client-videos/$id/frame': typeof ApiPublicClientVideosIdFrameRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
   '/hibe/als/$id/videos/$videoId': typeof HibeAlsIdVideosVideoIdRoute
   '/hibe/klant/$id/videos/': typeof HibeKlantIdVideosIndexRoute
@@ -648,6 +663,7 @@ export interface FileRoutesByTo {
   '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-scripts': typeof ApiPublicClientScriptsRoute
+  '/api/public/client-thumb': typeof ApiPublicClientThumbRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/client-wrapped': typeof ApiPublicClientWrappedRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -684,6 +700,7 @@ export interface FileRoutesByTo {
   '/api/public/client-moments/$id/comments': typeof ApiPublicClientMomentsIdCommentsRoute
   '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
   '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
+  '/api/public/client-videos/$id/frame': typeof ApiPublicClientVideosIdFrameRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
   '/hibe/als/$id/videos/$videoId': typeof HibeAlsIdVideosVideoIdRoute
   '/hibe/klant/$id/videos': typeof HibeKlantIdVideosIndexRoute
@@ -733,6 +750,7 @@ export interface FileRoutesById {
   '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-scripts': typeof ApiPublicClientScriptsRoute
+  '/api/public/client-thumb': typeof ApiPublicClientThumbRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/client-wrapped': typeof ApiPublicClientWrappedRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -771,6 +789,7 @@ export interface FileRoutesById {
   '/api/public/client-moments/$id/comments': typeof ApiPublicClientMomentsIdCommentsRoute
   '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
   '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
+  '/api/public/client-videos/$id/frame': typeof ApiPublicClientVideosIdFrameRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
   '/hibe_/als/$id/videos/$videoId': typeof HibeAlsIdVideosVideoIdRoute
   '/hibe/klant/$id/videos/': typeof HibeKlantIdVideosIndexRoute
@@ -820,6 +839,7 @@ export interface FileRouteTypes {
     | '/api/public/client-planning'
     | '/api/public/client-results'
     | '/api/public/client-scripts'
+    | '/api/public/client-thumb'
     | '/api/public/client-videos'
     | '/api/public/client-wrapped'
     | '/api/public/links'
@@ -858,6 +878,7 @@ export interface FileRouteTypes {
     | '/api/public/client-moments/$id/comments'
     | '/api/public/client-videos/$id/comments'
     | '/api/public/client-videos/$id/decision'
+    | '/api/public/client-videos/$id/frame'
     | '/hibe/klant/$id/videos/$videoId'
     | '/hibe/als/$id/videos/$videoId'
     | '/hibe/klant/$id/videos/'
@@ -904,6 +925,7 @@ export interface FileRouteTypes {
     | '/api/public/client-planning'
     | '/api/public/client-results'
     | '/api/public/client-scripts'
+    | '/api/public/client-thumb'
     | '/api/public/client-videos'
     | '/api/public/client-wrapped'
     | '/api/public/links'
@@ -940,6 +962,7 @@ export interface FileRouteTypes {
     | '/api/public/client-moments/$id/comments'
     | '/api/public/client-videos/$id/comments'
     | '/api/public/client-videos/$id/decision'
+    | '/api/public/client-videos/$id/frame'
     | '/hibe/klant/$id/videos/$videoId'
     | '/hibe/als/$id/videos/$videoId'
     | '/hibe/klant/$id/videos'
@@ -988,6 +1011,7 @@ export interface FileRouteTypes {
     | '/api/public/client-planning'
     | '/api/public/client-results'
     | '/api/public/client-scripts'
+    | '/api/public/client-thumb'
     | '/api/public/client-videos'
     | '/api/public/client-wrapped'
     | '/api/public/links'
@@ -1026,6 +1050,7 @@ export interface FileRouteTypes {
     | '/api/public/client-moments/$id/comments'
     | '/api/public/client-videos/$id/comments'
     | '/api/public/client-videos/$id/decision'
+    | '/api/public/client-videos/$id/frame'
     | '/hibe/klant/$id/videos/$videoId'
     | '/hibe_/als/$id/videos/$videoId'
     | '/hibe/klant/$id/videos/'
@@ -1048,6 +1073,7 @@ export interface RootRouteChildren {
   ApiPublicClientPlanningRoute: typeof ApiPublicClientPlanningRoute
   ApiPublicClientResultsRoute: typeof ApiPublicClientResultsRoute
   ApiPublicClientScriptsRoute: typeof ApiPublicClientScriptsRoute
+  ApiPublicClientThumbRoute: typeof ApiPublicClientThumbRoute
   ApiPublicClientVideosRoute: typeof ApiPublicClientVideosRouteWithChildren
   ApiPublicClientWrappedRoute: typeof ApiPublicClientWrappedRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
@@ -1361,6 +1387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicClientScriptsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/client-thumb': {
+      id: '/api/public/client-thumb'
+      path: '/api/public/client-thumb'
+      fullPath: '/api/public/client-thumb'
+      preLoaderRoute: typeof ApiPublicClientThumbRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/client-videos': {
       id: '/api/public/client-videos'
       path: '/api/public/client-videos'
@@ -1620,6 +1653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicClientVideosIdDecisionRouteImport
       parentRoute: typeof ApiPublicClientVideosIdRoute
     }
+    '/api/public/client-videos/$id/frame': {
+      id: '/api/public/client-videos/$id/frame'
+      path: '/frame'
+      fullPath: '/api/public/client-videos/$id/frame'
+      preLoaderRoute: typeof ApiPublicClientVideosIdFrameRouteImport
+      parentRoute: typeof ApiPublicClientVideosIdRoute
+    }
     '/hibe/klant/$id/videos/': {
       id: '/hibe/klant/$id/videos/'
       path: '/videos'
@@ -1800,12 +1840,14 @@ const ApiPublicClientMomentsRouteWithChildren =
 interface ApiPublicClientVideosIdRouteChildren {
   ApiPublicClientVideosIdCommentsRoute: typeof ApiPublicClientVideosIdCommentsRoute
   ApiPublicClientVideosIdDecisionRoute: typeof ApiPublicClientVideosIdDecisionRoute
+  ApiPublicClientVideosIdFrameRoute: typeof ApiPublicClientVideosIdFrameRoute
 }
 
 const ApiPublicClientVideosIdRouteChildren: ApiPublicClientVideosIdRouteChildren =
   {
     ApiPublicClientVideosIdCommentsRoute: ApiPublicClientVideosIdCommentsRoute,
     ApiPublicClientVideosIdDecisionRoute: ApiPublicClientVideosIdDecisionRoute,
+    ApiPublicClientVideosIdFrameRoute: ApiPublicClientVideosIdFrameRoute,
   }
 
 const ApiPublicClientVideosIdRouteWithChildren =
@@ -1874,6 +1916,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicClientPlanningRoute: ApiPublicClientPlanningRoute,
   ApiPublicClientResultsRoute: ApiPublicClientResultsRoute,
   ApiPublicClientScriptsRoute: ApiPublicClientScriptsRoute,
+  ApiPublicClientThumbRoute: ApiPublicClientThumbRoute,
   ApiPublicClientVideosRoute: ApiPublicClientVideosRouteWithChildren,
   ApiPublicClientWrappedRoute: ApiPublicClientWrappedRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,

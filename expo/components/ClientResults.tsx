@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { TrendChart } from "@/components/charts";
+import { VideoStill } from "@/components/VideoStill";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -235,6 +236,7 @@ export function ClientResults() {
                 const url = v.url && /^https?:\/\//i.test(v.url) ? v.url : null;
                 const row = (
                   <>
+                    <VideoStill uri={v.thumb} />
                     <View className="flex-1">
                       <Text className="font-strong" numberOfLines={2}>
                         {v.title}

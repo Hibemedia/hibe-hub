@@ -68,3 +68,13 @@ describe("input rules", () => {
     expect(MomentRequest.safeParse({ title: "Open dag", type: "evenement", date: "2027-01-15" }).success).toBe(true);
   });
 });
+
+describe("cover images for the phone app", () => {
+  it("never hands out a stored cover as a link that works without sign-in", async () => {
+    const { thumbUrl } = await import("./client-app");
+    expect(thumbUrl("storage:thumbnails/c1/a b.jpg")).toBe("/api/public/client-thumb?p=c1%2Fa%20b.jpg");
+    expect(thumbUrl("https://cdn.example/a.jpg")).toBe("https://cdn.example/a.jpg");
+    expect(thumbUrl("http://cdn.example/a.jpg")).toBeNull();
+    expect(thumbUrl(null)).toBeNull();
+  });
+});

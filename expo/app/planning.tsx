@@ -1,7 +1,8 @@
 import * as WebBrowser from "expo-web-browser";
 import { View } from "react-native";
 
-import { ListRow, LoadState, LockedNotice, Notice, ScreenList, Thumb, useLoad } from "@/components/ClientScreen";
+import { VideoStill } from "@/components/VideoStill";
+import { ListRow, LoadState, LockedNotice, Notice, ScreenList, useLoad } from "@/components/ClientScreen";
 import { Text } from "@/components/ui/Text";
 import { getClientPlanning, type GetClientPlanningOutput } from "@/lib/api.gen";
 
@@ -24,7 +25,7 @@ export default function PlanningScreen() {
             lines={3}
             label={video ? `Video afspelen: ${p.text}` : p.text}
             onPress={video ? () => void WebBrowser.openBrowserAsync(video) : undefined}
-            leading={<Thumb uri={p.image} wide />}
+            leading={<VideoStill uri={p.image} videoUrl={video} />}
           />
         );
       }}

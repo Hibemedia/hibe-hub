@@ -253,6 +253,7 @@ export interface GetClientResultsOutput {
     label: string;
     views: number;
     url: string | null;
+    thumb?: string | null;
   }[];
 }
 export function getClientResults(input: GetClientResultsInput = {}): Promise<GetClientResultsOutput> {
@@ -290,6 +291,17 @@ export interface GetClientVideoOutput {
 export function getClientVideo(input: GetClientVideoInput): Promise<GetClientVideoOutput> {
   const { id, ...rest } = input;
   return api.get<GetClientVideoOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["review","waiting","approved"]},"comments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}},"earlierComments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}}}}) as GetClientVideoOutput);
+}
+
+export interface GetClientVideoFrameInput {
+  id: string;
+}
+export interface GetClientVideoFrameOutput {
+  url: string | null;
+}
+export function getClientVideoFrame(input: GetClientVideoFrameInput): Promise<GetClientVideoFrameOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetClientVideoFrameOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/frame` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetClientWrappedOutput {

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { fmtCount } from "@/components/ClientResults";
-import { ListRow, LoadState, ScreenList, Thumb, useLoad } from "@/components/ClientScreen";
+import { VideoStill } from "@/components/VideoStill";
+import { ListRow, LoadState, ScreenList, useLoad } from "@/components/ClientScreen";
 import { useToast } from "@/components/ui/Toast";
 import { getClientLibrary, getClientLibraryFileLink, type GetClientLibraryOutput } from "@/lib/api.gen";
 import { symbolProps } from "@/lib/symbols";
@@ -84,7 +85,7 @@ export default function LibraryScreen() {
               title={i.row.title}
               caption={i.row.dateLabel}
               onPress={() => router.push({ pathname: "/video/[id]", params: { id: i.row.id } })}
-              leading={<Thumb uri={null} />}
+              leading={<VideoStill videoId={i.row.id} />}
             />
           );
         }
@@ -96,7 +97,7 @@ export default function LibraryScreen() {
             value={fmtCount(i.row.views)}
             label={`${i.rank}. ${i.row.title}, ${fmtCount(i.row.views)} weergaven`}
             onPress={url ? () => void WebBrowser.openBrowserAsync(url) : undefined}
-            leading={<Thumb uri={i.row.thumb} />}
+            leading={<VideoStill uri={i.row.thumb} />}
           />
         );
       }}
