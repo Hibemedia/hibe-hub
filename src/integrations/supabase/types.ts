@@ -812,6 +812,72 @@ export type Database = {
         }
         Relationships: []
       }
+      push_devices: {
+        Row: {
+          bundle_id: string
+          created_at: string
+          id: string
+          last_seen_at: string
+          platform: string
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bundle_id: string
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          platform: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          bundle_id?: string
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          platform?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_devices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_tickets: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tickets_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "video_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       review_events: {
         Row: {
           action: string
@@ -1752,6 +1818,10 @@ export type Database = {
         Args: { _room: string; _user: string }
         Returns: boolean
       }
+      register_push_device: {
+        Args: { p_bundle_id: string; p_platform: string; p_token: string }
+        Returns: undefined
+      }
       release_invite_link: { Args: { _token: string }; Returns: undefined }
       review_action: {
         Args: {
@@ -1814,6 +1884,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      unregister_push_device: { Args: { p_token: string }; Returns: undefined }
       video_client_action: {
         Args: { _action: string; _item_id: string }
         Returns: {

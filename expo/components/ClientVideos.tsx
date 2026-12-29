@@ -1,16 +1,18 @@
 import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useState } from "react";
+import * as Notifications from "expo-notifications";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PushPrompt } from "@/components/PushPrompt";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { listClientVideos, type ListClientVideosOutput } from "@/lib/api.gen";
 import { fmtDay } from "@/lib/format";
 import { BackendUnavailableError } from "@/lib/lovable-api";
-import { signOut } from "@/lib/supabase-auth";
+import { pushSupported, signOutThisPhone } from "@/lib/push";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -84,6 +86,13 @@ export function ClientVideos({ clientName, email }: { clientName: string | null;
     }, [fetchVideos]),
   );
 
+  // A push that arrives while the list is open brings the new video in at once.
+  useEffect(() => {
+    if (!pushSupported) return;
+    const sub = Notifications.addNotificationReceivedListener(() => void fetchVideos());
+    return () => sub.remove();
+  }, [fetchVideos]);
+
   const videos = load.state === "ready" ? load.videos : [];
   const waitingCount = videos.filter((v) => v.state === "review").length;
   const known: string[] = SECTIONS.map((s) => s.state);
@@ -120,6 +129,7 @@ export function ClientVideos({ clientName, email }: { clientName: string | null;
             : (clientName ?? "")}
         </Text>
       </View>
+      {load.state === "ready" ? <PushPrompt place="top" /> : null}
       {load.state === "failed" ? (
         <View className="gap-item">
           <Text>{load.message}</Text>
@@ -156,7 +166,8 @@ export function ClientVideos({ clientName, email }: { clientName: string | null;
       ListFooterComponent={
         <View className="mt-pause gap-item px-margin">
           <Text variant="caption">Ingelogd als {email}</Text>
-          <Button variant="tinted" onPress={() => void signOut()}>
+          <PushPrompt place="bottom" />
+          <Button variant="tinted" onPress={() => void signOutThisPhone()}>
             Uitloggen
           </Button>
         </View>

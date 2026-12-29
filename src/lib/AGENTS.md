@@ -23,3 +23,5 @@
 - CapCut feedback return controls use feedbackEditorFor (saved CapCut person → latest ready CapCut uploader → montage editor), matching video_feedback_tasks; do not require a separate montage editor for subtitle feedback.
 
 - Aanvragen are sorted at read time by classifyRequests()/filterRequests() in contactRequests.ts (tested): rule-based, nothing stored and no AI call; filters live in the URL.
+
+- Client pushes: the video_items trigger writes a single-use push_tickets row and calls /api/public/hooks/client-video-ready, which claims it and sends via Apple directly (client-video-push.server.ts; text in reviewPush.ts, tested) — no session exists in a trigger, and new edge functions are not allowed here.

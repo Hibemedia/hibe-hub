@@ -13,5 +13,7 @@
 - [x] Mobiele app aangemaakt in expo/ met HIBE-huisstijl, naam, pictogram en openingsscherm; koppelingspakketten geïnstalleerd.
 - [x] Inloggen in de mobiele app met dezelfde accounts; welkomscherm toont naam, rol en klant via de gedeelde gegevensbron (getMe). Getest in het voorbeeld.
 - [x] Mobiele app stap 1: klant ziet video's (te beoordelen, feedback wordt verwerkt, goedgekeurd), speelt af, keurt goed of vraagt wijzigingen per edit/ondertiteling. Echte lijst, detail en afspeellink getest; beoordelen zelf alleen met voorbeeldgegevens doorlopen.
+- [x] Meldingen op iPhone voor klanten bij een video die klaarstaat: toestelregistratie, meldingsdienst via database-trigger en kaart in de app gebouwd; registratie en dienst getest, echte bezorging nog niet.
+- [ ] Meldingen afmaken: wacht op de Apple-sleutel voor meldingen (APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID), op publiceren en op een nieuwe iPhone-build; Android volgt met het Google Play-account.
 - [ ] Mobiele app stap 2: klant planning en overzicht. Stap 3: HIBE Mijn dag en taken. Stap 4: HIBE media en chat. Wacht op 'ga verder' van de gebruiker.
 - [ ] Indienen bij App Store (gebruiker heeft account; koppelen zodra de schermen af zijn) en Google Play (account nog niet bevestigd).

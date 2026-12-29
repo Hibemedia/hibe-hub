@@ -123,3 +123,25 @@ export interface ListClientVideosOutput {
 export function listClientVideos(): Promise<ListClientVideosOutput> {
   return api.get<ListClientVideosOutput>(`/api/public/client-videos`).then((data) => _knownEnums(data, {"props":{"videos":{"items":{"props":{"state":{"enum":["review","waiting","approved"]}}}}}}) as ListClientVideosOutput);
 }
+
+export interface RegisterPushDeviceInput {
+  platform: "ios" | "android";
+  token: string;
+  bundleId: string;
+}
+export interface RegisterPushDeviceOutput {
+  ok: boolean;
+}
+export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
+  return api.post<RegisterPushDeviceOutput>(`/api/public/push-devices`, input);
+}
+
+export interface UnregisterPushDeviceInput {
+  token: string;
+}
+export interface UnregisterPushDeviceOutput {
+  ok: boolean;
+}
+export function unregisterPushDevice(input: UnregisterPushDeviceInput): Promise<UnregisterPushDeviceOutput> {
+  return api.delete<UnregisterPushDeviceOutput>(`/api/public/push-devices` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}

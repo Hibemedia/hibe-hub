@@ -30,7 +30,8 @@
       "expo-image",
       "expo-font",
       "expo-secure-store",
-      "expo-video"
+      "expo-video",
+      "expo-notifications"
     ],
     "android": {
       "package": "app.p1094f6b71b74424e946e2a00ae7157d1"
