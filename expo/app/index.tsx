@@ -132,7 +132,7 @@ function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
 function SignedIn() {
   const me = useMe();
   if (me.load.state === "ready" && me.load.me.role === "client") {
-    return <Redirect href="/videos" />;
+    return <Redirect href="/home" />;
   }
   return (
     <Frame>

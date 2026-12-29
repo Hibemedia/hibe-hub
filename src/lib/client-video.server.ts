@@ -25,7 +25,15 @@ export async function loadClientVideo(supabase: SupabaseClient<Database>, userId
     .eq("client_id", clientId)
     .maybeSingle();
   if (error) throw error;
-  const state = item && !item.trashed_at && !item.archived_at && item.current_version > 0 ? clientState(item) : null;
+  // An archived video stays viewable from Branding & Archief, as on the website; it reads as approved and takes no decision.
+  const state =
+    item && !item.trashed_at && item.current_version > 0
+      ? item.status === "archived"
+        ? ("approved" as const)
+        : !item.archived_at
+          ? clientState(item)
+          : null
+      : null;
   if (!item || !state) throw apiError(404, "Video niet gevonden");
   return { item, state };
 }

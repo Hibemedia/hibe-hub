@@ -109,6 +109,96 @@ export default function RootLayout() {
                           headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
                         }}
                       />
+                      <Stack.Screen
+                        name="planning"
+                        options={{
+                          headerShown: true,
+                          title: "Planning",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="medals"
+                        options={{
+                          headerShown: true,
+                          title: "Medailles",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="wrapped"
+                        options={{
+                          headerShown: true,
+                          title: "Wrapped",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="moments"
+                        options={{
+                          headerShown: true,
+                          title: "Contentmomenten",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="moment/[id]"
+                        options={{
+                          headerShown: true,
+                          title: "Contentmoment",
+                          headerBackTitle: "Momenten",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="moment-request"
+                        options={{
+                          headerShown: true,
+                          title: "Moment aanvragen",
+                          headerBackTitle: "Momenten",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="scripts"
+                        options={{
+                          headerShown: true,
+                          title: "Scripts",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="library"
+                        options={{
+                          headerShown: true,
+                          title: "Branding & Archief",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="account"
+                        options={{
+                          headerShown: true,
+                          title: "Mijn account",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
                     </Stack>
                   </LovableApiGate>
                 </ExpandHost>

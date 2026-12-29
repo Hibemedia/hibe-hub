@@ -35,6 +35,24 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddClientMomentCommentInput {
+  id: string;
+  text: string;
+}
+export interface AddClientMomentCommentOutput {
+  comment: {
+    id: string;
+    author: string;
+    mine: boolean;
+    text: string;
+    createdAt: string;
+  };
+}
+export function addClientMomentComment(input: AddClientMomentCommentInput): Promise<AddClientMomentCommentOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddClientMomentCommentOutput>(`/api/public/client-moments/${encodeURIComponent(String(id))}/comments`, rest);
+}
+
 export interface AddClientVideoCommentInput {
   id: string;
   timeSeconds: number;
@@ -75,6 +93,17 @@ export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
 }
 
+export interface GetClientAccountOutput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  notifyNewVideo: boolean;
+}
+export function getClientAccount(): Promise<GetClientAccountOutput> {
+  return api.get<GetClientAccountOutput>(`/api/public/client-account`);
+}
+
 export interface GetClientChatInput {
   peek?: boolean;
 }
@@ -91,6 +120,103 @@ export interface GetClientChatOutput {
 }
 export function getClientChat(input: GetClientChatInput = {}): Promise<GetClientChatOutput> {
   return api.get<GetClientChatOutput>(`/api/public/client-chat` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetClientLibraryOutput {
+  archive: {
+    id: string;
+    title: string;
+    dateLabel: string;
+  }[];
+  posted: {
+    id: string;
+    title: string;
+    views: number;
+    dateLabel: string;
+    thumb: string | null;
+    posts: {
+      label: string;
+      url: string | null;
+    }[];
+  }[];
+  postedTotal: number;
+  files: {
+    id: string;
+    name: string;
+    category: string;
+    description: string | null;
+    size: string;
+    image: boolean;
+  }[];
+}
+export function getClientLibrary(): Promise<GetClientLibraryOutput> {
+  return api.get<GetClientLibraryOutput>(`/api/public/client-library`);
+}
+
+export interface GetClientLibraryFileLinkInput {
+  id: string;
+}
+export interface GetClientLibraryFileLinkOutput {
+  url: string;
+  name: string;
+}
+export function getClientLibraryFileLink(input: GetClientLibraryFileLinkInput): Promise<GetClientLibraryFileLinkOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetClientLibraryFileLinkOutput>(`/api/public/client-library/${encodeURIComponent(String(id))}/link` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetClientMedalsOutput {
+  state: "ready" | "locked" | "empty" | "__unknown__";
+  medals: {
+    key: string;
+    title: string;
+    description: string;
+    value: string;
+    level: number;
+    tier: string | null;
+    reached: string;
+    next: string;
+    progress: number;
+    almost: string | null;
+    achieved: string | null;
+  }[];
+  week: {
+    id: string;
+    title: string;
+    label: string;
+    views: number;
+    url: string | null;
+    thumb: string | null;
+  }[];
+  hall: {
+    id: string;
+    title: string;
+    label: string;
+    views: number;
+    url: string | null;
+    thumb: string | null;
+  }[];
+}
+export function getClientMedals(): Promise<GetClientMedalsOutput> {
+  return api.get<GetClientMedalsOutput>(`/api/public/client-medals`).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ready","locked","empty"]}}}) as GetClientMedalsOutput);
+}
+
+export interface GetClientPlanningOutput {
+  state: "ready" | "locked" | "empty" | "__unknown__";
+  days: {
+    label: string;
+    posts: {
+      id: string;
+      time: string;
+      networks: string[];
+      text: string;
+      image: string | null;
+      video: string | null;
+    }[];
+  }[];
+}
+export function getClientPlanning(): Promise<GetClientPlanningOutput> {
+  return api.get<GetClientPlanningOutput>(`/api/public/client-planning`).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ready","locked","empty"]}}}) as GetClientPlanningOutput);
 }
 
 export interface GetClientResultsInput {
@@ -166,15 +292,97 @@ export function getClientVideo(input: GetClientVideoInput): Promise<GetClientVid
   return api.get<GetClientVideoOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["review","waiting","approved"]},"comments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}},"earlierComments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}}}}) as GetClientVideoOutput);
 }
 
+export interface GetClientWrappedOutput {
+  state: "ready" | "locked" | "empty" | "closed" | "__unknown__";
+  year: number | null;
+  slides: {
+    key: string;
+    tone: "lime" | "dark" | "__unknown__";
+    label: string;
+    big: string;
+    sub: string;
+    title: string | null;
+    thumb: string | null;
+    rows: {
+      label: string;
+      value: string;
+    }[];
+  }[];
+}
+export function getClientWrapped(): Promise<GetClientWrappedOutput> {
+  return api.get<GetClientWrappedOutput>(`/api/public/client-wrapped`).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ready","locked","empty","closed"]},"slides":{"items":{"props":{"tone":{"enum":["lime","dark"]}}}}}}) as GetClientWrappedOutput);
+}
+
 export interface GetMeOutput {
   id: string;
   email: string;
   firstName: string;
   role: "admin" | "client" | "none" | "__unknown__";
   clientName: string | null;
+  videoOnly: boolean;
+  wrappedYear: number | null;
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["admin","client","none"]}}}) as GetMeOutput);
+}
+
+export interface ListClientMomentCommentsInput {
+  id: string;
+}
+export interface ListClientMomentCommentsOutput {
+  comments: {
+    id: string;
+    author: string;
+    mine: boolean;
+    text: string;
+    createdAt: string;
+  }[];
+}
+export function listClientMomentComments(input: ListClientMomentCommentsInput): Promise<ListClientMomentCommentsOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListClientMomentCommentsOutput>(`/api/public/client-moments/${encodeURIComponent(String(id))}/comments` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListClientMomentsOutput {
+  confirmed: number;
+  optional: number;
+  moments: {
+    id: string;
+    title: string;
+    typeLabel: string;
+    status: "bevestigd" | "aangevraagd" | "afgerond" | "geannuleerd" | "__unknown__";
+    statusLabel: string;
+    active: boolean;
+    dateLabel: string;
+    time: string | null;
+    location: string | null;
+    attendees: string[];
+    script: string | null;
+    notes: string | null;
+    crew: string[];
+    scripts: {
+      id: string;
+      title: string;
+      body: string;
+    }[];
+  }[];
+}
+export function listClientMoments(): Promise<ListClientMomentsOutput> {
+  return api.get<ListClientMomentsOutput>(`/api/public/client-moments`).then((data) => _knownEnums(data, {"props":{"moments":{"items":{"props":{"status":{"enum":["bevestigd","aangevraagd","afgerond","geannuleerd"]}}}}}}) as ListClientMomentsOutput);
+}
+
+export interface ListClientScriptsOutput {
+  scripts: {
+    id: string;
+    title: string;
+    body: string;
+    link: string | null;
+    day: string | null;
+    dateLabel: string;
+  }[];
+}
+export function listClientScripts(): Promise<ListClientScriptsOutput> {
+  return api.get<ListClientScriptsOutput>(`/api/public/client-scripts`);
 }
 
 export interface ListClientVideosOutput {
@@ -201,6 +409,40 @@ export function registerPushDevice(input: RegisterPushDeviceInput): Promise<Regi
   return api.post<RegisterPushDeviceOutput>(`/api/public/push-devices`, input);
 }
 
+export interface RequestClientMomentInput {
+  title: string;
+  type: "shoot" | "post" | "evenement" | "actie" | "idee";
+  date?: string | null;
+  startTime?: string | null;
+  location?: string;
+  notes?: string;
+}
+export interface RequestClientMomentOutput {
+  moment: {
+    id: string;
+    title: string;
+    typeLabel: string;
+    status: "bevestigd" | "aangevraagd" | "afgerond" | "geannuleerd" | "__unknown__";
+    statusLabel: string;
+    active: boolean;
+    dateLabel: string;
+    time: string | null;
+    location: string | null;
+    attendees: string[];
+    script: string | null;
+    notes: string | null;
+    crew: string[];
+    scripts: {
+      id: string;
+      title: string;
+      body: string;
+    }[];
+  };
+}
+export function requestClientMoment(input: RequestClientMomentInput): Promise<RequestClientMomentOutput> {
+  return api.post<RequestClientMomentOutput>(`/api/public/client-moments`, input).then((data) => _knownEnums(data, {"props":{"moment":{"props":{"status":{"enum":["bevestigd","aangevraagd","afgerond","geannuleerd"]}}}}}) as RequestClientMomentOutput);
+}
+
 export interface SendClientChatMessageInput {
   text: string;
 }
@@ -224,4 +466,21 @@ export interface UnregisterPushDeviceOutput {
 }
 export function unregisterPushDevice(input: UnregisterPushDeviceInput): Promise<UnregisterPushDeviceOutput> {
   return api.delete<UnregisterPushDeviceOutput>(`/api/public/push-devices` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface UpdateClientAccountInput {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  notifyNewVideo: boolean;
+}
+export interface UpdateClientAccountOutput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  notifyNewVideo: boolean;
+}
+export function updateClientAccount(input: UpdateClientAccountInput): Promise<UpdateClientAccountOutput> {
+  return api.patch<UpdateClientAccountOutput>(`/api/public/client-account`, input);
 }

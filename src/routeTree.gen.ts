@@ -44,9 +44,16 @@ import { Route as HibeTakenRouteImport } from './routes/hibe.taken'
 import { Route as UitnodigingTokenRouteImport } from './routes/uitnodiging.$token'
 import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.index'
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
+import { Route as ApiPublicClientAccountRouteImport } from './routes/api/public/client-account'
 import { Route as ApiPublicClientChatRouteImport } from './routes/api/public/client-chat'
+import { Route as ApiPublicClientLibraryRouteImport } from './routes/api/public/client-library'
+import { Route as ApiPublicClientMedalsRouteImport } from './routes/api/public/client-medals'
+import { Route as ApiPublicClientMomentsRouteImport } from './routes/api/public/client-moments'
+import { Route as ApiPublicClientPlanningRouteImport } from './routes/api/public/client-planning'
 import { Route as ApiPublicClientResultsRouteImport } from './routes/api/public/client-results'
+import { Route as ApiPublicClientScriptsRouteImport } from './routes/api/public/client-scripts'
 import { Route as ApiPublicClientVideosRouteImport } from './routes/api/public/client-videos'
+import { Route as ApiPublicClientWrappedRouteImport } from './routes/api/public/client-wrapped'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPushDevicesRouteImport } from './routes/api/public/push-devices'
@@ -78,6 +85,8 @@ import { Route as HibeAlsIdPlanningRouteImport } from './routes/hibe_.als.$id.pl
 import { Route as HibeAlsIdScriptsRouteImport } from './routes/hibe_.als.$id.scripts'
 import { Route as HibeAlsIdVideoApprovalRouteImport } from './routes/hibe_.als.$id.video-approval'
 import { Route as HibeAlsIdWrappedRouteImport } from './routes/hibe_.als.$id.wrapped'
+import { Route as ApiPublicClientLibraryIdLinkRouteImport } from './routes/api/public/client-library.$id.link'
+import { Route as ApiPublicClientMomentsIdCommentsRouteImport } from './routes/api/public/client-moments.$id.comments'
 import { Route as ApiPublicClientVideosIdCommentsRouteImport } from './routes/api/public/client-videos.$id.comments'
 import { Route as ApiPublicClientVideosIdDecisionRouteImport } from './routes/api/public/client-videos.$id.decision'
 import { Route as HibeKlantIdVideosIndexRouteImport } from './routes/hibe.klant.$id.videos.index'
@@ -259,9 +268,34 @@ const ClientVideosVideoIdRoute = ClientVideosVideoIdRouteImport.update({
   path: '/videos/$videoId',
   getParentRoute: () => ClientRoute,
 } as any)
+const ApiPublicClientAccountRoute = ApiPublicClientAccountRouteImport.update({
+  id: '/api/public/client-account',
+  path: '/api/public/client-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicClientChatRoute = ApiPublicClientChatRouteImport.update({
   id: '/api/public/client-chat',
   path: '/api/public/client-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClientLibraryRoute = ApiPublicClientLibraryRouteImport.update({
+  id: '/api/public/client-library',
+  path: '/api/public/client-library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClientMedalsRoute = ApiPublicClientMedalsRouteImport.update({
+  id: '/api/public/client-medals',
+  path: '/api/public/client-medals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClientMomentsRoute = ApiPublicClientMomentsRouteImport.update({
+  id: '/api/public/client-moments',
+  path: '/api/public/client-moments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClientPlanningRoute = ApiPublicClientPlanningRouteImport.update({
+  id: '/api/public/client-planning',
+  path: '/api/public/client-planning',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicClientResultsRoute = ApiPublicClientResultsRouteImport.update({
@@ -269,9 +303,19 @@ const ApiPublicClientResultsRoute = ApiPublicClientResultsRouteImport.update({
   path: '/api/public/client-results',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicClientScriptsRoute = ApiPublicClientScriptsRouteImport.update({
+  id: '/api/public/client-scripts',
+  path: '/api/public/client-scripts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicClientVideosRoute = ApiPublicClientVideosRouteImport.update({
   id: '/api/public/client-videos',
   path: '/api/public/client-videos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClientWrappedRoute = ApiPublicClientWrappedRouteImport.update({
+  id: '/api/public/client-wrapped',
+  path: '/api/public/client-wrapped',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
@@ -432,6 +476,18 @@ const HibeAlsIdWrappedRoute = HibeAlsIdWrappedRouteImport.update({
   path: '/wrapped',
   getParentRoute: () => HibeAlsIdRoute,
 } as any)
+const ApiPublicClientLibraryIdLinkRoute =
+  ApiPublicClientLibraryIdLinkRouteImport.update({
+    id: '/$id/link',
+    path: '/$id/link',
+    getParentRoute: () => ApiPublicClientLibraryRoute,
+  } as any)
+const ApiPublicClientMomentsIdCommentsRoute =
+  ApiPublicClientMomentsIdCommentsRouteImport.update({
+    id: '/$id/comments',
+    path: '/$id/comments',
+    getParentRoute: () => ApiPublicClientMomentsRoute,
+  } as any)
 const ApiPublicClientVideosIdCommentsRoute =
   ApiPublicClientVideosIdCommentsRouteImport.update({
     id: '/comments',
@@ -500,9 +556,16 @@ export interface FileRoutesByFullPath {
   '/uitnodiging/$token': typeof UitnodigingTokenRoute
   '/hibe/': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-account': typeof ApiPublicClientAccountRoute
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
+  '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
+  '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
+  '/api/public/client-moments': typeof ApiPublicClientMomentsRouteWithChildren
+  '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
+  '/api/public/client-scripts': typeof ApiPublicClientScriptsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
+  '/api/public/client-wrapped': typeof ApiPublicClientWrappedRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
@@ -535,6 +598,8 @@ export interface FileRoutesByFullPath {
   '/hibe/als/$id/wrapped': typeof HibeAlsIdWrappedRoute
   '/hibe/klant/$id/': typeof HibeKlantIdIndexRoute
   '/hibe/als/$id/': typeof HibeAlsIdIndexRoute
+  '/api/public/client-library/$id/link': typeof ApiPublicClientLibraryIdLinkRoute
+  '/api/public/client-moments/$id/comments': typeof ApiPublicClientMomentsIdCommentsRoute
   '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
   '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
@@ -575,9 +640,16 @@ export interface FileRoutesByTo {
   '/': typeof ClientIndexRoute
   '/hibe': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-account': typeof ApiPublicClientAccountRoute
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
+  '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
+  '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
+  '/api/public/client-moments': typeof ApiPublicClientMomentsRouteWithChildren
+  '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
+  '/api/public/client-scripts': typeof ApiPublicClientScriptsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
+  '/api/public/client-wrapped': typeof ApiPublicClientWrappedRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
@@ -608,6 +680,8 @@ export interface FileRoutesByTo {
   '/hibe/als/$id/wrapped': typeof HibeAlsIdWrappedRoute
   '/hibe/klant/$id': typeof HibeKlantIdIndexRoute
   '/hibe/als/$id': typeof HibeAlsIdIndexRoute
+  '/api/public/client-library/$id/link': typeof ApiPublicClientLibraryIdLinkRoute
+  '/api/public/client-moments/$id/comments': typeof ApiPublicClientMomentsIdCommentsRoute
   '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
   '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
@@ -651,9 +725,16 @@ export interface FileRoutesById {
   '/_client/': typeof ClientIndexRoute
   '/hibe/': typeof HibeIndexRoute
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-account': typeof ApiPublicClientAccountRoute
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
+  '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
+  '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
+  '/api/public/client-moments': typeof ApiPublicClientMomentsRouteWithChildren
+  '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
+  '/api/public/client-scripts': typeof ApiPublicClientScriptsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
+  '/api/public/client-wrapped': typeof ApiPublicClientWrappedRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/push-devices': typeof ApiPublicPushDevicesRoute
@@ -686,6 +767,8 @@ export interface FileRoutesById {
   '/hibe_/als/$id/wrapped': typeof HibeAlsIdWrappedRoute
   '/hibe/klant/$id/': typeof HibeKlantIdIndexRoute
   '/hibe_/als/$id/': typeof HibeAlsIdIndexRoute
+  '/api/public/client-library/$id/link': typeof ApiPublicClientLibraryIdLinkRoute
+  '/api/public/client-moments/$id/comments': typeof ApiPublicClientMomentsIdCommentsRoute
   '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
   '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
@@ -729,9 +812,16 @@ export interface FileRouteTypes {
     | '/uitnodiging/$token'
     | '/hibe/'
     | '/videos/$videoId'
+    | '/api/public/client-account'
     | '/api/public/client-chat'
+    | '/api/public/client-library'
+    | '/api/public/client-medals'
+    | '/api/public/client-moments'
+    | '/api/public/client-planning'
     | '/api/public/client-results'
+    | '/api/public/client-scripts'
     | '/api/public/client-videos'
+    | '/api/public/client-wrapped'
     | '/api/public/links'
     | '/api/public/me'
     | '/api/public/push-devices'
@@ -764,6 +854,8 @@ export interface FileRouteTypes {
     | '/hibe/als/$id/wrapped'
     | '/hibe/klant/$id/'
     | '/hibe/als/$id/'
+    | '/api/public/client-library/$id/link'
+    | '/api/public/client-moments/$id/comments'
     | '/api/public/client-videos/$id/comments'
     | '/api/public/client-videos/$id/decision'
     | '/hibe/klant/$id/videos/$videoId'
@@ -804,9 +896,16 @@ export interface FileRouteTypes {
     | '/'
     | '/hibe'
     | '/videos/$videoId'
+    | '/api/public/client-account'
     | '/api/public/client-chat'
+    | '/api/public/client-library'
+    | '/api/public/client-medals'
+    | '/api/public/client-moments'
+    | '/api/public/client-planning'
     | '/api/public/client-results'
+    | '/api/public/client-scripts'
     | '/api/public/client-videos'
+    | '/api/public/client-wrapped'
     | '/api/public/links'
     | '/api/public/me'
     | '/api/public/push-devices'
@@ -837,6 +936,8 @@ export interface FileRouteTypes {
     | '/hibe/als/$id/wrapped'
     | '/hibe/klant/$id'
     | '/hibe/als/$id'
+    | '/api/public/client-library/$id/link'
+    | '/api/public/client-moments/$id/comments'
     | '/api/public/client-videos/$id/comments'
     | '/api/public/client-videos/$id/decision'
     | '/hibe/klant/$id/videos/$videoId'
@@ -879,9 +980,16 @@ export interface FileRouteTypes {
     | '/_client/'
     | '/hibe/'
     | '/_client/videos/$videoId'
+    | '/api/public/client-account'
     | '/api/public/client-chat'
+    | '/api/public/client-library'
+    | '/api/public/client-medals'
+    | '/api/public/client-moments'
+    | '/api/public/client-planning'
     | '/api/public/client-results'
+    | '/api/public/client-scripts'
     | '/api/public/client-videos'
+    | '/api/public/client-wrapped'
     | '/api/public/links'
     | '/api/public/me'
     | '/api/public/push-devices'
@@ -914,6 +1022,8 @@ export interface FileRouteTypes {
     | '/hibe_/als/$id/wrapped'
     | '/hibe/klant/$id/'
     | '/hibe_/als/$id/'
+    | '/api/public/client-library/$id/link'
+    | '/api/public/client-moments/$id/comments'
     | '/api/public/client-videos/$id/comments'
     | '/api/public/client-videos/$id/decision'
     | '/hibe/klant/$id/videos/$videoId'
@@ -930,9 +1040,16 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
+  ApiPublicClientAccountRoute: typeof ApiPublicClientAccountRoute
   ApiPublicClientChatRoute: typeof ApiPublicClientChatRoute
+  ApiPublicClientLibraryRoute: typeof ApiPublicClientLibraryRouteWithChildren
+  ApiPublicClientMedalsRoute: typeof ApiPublicClientMedalsRoute
+  ApiPublicClientMomentsRoute: typeof ApiPublicClientMomentsRouteWithChildren
+  ApiPublicClientPlanningRoute: typeof ApiPublicClientPlanningRoute
   ApiPublicClientResultsRoute: typeof ApiPublicClientResultsRoute
+  ApiPublicClientScriptsRoute: typeof ApiPublicClientScriptsRoute
   ApiPublicClientVideosRoute: typeof ApiPublicClientVideosRouteWithChildren
+  ApiPublicClientWrappedRoute: typeof ApiPublicClientWrappedRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPushDevicesRoute: typeof ApiPublicPushDevicesRoute
@@ -1188,11 +1305,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientVideosVideoIdRouteImport
       parentRoute: typeof ClientRoute
     }
+    '/api/public/client-account': {
+      id: '/api/public/client-account'
+      path: '/api/public/client-account'
+      fullPath: '/api/public/client-account'
+      preLoaderRoute: typeof ApiPublicClientAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/client-chat': {
       id: '/api/public/client-chat'
       path: '/api/public/client-chat'
       fullPath: '/api/public/client-chat'
       preLoaderRoute: typeof ApiPublicClientChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-library': {
+      id: '/api/public/client-library'
+      path: '/api/public/client-library'
+      fullPath: '/api/public/client-library'
+      preLoaderRoute: typeof ApiPublicClientLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-medals': {
+      id: '/api/public/client-medals'
+      path: '/api/public/client-medals'
+      fullPath: '/api/public/client-medals'
+      preLoaderRoute: typeof ApiPublicClientMedalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-moments': {
+      id: '/api/public/client-moments'
+      path: '/api/public/client-moments'
+      fullPath: '/api/public/client-moments'
+      preLoaderRoute: typeof ApiPublicClientMomentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-planning': {
+      id: '/api/public/client-planning'
+      path: '/api/public/client-planning'
+      fullPath: '/api/public/client-planning'
+      preLoaderRoute: typeof ApiPublicClientPlanningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/client-results': {
@@ -1202,11 +1354,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicClientResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/client-scripts': {
+      id: '/api/public/client-scripts'
+      path: '/api/public/client-scripts'
+      fullPath: '/api/public/client-scripts'
+      preLoaderRoute: typeof ApiPublicClientScriptsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/client-videos': {
       id: '/api/public/client-videos'
       path: '/api/public/client-videos'
       fullPath: '/api/public/client-videos'
       preLoaderRoute: typeof ApiPublicClientVideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-wrapped': {
+      id: '/api/public/client-wrapped'
+      path: '/api/public/client-wrapped'
+      fullPath: '/api/public/client-wrapped'
+      preLoaderRoute: typeof ApiPublicClientWrappedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/links': {
@@ -1426,6 +1592,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HibeAlsIdWrappedRouteImport
       parentRoute: typeof HibeAlsIdRoute
     }
+    '/api/public/client-library/$id/link': {
+      id: '/api/public/client-library/$id/link'
+      path: '/$id/link'
+      fullPath: '/api/public/client-library/$id/link'
+      preLoaderRoute: typeof ApiPublicClientLibraryIdLinkRouteImport
+      parentRoute: typeof ApiPublicClientLibraryRoute
+    }
+    '/api/public/client-moments/$id/comments': {
+      id: '/api/public/client-moments/$id/comments'
+      path: '/$id/comments'
+      fullPath: '/api/public/client-moments/$id/comments'
+      preLoaderRoute: typeof ApiPublicClientMomentsIdCommentsRouteImport
+      parentRoute: typeof ApiPublicClientMomentsRoute
+    }
     '/api/public/client-videos/$id/comments': {
       id: '/api/public/client-videos/$id/comments'
       path: '/comments'
@@ -1588,6 +1768,35 @@ const HibeRouteChildren: HibeRouteChildren = {
 
 const HibeRouteWithChildren = HibeRoute._addFileChildren(HibeRouteChildren)
 
+interface ApiPublicClientLibraryRouteChildren {
+  ApiPublicClientLibraryIdLinkRoute: typeof ApiPublicClientLibraryIdLinkRoute
+}
+
+const ApiPublicClientLibraryRouteChildren: ApiPublicClientLibraryRouteChildren =
+  {
+    ApiPublicClientLibraryIdLinkRoute: ApiPublicClientLibraryIdLinkRoute,
+  }
+
+const ApiPublicClientLibraryRouteWithChildren =
+  ApiPublicClientLibraryRoute._addFileChildren(
+    ApiPublicClientLibraryRouteChildren,
+  )
+
+interface ApiPublicClientMomentsRouteChildren {
+  ApiPublicClientMomentsIdCommentsRoute: typeof ApiPublicClientMomentsIdCommentsRoute
+}
+
+const ApiPublicClientMomentsRouteChildren: ApiPublicClientMomentsRouteChildren =
+  {
+    ApiPublicClientMomentsIdCommentsRoute:
+      ApiPublicClientMomentsIdCommentsRoute,
+  }
+
+const ApiPublicClientMomentsRouteWithChildren =
+  ApiPublicClientMomentsRoute._addFileChildren(
+    ApiPublicClientMomentsRouteChildren,
+  )
+
 interface ApiPublicClientVideosIdRouteChildren {
   ApiPublicClientVideosIdCommentsRoute: typeof ApiPublicClientVideosIdCommentsRoute
   ApiPublicClientVideosIdDecisionRoute: typeof ApiPublicClientVideosIdDecisionRoute
@@ -1657,9 +1866,16 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UitnodigingTokenRoute: UitnodigingTokenRoute,
+  ApiPublicClientAccountRoute: ApiPublicClientAccountRoute,
   ApiPublicClientChatRoute: ApiPublicClientChatRoute,
+  ApiPublicClientLibraryRoute: ApiPublicClientLibraryRouteWithChildren,
+  ApiPublicClientMedalsRoute: ApiPublicClientMedalsRoute,
+  ApiPublicClientMomentsRoute: ApiPublicClientMomentsRouteWithChildren,
+  ApiPublicClientPlanningRoute: ApiPublicClientPlanningRoute,
   ApiPublicClientResultsRoute: ApiPublicClientResultsRoute,
+  ApiPublicClientScriptsRoute: ApiPublicClientScriptsRoute,
   ApiPublicClientVideosRoute: ApiPublicClientVideosRouteWithChildren,
+  ApiPublicClientWrappedRoute: ApiPublicClientWrappedRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPushDevicesRoute: ApiPublicPushDevicesRoute,
