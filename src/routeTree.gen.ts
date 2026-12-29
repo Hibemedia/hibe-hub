@@ -36,6 +36,7 @@ import { Route as HibeEditsRouteImport } from './routes/hibe.edits'
 import { Route as HibeGebruikersRouteImport } from './routes/hibe.gebruikers'
 import { Route as HibeGoedkeuringenRouteImport } from './routes/hibe.goedkeuringen'
 import { Route as HibeInstellingenRouteImport } from './routes/hibe.instellingen'
+import { Route as HibeKlantchatRouteImport } from './routes/hibe.klantchat'
 import { Route as HibePipelineRouteImport } from './routes/hibe.pipeline'
 import { Route as HibeScriptsRouteImport } from './routes/hibe.scripts'
 import { Route as HibeSocialsRouteImport } from './routes/hibe.socials'
@@ -43,6 +44,7 @@ import { Route as HibeTakenRouteImport } from './routes/hibe.taken'
 import { Route as UitnodigingTokenRouteImport } from './routes/uitnodiging.$token'
 import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.index'
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
+import { Route as ApiPublicClientChatRouteImport } from './routes/api/public/client-chat'
 import { Route as ApiPublicClientResultsRouteImport } from './routes/api/public/client-results'
 import { Route as ApiPublicClientVideosRouteImport } from './routes/api/public/client-videos'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
@@ -217,6 +219,11 @@ const HibeInstellingenRoute = HibeInstellingenRouteImport.update({
   path: '/instellingen',
   getParentRoute: () => HibeRoute,
 } as any)
+const HibeKlantchatRoute = HibeKlantchatRouteImport.update({
+  id: '/klantchat',
+  path: '/klantchat',
+  getParentRoute: () => HibeRoute,
+} as any)
 const HibePipelineRoute = HibePipelineRouteImport.update({
   id: '/pipeline',
   path: '/pipeline',
@@ -251,6 +258,11 @@ const ClientVideosVideoIdRoute = ClientVideosVideoIdRouteImport.update({
   id: '/videos/$videoId',
   path: '/videos/$videoId',
   getParentRoute: () => ClientRoute,
+} as any)
+const ApiPublicClientChatRoute = ApiPublicClientChatRouteImport.update({
+  id: '/api/public/client-chat',
+  path: '/api/public/client-chat',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicClientResultsRoute = ApiPublicClientResultsRouteImport.update({
   id: '/api/public/client-results',
@@ -480,6 +492,7 @@ export interface FileRoutesByFullPath {
   '/hibe/gebruikers': typeof HibeGebruikersRoute
   '/hibe/goedkeuringen': typeof HibeGoedkeuringenRoute
   '/hibe/instellingen': typeof HibeInstellingenRoute
+  '/hibe/klantchat': typeof HibeKlantchatRoute
   '/hibe/pipeline': typeof HibePipelineRoute
   '/hibe/scripts': typeof HibeScriptsRoute
   '/hibe/socials': typeof HibeSocialsRoute
@@ -487,6 +500,7 @@ export interface FileRoutesByFullPath {
   '/uitnodiging/$token': typeof UitnodigingTokenRoute
   '/hibe/': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -552,6 +566,7 @@ export interface FileRoutesByTo {
   '/hibe/gebruikers': typeof HibeGebruikersRoute
   '/hibe/goedkeuringen': typeof HibeGoedkeuringenRoute
   '/hibe/instellingen': typeof HibeInstellingenRoute
+  '/hibe/klantchat': typeof HibeKlantchatRoute
   '/hibe/pipeline': typeof HibePipelineRoute
   '/hibe/scripts': typeof HibeScriptsRoute
   '/hibe/socials': typeof HibeSocialsRoute
@@ -560,6 +575,7 @@ export interface FileRoutesByTo {
   '/': typeof ClientIndexRoute
   '/hibe': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -626,6 +642,7 @@ export interface FileRoutesById {
   '/hibe/gebruikers': typeof HibeGebruikersRoute
   '/hibe/goedkeuringen': typeof HibeGoedkeuringenRoute
   '/hibe/instellingen': typeof HibeInstellingenRoute
+  '/hibe/klantchat': typeof HibeKlantchatRoute
   '/hibe/pipeline': typeof HibePipelineRoute
   '/hibe/scripts': typeof HibeScriptsRoute
   '/hibe/socials': typeof HibeSocialsRoute
@@ -634,6 +651,7 @@ export interface FileRoutesById {
   '/_client/': typeof ClientIndexRoute
   '/hibe/': typeof HibeIndexRoute
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -703,6 +721,7 @@ export interface FileRouteTypes {
     | '/hibe/gebruikers'
     | '/hibe/goedkeuringen'
     | '/hibe/instellingen'
+    | '/hibe/klantchat'
     | '/hibe/pipeline'
     | '/hibe/scripts'
     | '/hibe/socials'
@@ -710,6 +729,7 @@ export interface FileRouteTypes {
     | '/uitnodiging/$token'
     | '/hibe/'
     | '/videos/$videoId'
+    | '/api/public/client-chat'
     | '/api/public/client-results'
     | '/api/public/client-videos'
     | '/api/public/links'
@@ -775,6 +795,7 @@ export interface FileRouteTypes {
     | '/hibe/gebruikers'
     | '/hibe/goedkeuringen'
     | '/hibe/instellingen'
+    | '/hibe/klantchat'
     | '/hibe/pipeline'
     | '/hibe/scripts'
     | '/hibe/socials'
@@ -783,6 +804,7 @@ export interface FileRouteTypes {
     | '/'
     | '/hibe'
     | '/videos/$videoId'
+    | '/api/public/client-chat'
     | '/api/public/client-results'
     | '/api/public/client-videos'
     | '/api/public/links'
@@ -848,6 +870,7 @@ export interface FileRouteTypes {
     | '/hibe/gebruikers'
     | '/hibe/goedkeuringen'
     | '/hibe/instellingen'
+    | '/hibe/klantchat'
     | '/hibe/pipeline'
     | '/hibe/scripts'
     | '/hibe/socials'
@@ -856,6 +879,7 @@ export interface FileRouteTypes {
     | '/_client/'
     | '/hibe/'
     | '/_client/videos/$videoId'
+    | '/api/public/client-chat'
     | '/api/public/client-results'
     | '/api/public/client-videos'
     | '/api/public/links'
@@ -906,6 +930,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
+  ApiPublicClientChatRoute: typeof ApiPublicClientChatRoute
   ApiPublicClientResultsRoute: typeof ApiPublicClientResultsRoute
   ApiPublicClientVideosRoute: typeof ApiPublicClientVideosRouteWithChildren
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
@@ -1107,6 +1132,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HibeInstellingenRouteImport
       parentRoute: typeof HibeRoute
     }
+    '/hibe/klantchat': {
+      id: '/hibe/klantchat'
+      path: '/klantchat'
+      fullPath: '/hibe/klantchat'
+      preLoaderRoute: typeof HibeKlantchatRouteImport
+      parentRoute: typeof HibeRoute
+    }
     '/hibe/pipeline': {
       id: '/hibe/pipeline'
       path: '/pipeline'
@@ -1155,6 +1187,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/videos/$videoId'
       preLoaderRoute: typeof ClientVideosVideoIdRouteImport
       parentRoute: typeof ClientRoute
+    }
+    '/api/public/client-chat': {
+      id: '/api/public/client-chat'
+      path: '/api/public/client-chat'
+      fullPath: '/api/public/client-chat'
+      preLoaderRoute: typeof ApiPublicClientChatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/client-results': {
       id: '/api/public/client-results'
@@ -1509,6 +1548,7 @@ interface HibeRouteChildren {
   HibeGebruikersRoute: typeof HibeGebruikersRoute
   HibeGoedkeuringenRoute: typeof HibeGoedkeuringenRoute
   HibeInstellingenRoute: typeof HibeInstellingenRoute
+  HibeKlantchatRoute: typeof HibeKlantchatRoute
   HibePipelineRoute: typeof HibePipelineRoute
   HibeScriptsRoute: typeof HibeScriptsRoute
   HibeSocialsRoute: typeof HibeSocialsRoute
@@ -1532,6 +1572,7 @@ const HibeRouteChildren: HibeRouteChildren = {
   HibeGebruikersRoute: HibeGebruikersRoute,
   HibeGoedkeuringenRoute: HibeGoedkeuringenRoute,
   HibeInstellingenRoute: HibeInstellingenRoute,
+  HibeKlantchatRoute: HibeKlantchatRoute,
   HibePipelineRoute: HibePipelineRoute,
   HibeScriptsRoute: HibeScriptsRoute,
   HibeSocialsRoute: HibeSocialsRoute,
@@ -1616,6 +1657,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UitnodigingTokenRoute: UitnodigingTokenRoute,
+  ApiPublicClientChatRoute: ApiPublicClientChatRoute,
   ApiPublicClientResultsRoute: ApiPublicClientResultsRoute,
   ApiPublicClientVideosRoute: ApiPublicClientVideosRouteWithChildren,
   ApiPublicLinksRoute: ApiPublicLinksRoute,

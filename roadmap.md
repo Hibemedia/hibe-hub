@@ -15,7 +15,10 @@
 - [x] Mobiele app stap 1: klant ziet video's (te beoordelen, feedback wordt verwerkt, goedgekeurd), speelt af, keurt goed of vraagt wijzigingen per edit/ondertiteling. Echte lijst, detail en afspeellink getest; beoordelen zelf alleen met voorbeeldgegevens doorlopen.
 - [x] Meldingen op iPhone voor klanten bij een video die klaarstaat: toestelregistratie, meldingsdienst via database-trigger en kaart in de app gebouwd; registratie en dienst getest, echte bezorging nog niet.
 - [ ] Meldingen afmaken: Apple-sleutel is opgeslagen en door Apple geaccepteerd; wacht op publiceren en op een nieuwe iPhone-build om echte bezorging te testen; Android volgt met het Google Play-account.
-- [ ] Mobiele app stap 2: klant planning en overzicht. Stap 3: HIBE Mijn dag en taken. Stap 4: HIBE media en chat. Wacht op 'ga verder' van de gebruiker.
+- [x] Mobiele app: tabbladen Video's, Chat en Resultaten voor klanten. Resultaten met echte cijfers getest; slotje voor video-only klanten met voorbeeldgegevens.
+- [x] Klantchat: één gesprek per klant met het HIBE-team; klant schrijft in de app, HIBE antwoordt op /hibe/klantchat (bel-melding bij klantbericht, pushmelding naar de klant bij antwoord). Antwoorden op de website echt getest; versturen vanuit de app alleen met voorbeeldgegevens.
+- [ ] Klantchat nog niet in het klantportaal op de website (alleen in de app); wacht op wens van de gebruiker.
+- [ ] Mobiele app: klant planning en overzicht. Wacht op 'ga verder' van de gebruiker.
 - [x] App Store-voorbereiding: winkeltekst onder nl-NL plus Engelse versie onder en-US; conceptpagina /privacy; link naar privacybeleid in de app; controle op afkeurpunten gedaan.
 - [ ] Privacybeleid afmaken: wacht op bedrijfsgegevens, contactadres, bewaartermijnen, opslaglocaties en datum van de gebruiker; daarna 'concept' en noindex weghalen en na publiceren privacyPolicyUrl in store.config.json zetten.
 - [ ] Vóór indienen: demo-account met voorbeeldvideo's voor Apple (Testklant HIBE heeft nu geen video's), account verwijderen in de app, schermafbeeldingen, ondersteuningsadres; wacht op keuzes van de gebruiker.

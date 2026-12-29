@@ -17,6 +17,18 @@ export function reviewPush(i: { waiting: number; title: string | null; itemId: s
     : { title: `${count} video's wachten op je`, body: `Nieuw: ${title}`, collapseId, data: { kind: "review", id: null, count } };
 }
 
+/** The text a client sees when HIBE answers in the chat; a newer answer replaces the older one on the lock screen. */
+export function chatPush(i: { clientId: string; text: string }) {
+  const text = i.text.trim().replace(/\s+/g, " ");
+  return {
+    title: "Bericht van HIBE",
+    body: text.length > 140 ? `${text.slice(0, 139)}…` : text,
+    collapseId: `chat-${i.clientId}`,
+    threadId: "chat",
+    data: { kind: "chat" as const },
+  };
+}
+
 /** Apple's answers that mean the phone no longer accepts pushes for this app. */
 export const tokenIsGone = (status: number, reason: string | undefined) =>
   status === 410 || reason === "Unregistered" || reason === "DeviceTokenNotForTopic";

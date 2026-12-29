@@ -25,3 +25,5 @@
 - Aanvragen are sorted at read time by classifyRequests()/filterRequests() in contactRequests.ts (tested): rule-based, nothing stored and no AI call; filters live in the URL.
 
 - Client pushes: the video_items trigger writes a single-use push_tickets row and calls /api/public/hooks/client-video-ready, which claims it and sends via Apple directly (client-video-push.server.ts; text in reviewPush.ts, tested) — no session exists in a trigger, and new edge functions are not allowed here.
+
+- Client chat is one thread per client (client_chat_messages, from_hibe set by RLS per role; read marks per side in client_chat_reads): the phone goes through /api/public/client-chat, HIBE answers via replyToClientChat so the reply and the client's push stay one step.

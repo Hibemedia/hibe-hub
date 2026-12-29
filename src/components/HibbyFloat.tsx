@@ -97,7 +97,7 @@ export function HibbyFloat() {
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: "end", behavior: "instant" as ScrollBehavior }); }, [open, msgs.length]);
 
   // The chat page already shows the conversation full-screen; don't double it.
-  if (pathname.startsWith("/hibe/chat")) return null;
+  if (pathname.startsWith("/hibe/chat") || pathname.startsWith("/hibe/klantchat")) return null;
 
   const ensureRoom = async (): Promise<string | null> => {
     if (room) return room.id;

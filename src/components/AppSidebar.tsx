@@ -1,7 +1,7 @@
 import hibeLogoUrl from "@/assets/hibe-logo.png";
 const hibeLogo = { url: hibeLogoUrl };
 import { useState } from "react";
-import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, Lock, Gift, Inbox, type LucideIcon } from "lucide-react";
+import { BarChart3, Calendar, Award, Archive, Settings, LogOut, Home, Users, Building2, LayoutGrid, Share2, Film, MoreHorizontal, Scissors, MessagesSquare, CalendarDays, ListTodo, PanelLeftClose, PanelLeftOpen, Clapperboard, FileText, Lock, Gift, Inbox, MessageCircle, type LucideIcon } from "lucide-react";
 import { Link, NavLink, useLocation } from "@/lib/router-compat";
 import { ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -15,6 +15,7 @@ import { usePendingReviewCount } from "@/hooks/useReviews";
 import { useClient } from "@/context/ClientContext";
 import { useLogoUrls, ClientLogo } from "@/hooks/useLogoUrl";
 import { useUnread } from "@/hooks/useChat";
+import { useClientChatThreads } from "@/hooks/useClientChat";
 import { useViewAs, ReadOnlyTip } from "@/context/ViewAs";
 import { useBase } from "@/lib/paths";
 import { User } from "lucide-react";
@@ -44,6 +45,7 @@ const HIBE_MENU: Item[] = [
   { title: "Klanten", url: "/hibe/klanten", icon: Building2, prefix: "/hibe/klant" },
   { title: "Aanvragen", url: "/hibe/aanvragen", icon: Inbox },
   { title: "Chat", url: "/hibe/chat", icon: MessagesSquare },
+  { title: "Klantchat", url: "/hibe/klantchat", icon: MessageCircle },
   { title: "Team", url: "/hibe/gebruikers", icon: Users },
 ];
 const MEDIA_OPEN_KEY = "hibe.sidebar.media";
@@ -146,7 +148,7 @@ function useOpenTaskCount(enabled: boolean) {
 
 function useActive(item: Item) {
   const path = useLocation().pathname;
-  return path === item.url || (!!item.prefix && path.startsWith(item.prefix));
+  return path === item.url || (!!item.prefix && path.startsWith(item.prefix) && !path.startsWith("/hibe/klantchat"));
 }
 
 function Badge({ n }: { n?: number | undefined }) {
@@ -220,7 +222,9 @@ export function AppSidebar({ variant }: { variant: "client" | "hibe" }) {
   const settings: Item = variant === "hibe" ? { title: "Instellingen", url: "/hibe/instellingen", icon: Settings } : { title: "Mijn account", url: "/settings", icon: User };
   const { data: chatUnread = {} } = useUnread(variant === "hibe");
   const chatCount = Object.values(chatUnread).reduce((a, b) => a + b, 0);
-  const badgeFor = (i: Item) => i.icon === MessagesSquare ? chatCount : (i.icon === ListTodo ? openTasks : (i.icon === Film ? (variant === "hibe" ? hibeWaiting : clientPending) : undefined));
+  const { data: clientThreads = [] } = useClientChatThreads(variant === "hibe");
+  const clientChatCount = clientThreads.reduce((a, t) => a + t.unread, 0);
+  const badgeFor = (i: Item) => i.icon === MessageCircle ? clientChatCount : i.icon === MessagesSquare ? chatCount : (i.icon === ListTodo ? openTasks : (i.icon === Film ? (variant === "hibe" ? hibeWaiting : clientPending) : undefined));
   const primary = items.slice(0, 5);
   const rest = [...items.slice(5), settings];
   const accountLink = viewAs

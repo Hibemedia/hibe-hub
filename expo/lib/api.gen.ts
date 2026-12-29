@@ -75,6 +75,24 @@ export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
 }
 
+export interface GetClientChatInput {
+  peek?: boolean;
+}
+export interface GetClientChatOutput {
+  messages: {
+    id: string;
+    fromHibe: boolean;
+    senderName: string;
+    mine: boolean;
+    text: string;
+    createdAt: string;
+  }[];
+  unread: number;
+}
+export function getClientChat(input: GetClientChatInput = {}): Promise<GetClientChatOutput> {
+  return api.get<GetClientChatOutput>(`/api/public/client-chat` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetClientResultsInput {
   period?: "7d" | "30d" | "90d" | "12m";
 }
@@ -181,6 +199,21 @@ export interface RegisterPushDeviceOutput {
 }
 export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
   return api.post<RegisterPushDeviceOutput>(`/api/public/push-devices`, input);
+}
+
+export interface SendClientChatMessageInput {
+  text: string;
+}
+export interface SendClientChatMessageOutput {
+  id: string;
+  fromHibe: boolean;
+  senderName: string;
+  mine: boolean;
+  text: string;
+  createdAt: string;
+}
+export function sendClientChatMessage(input: SendClientChatMessageInput): Promise<SendClientChatMessageOutput> {
+  return api.post<SendClientChatMessageOutput>(`/api/public/client-chat`, input);
 }
 
 export interface UnregisterPushDeviceInput {

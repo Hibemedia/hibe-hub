@@ -29,7 +29,22 @@ export async function pushVideoReady(itemId: string): Promise<PushResult> {
   if (error) throw error;
   if (!item || item.status !== "client_review" || item.trashed_at || item.archived_at) return { sent: 0, reason: "niet_meer_ter_controle" };
 
-  const people = await supabaseAdmin.from("users").select("id").eq("client_id", item.client_id);
+  const waiting = await supabaseAdmin
+    .from("video_items")
+    .select("id", { count: "exact", head: true })
+    .eq("client_id", item.client_id)
+    .eq("status", "client_review")
+    .is("trashed_at", null)
+    .is("archived_at", null);
+  const push = reviewPush({ waiting: waiting.count ?? 1, title: item.title, itemId: item.id, clientId: item.client_id });
+  return pushToClient(item.client_id, { ...push, threadId: "review" });
+}
+
+export type ClientPush = { title: string; body: string; collapseId: string; threadId: string; data: Record<string, unknown> };
+
+/** Sends one notification to every iPhone of the client's accounts; the caller has already verified who asks. */
+export async function pushToClient(clientId: string, push: ClientPush): Promise<PushResult> {
+  const people = await supabaseAdmin.from("users").select("id").eq("client_id", clientId);
   if (people.error) throw people.error;
   const userIds = people.data.map((u) => u.id);
   if (!userIds.length) return { sent: 0, reason: "geen_ontvanger" };
@@ -43,18 +58,10 @@ export async function pushVideoReady(itemId: string): Promise<PushResult> {
   const teamId = process.env["APNS_TEAM_ID"];
   if (!p8 || !keyId || !teamId) return { sent: 0, reason: "apple_sleutel_ontbreekt" };
 
-  const waiting = await supabaseAdmin
-    .from("video_items")
-    .select("id", { count: "exact", head: true })
-    .eq("client_id", item.client_id)
-    .eq("status", "client_review")
-    .is("trashed_at", null)
-    .is("archived_at", null);
-  const push = reviewPush({ waiting: waiting.count ?? 1, title: item.title, itemId: item.id, clientId: item.client_id });
   const bearer = await appleToken(p8, keyId.trim(), teamId.trim());
   // `body` repeats the data: the app's notification library reads the tap payload from there.
   const payload = JSON.stringify({
-    aps: { alert: { title: push.title, body: push.body }, sound: "default", "thread-id": "review" },
+    aps: { alert: { title: push.title, body: push.body }, sound: "default", "thread-id": push.threadId },
     ...push.data,
     body: push.data,
   });

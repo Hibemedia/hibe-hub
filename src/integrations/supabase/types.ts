@@ -267,6 +267,69 @@ export type Database = {
         }
         Relationships: []
       }
+      client_chat_messages: {
+        Row: {
+          body: string
+          client_id: string
+          created_at: string
+          from_hibe: boolean
+          id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          client_id: string
+          created_at?: string
+          from_hibe?: boolean
+          id?: string
+          sender_id?: string
+        }
+        Update: {
+          body?: string
+          client_id?: string
+          created_at?: string
+          from_hibe?: boolean
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_chat_messages_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_chat_reads: {
+        Row: {
+          client_id: string
+          last_read_at: string
+          side: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          last_read_at?: string
+          side: string
+        }
+        Update: {
+          client_id?: string
+          last_read_at?: string
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_chat_reads_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_invite_links: {
         Row: {
           client_id: string
