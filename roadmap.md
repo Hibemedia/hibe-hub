@@ -18,7 +18,9 @@
 - [x] Mobiele app: tabbladen Video's, Chat en Resultaten voor klanten. Resultaten met echte cijfers getest; slotje voor video-only klanten met voorbeeldgegevens.
 - [x] Klantchat: één gesprek per klant met het HIBE-team; klant schrijft in de app, HIBE antwoordt op /hibe/klantchat (bel-melding bij klantbericht, pushmelding naar de klant bij antwoord). Antwoorden op de website echt getest; versturen vanuit de app alleen met voorbeeldgegevens.
 - [ ] Klantchat nog niet in het klantportaal op de website (alleen in de app); wacht op wens van de gebruiker.
-- [ ] Mobiele app: klant planning en overzicht. Wacht op 'ga verder' van de gebruiker.
+- [x] Mobiele app gelijk aan klantportaal: Home, Planning, Medailles, Wrapped, Contentmomenten (aanvragen, opmerkingen), Scripts, Branding & Archief en Mijn account; slotjes bij alleen-video's. Lege schermen echt nagelopen als Testklant HIBE; gevulde schermen en opslaan/versturen alleen met voorbeeldgegevens.
+- [ ] Mobiele app, nog alleen op de site: meerdere video's tegelijk goedkeuren, video's en bestanden downloaden, planning als pdf, Wrapped als beeld/video, medaille delen, profielfoto, tweestapsverificatie, rondleiding. Wacht op wens van de gebruiker.
+- [ ] Gevulde app-schermen met echte klantgegevens nalopen: Testklant HIBE heeft geen video's, cijfers, momenten, scripts of bestanden; wacht op testgegevens of toestemming van de gebruiker.
 - [x] App Store-voorbereiding: winkeltekst onder nl-NL plus Engelse versie onder en-US; conceptpagina /privacy; link naar privacybeleid in de app; controle op afkeurpunten gedaan.
 - [ ] Privacybeleid afmaken: wacht op bedrijfsgegevens, contactadres, bewaartermijnen, opslaglocaties en datum van de gebruiker; daarna 'concept' en noindex weghalen en na publiceren privacyPolicyUrl in store.config.json zetten.
 - [ ] Vóór indienen: demo-account met voorbeeldvideo's voor Apple (Testklant HIBE heeft nu geen video's), account verwijderen in de app, schermafbeeldingen, ondersteuningsadres; wacht op keuzes van de gebruiker.

@@ -27,3 +27,5 @@
 - Client pushes: the video_items trigger writes a single-use push_tickets row and calls /api/public/hooks/client-video-ready, which claims it and sends via Apple directly (client-video-push.server.ts; text in reviewPush.ts, tested) — no session exists in a trigger, and new edge functions are not allowed here.
 
 - Client chat is one thread per client (client_chat_messages, from_hibe set by RLS per role; read marks per side in client_chat_reads): the phone goes through /api/public/client-chat, HIBE answers via replyToClientChat so the reply and the client's push stay one step.
+
+- Phone screens for clients reuse the website's own rule modules (medals.ts, wrapped.ts, posted-videos.ts, content-moment-list.ts) server-side via api-schemas/client-app.ts, which also holds the Dutch wording — one rule set, so site and app cannot drift; private thumbnails and library files reach the phone only as short-lived links signed as the caller.
