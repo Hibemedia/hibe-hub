@@ -35,6 +35,72 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddClientVideoCommentInput {
+  id: string;
+  timeSeconds: number;
+  text: string;
+  kind: "edit" | "subtitle";
+}
+export interface AddClientVideoCommentOutput {
+  id: string;
+  number: number;
+  timeSeconds: number;
+  text: string;
+  kind: "edit" | "subtitle" | "__unknown__" | null;
+  resolved: boolean;
+  createdAt: string;
+}
+export function addClientVideoComment(input: AddClientVideoCommentInput): Promise<AddClientVideoCommentOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddClientVideoCommentOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/comments`, rest).then((data) => _knownEnums(data, {"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}) as AddClientVideoCommentOutput);
+}
+
+export interface DecideClientVideoInput {
+  id: string;
+  action: "approve" | "feedback";
+}
+export interface DecideClientVideoOutput {
+  id: string;
+  state: "review" | "waiting" | "approved" | "__unknown__" | null;
+}
+export function decideClientVideo(input: DecideClientVideoInput): Promise<DecideClientVideoOutput> {
+  const { id, ...rest } = input;
+  return api.post<DecideClientVideoOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/decision`, rest).then((data) => _knownEnums(data, {"props":{"state":{"anyOf":{"string":{"enum":["review","waiting","approved"]}}}}}) as DecideClientVideoOutput);
+}
+
+export interface GetClientVideoInput {
+  id: string;
+}
+export interface GetClientVideoOutput {
+  id: string;
+  title: string;
+  state: "review" | "waiting" | "approved" | "__unknown__";
+  changedAt: string;
+  playUrl: string | null;
+  comments: {
+    id: string;
+    number: number;
+    timeSeconds: number;
+    text: string;
+    kind: "edit" | "subtitle" | "__unknown__" | null;
+    resolved: boolean;
+    createdAt: string;
+  }[];
+  earlierComments: {
+    id: string;
+    number: number;
+    timeSeconds: number;
+    text: string;
+    kind: "edit" | "subtitle" | "__unknown__" | null;
+    resolved: boolean;
+    createdAt: string;
+  }[];
+}
+export function getClientVideo(input: GetClientVideoInput): Promise<GetClientVideoOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetClientVideoOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["review","waiting","approved"]},"comments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}},"earlierComments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}}}}) as GetClientVideoOutput);
+}
+
 export interface GetMeOutput {
   id: string;
   email: string;
@@ -44,4 +110,16 @@ export interface GetMeOutput {
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["admin","client","none"]}}}) as GetMeOutput);
+}
+
+export interface ListClientVideosOutput {
+  videos: {
+    id: string;
+    title: string;
+    state: "review" | "waiting" | "approved" | "__unknown__";
+    changedAt: string;
+  }[];
+}
+export function listClientVideos(): Promise<ListClientVideosOutput> {
+  return api.get<ListClientVideosOutput>(`/api/public/client-videos`).then((data) => _knownEnums(data, {"props":{"videos":{"items":{"props":{"state":{"enum":["review","waiting","approved"]}}}}}}) as ListClientVideosOutput);
 }

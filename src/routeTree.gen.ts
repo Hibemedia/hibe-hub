@@ -42,6 +42,7 @@ import { Route as HibeTakenRouteImport } from './routes/hibe.taken'
 import { Route as UitnodigingTokenRouteImport } from './routes/uitnodiging.$token'
 import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.index'
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
+import { Route as ApiPublicClientVideosRouteImport } from './routes/api/public/client-videos'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as HibeKlantIdRouteImport } from './routes/hibe.klant.$id'
@@ -50,6 +51,7 @@ import { Route as HibeKlantenBeheerRouteImport } from './routes/hibe.klanten.beh
 import { Route as HibeVideosIndexRouteImport } from './routes/hibe.videos.index'
 import { Route as HibeVideosIdRouteImport } from './routes/hibe.videos.$id'
 import { Route as HibeAlsIdRouteImport } from './routes/hibe_.als.$id'
+import { Route as ApiPublicClientVideosIdRouteImport } from './routes/api/public/client-videos.$id'
 import { Route as HibeKlantIdIndexRouteImport } from './routes/hibe.klant.$id.index'
 import { Route as HibeKlantIdBrandingRouteImport } from './routes/hibe.klant.$id.branding'
 import { Route as HibeKlantIdContentMomentsRouteImport } from './routes/hibe.klant.$id.content-moments'
@@ -69,6 +71,8 @@ import { Route as HibeAlsIdPlanningRouteImport } from './routes/hibe_.als.$id.pl
 import { Route as HibeAlsIdScriptsRouteImport } from './routes/hibe_.als.$id.scripts'
 import { Route as HibeAlsIdVideoApprovalRouteImport } from './routes/hibe_.als.$id.video-approval'
 import { Route as HibeAlsIdWrappedRouteImport } from './routes/hibe_.als.$id.wrapped'
+import { Route as ApiPublicClientVideosIdCommentsRouteImport } from './routes/api/public/client-videos.$id.comments'
+import { Route as ApiPublicClientVideosIdDecisionRouteImport } from './routes/api/public/client-videos.$id.decision'
 import { Route as HibeKlantIdVideosIndexRouteImport } from './routes/hibe.klant.$id.videos.index'
 import { Route as HibeKlantIdVideosVideoIdRouteImport } from './routes/hibe.klant.$id.videos.$videoId'
 import { Route as HibeAlsIdVideosIndexRouteImport } from './routes/hibe_.als.$id.videos.index'
@@ -238,6 +242,11 @@ const ClientVideosVideoIdRoute = ClientVideosVideoIdRouteImport.update({
   path: '/videos/$videoId',
   getParentRoute: () => ClientRoute,
 } as any)
+const ApiPublicClientVideosRoute = ApiPublicClientVideosRouteImport.update({
+  id: '/api/public/client-videos',
+  path: '/api/public/client-videos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
@@ -277,6 +286,11 @@ const HibeAlsIdRoute = HibeAlsIdRouteImport.update({
   id: '/hibe_/als/$id',
   path: '/hibe/als/$id',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClientVideosIdRoute = ApiPublicClientVideosIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicClientVideosRoute,
 } as any)
 const HibeKlantIdIndexRoute = HibeKlantIdIndexRouteImport.update({
   id: '/',
@@ -375,6 +389,18 @@ const HibeAlsIdWrappedRoute = HibeAlsIdWrappedRouteImport.update({
   path: '/wrapped',
   getParentRoute: () => HibeAlsIdRoute,
 } as any)
+const ApiPublicClientVideosIdCommentsRoute =
+  ApiPublicClientVideosIdCommentsRouteImport.update({
+    id: '/comments',
+    path: '/comments',
+    getParentRoute: () => ApiPublicClientVideosIdRoute,
+  } as any)
+const ApiPublicClientVideosIdDecisionRoute =
+  ApiPublicClientVideosIdDecisionRouteImport.update({
+    id: '/decision',
+    path: '/decision',
+    getParentRoute: () => ApiPublicClientVideosIdRoute,
+  } as any)
 const HibeKlantIdVideosIndexRoute = HibeKlantIdVideosIndexRouteImport.update({
   id: '/videos/',
   path: '/videos/',
@@ -429,6 +455,7 @@ export interface FileRoutesByFullPath {
   '/uitnodiging/$token': typeof UitnodigingTokenRoute
   '/hibe/': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/hibe/klant/$id': typeof HibeKlantIdRouteWithChildren
@@ -438,6 +465,7 @@ export interface FileRoutesByFullPath {
   '/videos/': typeof ClientVideosIndexRoute
   '/hibe/klanten/': typeof HibeKlantenIndexRoute
   '/hibe/videos/': typeof HibeVideosIndexRoute
+  '/api/public/client-videos/$id': typeof ApiPublicClientVideosIdRouteWithChildren
   '/hibe/klant/$id/branding': typeof HibeKlantIdBrandingRoute
   '/hibe/klant/$id/content-moments': typeof HibeKlantIdContentMomentsRoute
   '/hibe/klant/$id/medals': typeof HibeKlantIdMedalsRoute
@@ -457,6 +485,8 @@ export interface FileRoutesByFullPath {
   '/hibe/als/$id/wrapped': typeof HibeAlsIdWrappedRoute
   '/hibe/klant/$id/': typeof HibeKlantIdIndexRoute
   '/hibe/als/$id/': typeof HibeAlsIdIndexRoute
+  '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
+  '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
   '/hibe/als/$id/videos/$videoId': typeof HibeAlsIdVideosVideoIdRoute
   '/hibe/klant/$id/videos/': typeof HibeKlantIdVideosIndexRoute
@@ -493,6 +523,7 @@ export interface FileRoutesByTo {
   '/': typeof ClientIndexRoute
   '/hibe': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/hibe/klanten/beheer': typeof HibeKlantenBeheerRoute
@@ -500,6 +531,7 @@ export interface FileRoutesByTo {
   '/videos': typeof ClientVideosIndexRoute
   '/hibe/klanten': typeof HibeKlantenIndexRoute
   '/hibe/videos': typeof HibeVideosIndexRoute
+  '/api/public/client-videos/$id': typeof ApiPublicClientVideosIdRouteWithChildren
   '/hibe/klant/$id/branding': typeof HibeKlantIdBrandingRoute
   '/hibe/klant/$id/content-moments': typeof HibeKlantIdContentMomentsRoute
   '/hibe/klant/$id/medals': typeof HibeKlantIdMedalsRoute
@@ -519,6 +551,8 @@ export interface FileRoutesByTo {
   '/hibe/als/$id/wrapped': typeof HibeAlsIdWrappedRoute
   '/hibe/klant/$id': typeof HibeKlantIdIndexRoute
   '/hibe/als/$id': typeof HibeAlsIdIndexRoute
+  '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
+  '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
   '/hibe/als/$id/videos/$videoId': typeof HibeAlsIdVideosVideoIdRoute
   '/hibe/klant/$id/videos': typeof HibeKlantIdVideosIndexRoute
@@ -558,6 +592,7 @@ export interface FileRoutesById {
   '/_client/': typeof ClientIndexRoute
   '/hibe/': typeof HibeIndexRoute
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/hibe/klant/$id': typeof HibeKlantIdRouteWithChildren
@@ -567,6 +602,7 @@ export interface FileRoutesById {
   '/_client/videos/': typeof ClientVideosIndexRoute
   '/hibe/klanten/': typeof HibeKlantenIndexRoute
   '/hibe/videos/': typeof HibeVideosIndexRoute
+  '/api/public/client-videos/$id': typeof ApiPublicClientVideosIdRouteWithChildren
   '/hibe/klant/$id/branding': typeof HibeKlantIdBrandingRoute
   '/hibe/klant/$id/content-moments': typeof HibeKlantIdContentMomentsRoute
   '/hibe/klant/$id/medals': typeof HibeKlantIdMedalsRoute
@@ -586,6 +622,8 @@ export interface FileRoutesById {
   '/hibe_/als/$id/wrapped': typeof HibeAlsIdWrappedRoute
   '/hibe/klant/$id/': typeof HibeKlantIdIndexRoute
   '/hibe_/als/$id/': typeof HibeAlsIdIndexRoute
+  '/api/public/client-videos/$id/comments': typeof ApiPublicClientVideosIdCommentsRoute
+  '/api/public/client-videos/$id/decision': typeof ApiPublicClientVideosIdDecisionRoute
   '/hibe/klant/$id/videos/$videoId': typeof HibeKlantIdVideosVideoIdRoute
   '/hibe_/als/$id/videos/$videoId': typeof HibeAlsIdVideosVideoIdRoute
   '/hibe/klant/$id/videos/': typeof HibeKlantIdVideosIndexRoute
@@ -625,6 +663,7 @@ export interface FileRouteTypes {
     | '/uitnodiging/$token'
     | '/hibe/'
     | '/videos/$videoId'
+    | '/api/public/client-videos'
     | '/api/public/me'
     | '/api/public/version'
     | '/hibe/klant/$id'
@@ -634,6 +673,7 @@ export interface FileRouteTypes {
     | '/videos/'
     | '/hibe/klanten/'
     | '/hibe/videos/'
+    | '/api/public/client-videos/$id'
     | '/hibe/klant/$id/branding'
     | '/hibe/klant/$id/content-moments'
     | '/hibe/klant/$id/medals'
@@ -653,6 +693,8 @@ export interface FileRouteTypes {
     | '/hibe/als/$id/wrapped'
     | '/hibe/klant/$id/'
     | '/hibe/als/$id/'
+    | '/api/public/client-videos/$id/comments'
+    | '/api/public/client-videos/$id/decision'
     | '/hibe/klant/$id/videos/$videoId'
     | '/hibe/als/$id/videos/$videoId'
     | '/hibe/klant/$id/videos/'
@@ -689,6 +731,7 @@ export interface FileRouteTypes {
     | '/'
     | '/hibe'
     | '/videos/$videoId'
+    | '/api/public/client-videos'
     | '/api/public/me'
     | '/api/public/version'
     | '/hibe/klanten/beheer'
@@ -696,6 +739,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/hibe/klanten'
     | '/hibe/videos'
+    | '/api/public/client-videos/$id'
     | '/hibe/klant/$id/branding'
     | '/hibe/klant/$id/content-moments'
     | '/hibe/klant/$id/medals'
@@ -715,6 +759,8 @@ export interface FileRouteTypes {
     | '/hibe/als/$id/wrapped'
     | '/hibe/klant/$id'
     | '/hibe/als/$id'
+    | '/api/public/client-videos/$id/comments'
+    | '/api/public/client-videos/$id/decision'
     | '/hibe/klant/$id/videos/$videoId'
     | '/hibe/als/$id/videos/$videoId'
     | '/hibe/klant/$id/videos'
@@ -753,6 +799,7 @@ export interface FileRouteTypes {
     | '/_client/'
     | '/hibe/'
     | '/_client/videos/$videoId'
+    | '/api/public/client-videos'
     | '/api/public/me'
     | '/api/public/version'
     | '/hibe/klant/$id'
@@ -762,6 +809,7 @@ export interface FileRouteTypes {
     | '/_client/videos/'
     | '/hibe/klanten/'
     | '/hibe/videos/'
+    | '/api/public/client-videos/$id'
     | '/hibe/klant/$id/branding'
     | '/hibe/klant/$id/content-moments'
     | '/hibe/klant/$id/medals'
@@ -781,6 +829,8 @@ export interface FileRouteTypes {
     | '/hibe_/als/$id/wrapped'
     | '/hibe/klant/$id/'
     | '/hibe_/als/$id/'
+    | '/api/public/client-videos/$id/comments'
+    | '/api/public/client-videos/$id/decision'
     | '/hibe/klant/$id/videos/$videoId'
     | '/hibe_/als/$id/videos/$videoId'
     | '/hibe/klant/$id/videos/'
@@ -794,6 +844,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
+  ApiPublicClientVideosRoute: typeof ApiPublicClientVideosRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   HibeAlsIdRoute: typeof HibeAlsIdRouteWithChildren
@@ -1032,6 +1083,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientVideosVideoIdRouteImport
       parentRoute: typeof ClientRoute
     }
+    '/api/public/client-videos': {
+      id: '/api/public/client-videos'
+      path: '/api/public/client-videos'
+      fullPath: '/api/public/client-videos'
+      preLoaderRoute: typeof ApiPublicClientVideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me': {
       id: '/api/public/me'
       path: '/api/public/me'
@@ -1087,6 +1145,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/hibe/als/$id'
       preLoaderRoute: typeof HibeAlsIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-videos/$id': {
+      id: '/api/public/client-videos/$id'
+      path: '/$id'
+      fullPath: '/api/public/client-videos/$id'
+      preLoaderRoute: typeof ApiPublicClientVideosIdRouteImport
+      parentRoute: typeof ApiPublicClientVideosRoute
     }
     '/hibe/klant/$id/': {
       id: '/hibe/klant/$id/'
@@ -1220,6 +1285,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/hibe/als/$id/wrapped'
       preLoaderRoute: typeof HibeAlsIdWrappedRouteImport
       parentRoute: typeof HibeAlsIdRoute
+    }
+    '/api/public/client-videos/$id/comments': {
+      id: '/api/public/client-videos/$id/comments'
+      path: '/comments'
+      fullPath: '/api/public/client-videos/$id/comments'
+      preLoaderRoute: typeof ApiPublicClientVideosIdCommentsRouteImport
+      parentRoute: typeof ApiPublicClientVideosIdRoute
+    }
+    '/api/public/client-videos/$id/decision': {
+      id: '/api/public/client-videos/$id/decision'
+      path: '/decision'
+      fullPath: '/api/public/client-videos/$id/decision'
+      preLoaderRoute: typeof ApiPublicClientVideosIdDecisionRouteImport
+      parentRoute: typeof ApiPublicClientVideosIdRoute
     }
     '/hibe/klant/$id/videos/': {
       id: '/hibe/klant/$id/videos/'
@@ -1367,6 +1446,35 @@ const HibeRouteChildren: HibeRouteChildren = {
 
 const HibeRouteWithChildren = HibeRoute._addFileChildren(HibeRouteChildren)
 
+interface ApiPublicClientVideosIdRouteChildren {
+  ApiPublicClientVideosIdCommentsRoute: typeof ApiPublicClientVideosIdCommentsRoute
+  ApiPublicClientVideosIdDecisionRoute: typeof ApiPublicClientVideosIdDecisionRoute
+}
+
+const ApiPublicClientVideosIdRouteChildren: ApiPublicClientVideosIdRouteChildren =
+  {
+    ApiPublicClientVideosIdCommentsRoute: ApiPublicClientVideosIdCommentsRoute,
+    ApiPublicClientVideosIdDecisionRoute: ApiPublicClientVideosIdDecisionRoute,
+  }
+
+const ApiPublicClientVideosIdRouteWithChildren =
+  ApiPublicClientVideosIdRoute._addFileChildren(
+    ApiPublicClientVideosIdRouteChildren,
+  )
+
+interface ApiPublicClientVideosRouteChildren {
+  ApiPublicClientVideosIdRoute: typeof ApiPublicClientVideosIdRouteWithChildren
+}
+
+const ApiPublicClientVideosRouteChildren: ApiPublicClientVideosRouteChildren = {
+  ApiPublicClientVideosIdRoute: ApiPublicClientVideosIdRouteWithChildren,
+}
+
+const ApiPublicClientVideosRouteWithChildren =
+  ApiPublicClientVideosRoute._addFileChildren(
+    ApiPublicClientVideosRouteChildren,
+  )
+
 interface HibeAlsIdRouteChildren {
   HibeAlsIdBrandingRoute: typeof HibeAlsIdBrandingRoute
   HibeAlsIdContentMomentsRoute: typeof HibeAlsIdContentMomentsRoute
@@ -1406,6 +1514,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UitnodigingTokenRoute: UitnodigingTokenRoute,
+  ApiPublicClientVideosRoute: ApiPublicClientVideosRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   HibeAlsIdRoute: HibeAlsIdRouteWithChildren,

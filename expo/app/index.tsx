@@ -1,8 +1,9 @@
 import { Image } from "expo-image";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ClientVideos } from "@/components/ClientVideos";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -95,7 +96,7 @@ function SignIn() {
 
 type Load = { state: "loading" } | { state: "ready"; me: GetMeOutput } | { state: "failed"; message: string };
 
-function SignedIn() {
+function useMe() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
 
   const fetchMe = useCallback(async () => {
@@ -117,6 +118,10 @@ function SignedIn() {
     void fetchMe();
   }, [fetchMe]);
 
+  return { load, fetchMe };
+}
+
+function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
   return (
     <View className="gap-group">
       {load.state === "loading" ? (
@@ -136,10 +141,8 @@ function SignedIn() {
           <Text className="font-display text-[28px] leading-[34px]">Hoi {load.me.firstName}</Text>
           <Text className="text-muted-foreground">
             {load.me.role === "admin"
-              ? "Ingelogd als HIBE-team"
-              : load.me.role === "client"
-                ? `Ingelogd voor ${load.me.clientName ?? "je bedrijf"}`
-                : "Je account heeft nog geen toegang."}
+              ? "Je bent ingelogd als HIBE-team. De schermen voor het team volgen; gebruik tot die tijd hibespace.com."
+              : "Je account heeft nog geen toegang. Neem contact op met HIBE."}
           </Text>
           <Text className="text-muted-foreground">{load.me.email}</Text>
         </View>
@@ -151,10 +154,20 @@ function SignedIn() {
   );
 }
 
-export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
-  const { session, loading } = useSession();
+function SignedIn() {
+  const me = useMe();
+  if (me.load.state === "ready" && me.load.me.role === "client") {
+    return <ClientVideos clientName={me.load.me.clientName} email={me.load.me.email} />;
+  }
+  return (
+    <Frame>
+      <Account {...me} />
+    </Frame>
+  );
+}
 
+function Frame({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
@@ -170,8 +183,14 @@ export default function HomeScreen() {
         }}
       >
         <Wordmark />
-        {loading ? <View /> : session ? <SignedIn /> : <SignIn />}
+        {children}
       </ScrollView>
     </KeyboardAvoidingView>
   );
+}
+
+export default function HomeScreen() {
+  const { session, loading } = useSession();
+  if (session) return <SignedIn />;
+  return <Frame>{loading ? <View /> : <SignIn />}</Frame>;
 }
