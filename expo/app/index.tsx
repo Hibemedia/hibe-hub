@@ -1,15 +1,14 @@
 import { Image } from "expo-image";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { Redirect } from "expo-router";
+import { type ReactNode, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ClientVideos } from "@/components/ClientVideos";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { ApiError, getMe, type GetMeOutput } from "@/lib/api.gen";
-import { BackendUnavailableError } from "@/lib/lovable-api";
+import { useMe } from "@/lib/me";
 import { signIn, signOut, useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
@@ -96,33 +95,6 @@ function SignIn() {
   );
 }
 
-type Load = { state: "loading" } | { state: "ready"; me: GetMeOutput } | { state: "failed"; message: string };
-
-function useMe() {
-  const [load, setLoad] = useState<Load>({ state: "loading" });
-
-  const fetchMe = useCallback(async () => {
-    setLoad({ state: "loading" });
-    try {
-      setLoad({ state: "ready", me: await getMe() });
-    } catch (error) {
-      const message =
-        error instanceof BackendUnavailableError
-          ? "In deze weergave is er geen verbinding met de gegevens."
-          : error instanceof ApiError && error.status === 401
-            ? "Je sessie is verlopen. Log opnieuw in."
-            : "Je gegevens konden niet worden opgehaald.";
-      setLoad({ state: "failed", message });
-    }
-  }, []);
-
-  useEffect(() => {
-    void fetchMe();
-  }, [fetchMe]);
-
-  return { load, fetchMe };
-}
-
 function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
   return (
     <View className="gap-group">
@@ -160,7 +132,7 @@ function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
 function SignedIn() {
   const me = useMe();
   if (me.load.state === "ready" && me.load.me.role === "client") {
-    return <ClientVideos clientName={me.load.me.clientName} email={me.load.me.email} />;
+    return <Redirect href="/videos" />;
   }
   return (
     <Frame>

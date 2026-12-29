@@ -43,6 +43,7 @@ import { Route as HibeTakenRouteImport } from './routes/hibe.taken'
 import { Route as UitnodigingTokenRouteImport } from './routes/uitnodiging.$token'
 import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.index'
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
+import { Route as ApiPublicClientResultsRouteImport } from './routes/api/public/client-results'
 import { Route as ApiPublicClientVideosRouteImport } from './routes/api/public/client-videos'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
@@ -250,6 +251,11 @@ const ClientVideosVideoIdRoute = ClientVideosVideoIdRouteImport.update({
   id: '/videos/$videoId',
   path: '/videos/$videoId',
   getParentRoute: () => ClientRoute,
+} as any)
+const ApiPublicClientResultsRoute = ApiPublicClientResultsRouteImport.update({
+  id: '/api/public/client-results',
+  path: '/api/public/client-results',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicClientVideosRoute = ApiPublicClientVideosRouteImport.update({
   id: '/api/public/client-videos',
@@ -481,6 +487,7 @@ export interface FileRoutesByFullPath {
   '/uitnodiging/$token': typeof UitnodigingTokenRoute
   '/hibe/': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
@@ -553,6 +560,7 @@ export interface FileRoutesByTo {
   '/': typeof ClientIndexRoute
   '/hibe': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
@@ -626,6 +634,7 @@ export interface FileRoutesById {
   '/_client/': typeof ClientIndexRoute
   '/hibe/': typeof HibeIndexRoute
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/client-results': typeof ApiPublicClientResultsRoute
   '/api/public/client-videos': typeof ApiPublicClientVideosRouteWithChildren
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
@@ -701,6 +710,7 @@ export interface FileRouteTypes {
     | '/uitnodiging/$token'
     | '/hibe/'
     | '/videos/$videoId'
+    | '/api/public/client-results'
     | '/api/public/client-videos'
     | '/api/public/links'
     | '/api/public/me'
@@ -773,6 +783,7 @@ export interface FileRouteTypes {
     | '/'
     | '/hibe'
     | '/videos/$videoId'
+    | '/api/public/client-results'
     | '/api/public/client-videos'
     | '/api/public/links'
     | '/api/public/me'
@@ -845,6 +856,7 @@ export interface FileRouteTypes {
     | '/_client/'
     | '/hibe/'
     | '/_client/videos/$videoId'
+    | '/api/public/client-results'
     | '/api/public/client-videos'
     | '/api/public/links'
     | '/api/public/me'
@@ -894,6 +906,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
+  ApiPublicClientResultsRoute: typeof ApiPublicClientResultsRoute
   ApiPublicClientVideosRoute: typeof ApiPublicClientVideosRouteWithChildren
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
@@ -1142,6 +1155,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/videos/$videoId'
       preLoaderRoute: typeof ClientVideosVideoIdRouteImport
       parentRoute: typeof ClientRoute
+    }
+    '/api/public/client-results': {
+      id: '/api/public/client-results'
+      path: '/api/public/client-results'
+      fullPath: '/api/public/client-results'
+      preLoaderRoute: typeof ApiPublicClientResultsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/client-videos': {
       id: '/api/public/client-videos'
@@ -1596,6 +1616,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UitnodigingTokenRoute: UitnodigingTokenRoute,
+  ApiPublicClientResultsRoute: ApiPublicClientResultsRoute,
   ApiPublicClientVideosRoute: ApiPublicClientVideosRouteWithChildren,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,

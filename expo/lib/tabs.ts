@@ -1,0 +1,12 @@
+import type { AndroidSymbol, SFSymbol } from "expo-symbols";
+
+import { palette } from "./theme";
+
+/** The client's main sections, shared by the phone tab bar and the one in the web preview. */
+export const tabs: { name: string; title: string; sf: { default: SFSymbol; selected: SFSymbol }; md: AndroidSymbol }[] = [
+  { name: "videos", title: "Video's", sf: { default: "play.rectangle", selected: "play.rectangle.fill" }, md: "smart_display" },
+  { name: "results", title: "Resultaten", sf: { default: "chart.bar", selected: "chart.bar.fill" }, md: "bar_chart" },
+];
+
+export const accent = palette.light.foreground;
+export const accentTint = palette.light.accent;

@@ -1,0 +1,274 @@
+import { useFocusEffect } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import * as WebBrowser from "expo-web-browser";
+import { useCallback, useRef, useState } from "react";
+import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+
+import { TrendChart } from "@/components/charts";
+import { SegmentedControl } from "@/components/native/SegmentedControl";
+import { Button } from "@/components/ui/Button";
+import { Text } from "@/components/ui/Text";
+import { getClientResults, type GetClientResultsOutput } from "@/lib/api.gen";
+import { readable } from "@/lib/layout";
+import { BackendUnavailableError } from "@/lib/lovable-api";
+import { symbolProps } from "@/lib/symbols";
+import { useTabInsets } from "@/lib/tab-insets";
+import { useThemeColors } from "@/lib/theme";
+
+type Results = GetClientResultsOutput;
+type Period = "7d" | "30d" | "90d" | "12m";
+type Load = { state: "loading" } | { state: "ready"; results: Results } | { state: "failed"; message: string };
+
+const PERIODS: { label: string; value: Period }[] = [
+  { label: "7 dagen", value: "7d" },
+  { label: "30 dagen", value: "30d" },
+  { label: "90 dagen", value: "90d" },
+  { label: "12 mnd", value: "12m" },
+];
+
+/** Whole numbers up to 9.999, then 12,3K and 1,2 mln, as on the website. */
+export function fmtCount(n: number | null): string {
+  if (n == null) return "–";
+  const abs = Math.abs(n);
+  const one = (v: number) => String(Math.round(v * 10) / 10).replace(".", ",");
+  if (abs >= 1_000_000) return `${one(n / 1_000_000)} mln`;
+  if (abs >= 10_000) return `${one(n / 1000)}K`;
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function changeText(pct: number | null): string {
+  if (pct == null) return "Geen vergelijking";
+  return `${pct >= 0 ? "+" : "−"}${String(Math.round(Math.abs(pct) * 10) / 10).replace(".", ",")}% t.o.v. de periode ervoor`;
+}
+
+function Figure({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <View className="min-h-[64px] flex-row items-center gap-item py-stack">
+      <View className="flex-1">
+        <Text className="font-strong">{label}</Text>
+        <Text variant="caption">{note}</Text>
+      </View>
+      <Text className="font-display text-[22px] leading-[28px]" style={{ fontVariant: ["tabular-nums"] }}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+function Rule() {
+  return <View className="h-hairline bg-border" />;
+}
+
+function Notice({ symbol, title, text }: { symbol: "lock" | "chart.bar"; title: string; text: string }) {
+  const colors = useThemeColors();
+  return (
+    <View className="mt-pause gap-item">
+      <View className="h-[48px] w-[48px] items-center justify-center rounded-control bg-muted">
+        <SymbolView {...symbolProps(symbol)} size={24} tintColor={colors.mutedForeground} />
+      </View>
+      <Text className="font-display text-[22px] leading-[28px]">{title}</Text>
+      <Text className="text-muted-foreground">{text}</Text>
+    </View>
+  );
+}
+
+export function ClientResults() {
+  const insets = useTabInsets();
+  const colors = useThemeColors();
+  const [period, setPeriod] = useState<Period>("30d");
+  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [refreshing, setRefreshing] = useState(false);
+  const asked = useRef(0);
+
+  const fetchResults = useCallback(async (p: Period) => {
+    const turn = ++asked.current;
+    try {
+      const results = await getClientResults({ period: p });
+      // A slower answer for an earlier period never replaces the one on screen.
+      if (turn === asked.current) setLoad({ state: "ready", results });
+    } catch (error) {
+      if (turn !== asked.current) return;
+      setLoad({
+        state: "failed",
+        message:
+          error instanceof BackendUnavailableError
+            ? "In deze weergave is er geen verbinding met de gegevens."
+            : "Je resultaten konden niet worden opgehaald.",
+      });
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void fetchResults(period);
+    }, [fetchResults, period]),
+  );
+
+  const choose = (p: Period) => {
+    if (p === period) return;
+    setLoad({ state: "loading" });
+    setPeriod(p);
+  };
+
+  const results = load.state === "ready" ? load.results : null;
+  const showPeriods = !results || results.state !== "locked";
+
+  return (
+    <ScrollView
+      className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ ...readable, paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          tintColor={colors.mutedForeground}
+          onRefresh={async () => {
+            setRefreshing(true);
+            await fetchResults(period);
+            setRefreshing(false);
+          }}
+        />
+      }
+    >
+      <Text className="font-display text-[34px] leading-[40px]">Resultaten</Text>
+      {showPeriods ? (
+        <View className="mt-inset">
+          <SegmentedControl options={PERIODS} value={period} onChange={choose} />
+        </View>
+      ) : null}
+
+      {load.state === "loading" ? (
+        <View className="mt-group gap-item" accessibilityLabel="Resultaten laden">
+          <View className="h-[48px] w-1/2 rounded-control bg-muted" />
+          <View className="h-[200px] rounded-control bg-muted" />
+          {[0, 1, 2].map((i) => (
+            <View key={i} className="h-[56px] rounded-control bg-muted" />
+          ))}
+        </View>
+      ) : null}
+
+      {load.state === "failed" ? (
+        <View className="mt-group gap-item">
+          <Text>{load.message}</Text>
+          <Button
+            variant="tinted"
+            onPress={() => {
+              setLoad({ state: "loading" });
+              void fetchResults(period);
+            }}
+          >
+            Opnieuw proberen
+          </Button>
+        </View>
+      ) : null}
+
+      {results?.state === "locked" ? (
+        <Notice
+          symbol="lock"
+          title="Nog niet in je pakket"
+          text="Dit onderdeel is nog niet aan je account toegevoegd, omdat je niet het volledige pakket hebt. Met het volledige pakket zie je hier hoe je video's het doen op je kanalen."
+        />
+      ) : null}
+
+      {results?.state === "empty" ? (
+        <Notice
+          symbol="chart.bar"
+          title="Nog geen cijfers"
+          text="Je resultaten verschijnen hier zodra HIBE je kanalen heeft gekoppeld en er cijfers over deze periode zijn."
+        />
+      ) : null}
+
+      {results?.state === "ready" ? (
+        <>
+          <View className="mt-group">
+            <TrendChart
+              data={results.series.map((p) => ({ x: p.label, y: p.views, tick: p.tick || undefined }))}
+              color={colors.foreground}
+              unit="weergaven"
+              label="Weergaven"
+              value={results.totals.views}
+              period={results.rangeLabel}
+              summary={changeText(results.totals.viewsChange)}
+              format={(v) => fmtCount(v)}
+              formatTick={(v) => fmtCount(v)}
+              area
+              accessibilityLabel="Weergaven in deze periode"
+            />
+          </View>
+
+          <View className="mt-group">
+            <Figure
+              label="Volgers"
+              value={fmtCount(results.totals.followers)}
+              note={
+                results.totals.followersGrowth == null
+                  ? "Geen vergelijking"
+                  : `${results.totals.followersGrowth >= 0 ? "+" : "−"}${fmtCount(Math.abs(results.totals.followersGrowth))} in deze periode`
+              }
+            />
+            <Rule />
+            <Figure label="Interacties" value={fmtCount(results.totals.interactions)} note={changeText(results.totals.interactionsChange)} />
+            <Rule />
+            <Figure label="Posts" value={fmtCount(results.totals.posts)} note={changeText(results.totals.postsChange)} />
+          </View>
+
+          {results.networks.length > 0 ? (
+            <View className="mt-group">
+              <Text variant="caption" className="pb-stack font-strong">
+                Weergaven per kanaal
+              </Text>
+              {results.networks.map((n, i) => (
+                <View key={n.network}>
+                  {i > 0 ? <Rule /> : null}
+                  <Figure label={n.label} value={fmtCount(n.views)} note={`${fmtCount(n.followers)} volgers`} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {results.topVideos.length > 0 ? (
+            <View className="mt-group">
+              <Text variant="caption" className="pb-stack font-strong">
+                Best bekeken
+              </Text>
+              {results.topVideos.map((v, i) => {
+                const url = v.url && /^https?:\/\//i.test(v.url) ? v.url : null;
+                const row = (
+                  <>
+                    <View className="flex-1">
+                      <Text className="font-strong" numberOfLines={2}>
+                        {v.title}
+                      </Text>
+                      <Text variant="caption">{v.label}</Text>
+                    </View>
+                    <Text className="font-strong" style={{ fontVariant: ["tabular-nums"] }}>
+                      {fmtCount(v.views)}
+                    </Text>
+                    {url ? <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} /> : null}
+                  </>
+                );
+                return (
+                  <View key={v.id}>
+                    {i > 0 ? <Rule /> : null}
+                    {url ? (
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={`${v.title}, openen op ${v.label}`}
+                        onPress={() => void WebBrowser.openBrowserAsync(url)}
+                        className="min-h-[64px] flex-row items-center gap-item py-stack active:opacity-60"
+                      >
+                        {row}
+                      </Pressable>
+                    ) : (
+                      <View className="min-h-[64px] flex-row items-center gap-item py-stack">{row}</View>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
+        </>
+      ) : null}
+    </ScrollView>
+  );
+}

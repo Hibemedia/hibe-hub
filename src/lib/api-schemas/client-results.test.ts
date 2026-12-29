@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+
+import type { DailyStat } from "@/lib/stats";
+
+import { buildResults, viewSeries } from "./client-results";
+
+const row = (network: string, date: string, views: number | null, followers: number | null = null): DailyStat => ({
+  network, date, views, followers, interactions: views == null ? null : views / 10, posts: 1,
+});
+
+describe("buildResults", () => {
+  const stats = [
+    // previous 7 days: 100 views
+    row("ig", "2026-11-25", 100, 1000),
+    // current 7 days (27 nov – 3 dec): 300 views
+    row("ig", "2026-11-28", 200, 1010),
+    row("tt", "2026-12-03", 100, 500),
+    row("ig", "2026-12-03", null, 1050),
+  ];
+
+  it("sums the period and compares with the period before, like the website", () => {
+    const r = buildResults(stats, [], "7d", "2026-12-03");
+    expect(r.state).toBe("ready");
+    expect(r.rangeLabel).toBe("27 nov – 3 dec");
+    expect(r.totals.views).toBe(300);
+    expect(r.totals.viewsChange).toBe(200);
+    expect(r.totals.followers).toBe(1550);
+    expect(r.totals.followersGrowth).toBe(50);
+    expect(r.networks.map((n) => [n.network, n.views, n.followers])).toEqual([["ig", 200, 1050], ["tt", 100, 500]]);
+  });
+
+  it("is empty when the period has no figures", () => {
+    expect(buildResults([row("ig", "2026-01-01", 5)], [], "7d", "2026-12-03").state).toBe("empty");
+  });
+
+  it("keeps at most five videos and names untitled ones", () => {
+    const videos = Array.from({ length: 7 }, (_, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, network: "tt", title: i ? `V${i}` : " ", views: 10 - i, url: null }));
+    const r = buildResults(stats, videos, "7d", "2026-12-03");
+    expect(r.topVideos).toHaveLength(5);
+    expect(r.topVideos[0]).toMatchObject({ title: "Zonder titel", label: "TikTok", views: 10 });
+  });
+});
+
+describe("viewSeries", () => {
+  it("gives one point per day and leaves a day without figures as a gap", () => {
+    const s = viewSeries([row("ig", "2026-12-01", 5), row("tt", "2026-12-01", 7)], "7d", "2026-11-27", "2026-12-03");
+    expect(s).toHaveLength(7);
+    expect(s[4]).toEqual({ label: "1 dec", tick: "1 dec", views: 12 });
+    expect(s[0]?.views).toBeNull();
+  });
+
+  it("groups 90 days by week and 12 months by month", () => {
+    expect(viewSeries([], "90d", "2026-09-05", "2026-12-03")).toHaveLength(13);
+    const months = viewSeries([row("ig", "2026-03-10", 4), row("ig", "2026-03-20", 6)], "12m", "2025-12-04", "2026-12-03");
+    expect(months).toHaveLength(13);
+    expect(months.find((m) => m.label === "mrt 2026")?.views).toBe(10);
+  });
+});

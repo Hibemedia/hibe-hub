@@ -75,6 +75,46 @@ export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
 }
 
+export interface GetClientResultsInput {
+  period?: "7d" | "30d" | "90d" | "12m";
+}
+export interface GetClientResultsOutput {
+  state: "ready" | "locked" | "empty" | "__unknown__";
+  period: "7d" | "30d" | "90d" | "12m" | "__unknown__";
+  rangeLabel: string;
+  totals: {
+    followers: number | null;
+    followersGrowth: number | null;
+    views: number;
+    viewsChange: number | null;
+    interactions: number;
+    interactionsChange: number | null;
+    posts: number;
+    postsChange: number | null;
+  };
+  series: {
+    label: string;
+    tick: string;
+    views: number | null;
+  }[];
+  networks: {
+    network: string;
+    label: string;
+    followers: number | null;
+    views: number;
+  }[];
+  topVideos: {
+    id: string;
+    title: string;
+    label: string;
+    views: number;
+    url: string | null;
+  }[];
+}
+export function getClientResults(input: GetClientResultsInput = {}): Promise<GetClientResultsOutput> {
+  return api.get<GetClientResultsOutput>(`/api/public/client-results` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ready","locked","empty"]},"period":{"enum":["7d","30d","90d","12m"]}}}) as GetClientResultsOutput);
+}
+
 export interface GetClientVideoInput {
   id: string;
 }

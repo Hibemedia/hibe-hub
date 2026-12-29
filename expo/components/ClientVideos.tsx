@@ -4,7 +4,6 @@ import { SymbolView } from "expo-symbols";
 import * as Notifications from "expo-notifications";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, SectionList, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { PushPrompt } from "@/components/PushPrompt";
@@ -15,6 +14,7 @@ import { fmtDay } from "@/lib/format";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { pushSupported, signOutThisPhone } from "@/lib/push";
 import { symbolProps } from "@/lib/symbols";
+import { useTabInsets } from "@/lib/tab-insets";
 import { useThemeColors } from "@/lib/theme";
 
 type Video = ListClientVideosOutput["videos"][number];
@@ -56,7 +56,7 @@ function Row({ video }: { video: Video }) {
 }
 
 export function ClientVideos({ clientName, email }: { clientName: string | null; email: string }) {
-  const insets = useSafeAreaInsets();
+  const insets = useTabInsets();
   const colors = useThemeColors();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [refreshing, setRefreshing] = useState(false);
@@ -187,6 +187,7 @@ export function ClientVideos({ clientName, email }: { clientName: string | null;
         />
       }
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }}
+      contentInsetAdjustmentBehavior="automatic"
     />
   );
 }

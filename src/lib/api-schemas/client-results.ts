@@ -1,0 +1,128 @@
+import { z } from "zod/v4";
+
+import { type DailyStat, NETWORK_LABELS, type Network, pctChange, periodRange, totalsFor } from "@/lib/stats";
+
+// What a client sees of their results on the phone: the same figures as Resultaten on the website.
+export const ResultsPeriod = z.enum(["7d", "30d", "90d", "12m"]);
+export type ResultsPeriodValue = z.infer<typeof ResultsPeriod>;
+
+const Point = z.object({
+  // Full name of the slot, e.g. "3 nov" or "Week van 3 nov".
+  label: z.string(),
+  // Short axis label; empty where the axis stays clear.
+  tick: z.string(),
+  views: z.number().nullable(),
+});
+
+export const ClientResults = z.object({
+  // locked: outside the client's package; empty: no channels linked or no figures yet.
+  state: z.enum(["ready", "locked", "empty"]),
+  period: ResultsPeriod,
+  rangeLabel: z.string(),
+  totals: z.object({
+    followers: z.number().nullable(),
+    followersGrowth: z.number().nullable(),
+    views: z.number(),
+    viewsChange: z.number().nullable(),
+    interactions: z.number(),
+    interactionsChange: z.number().nullable(),
+    posts: z.number(),
+    postsChange: z.number().nullable(),
+  }),
+  series: z.array(Point),
+  networks: z.array(z.object({ network: z.string(), label: z.string(), followers: z.number().nullable(), views: z.number() })),
+  topVideos: z.array(
+    z.object({ id: z.uuid(), title: z.string(), label: z.string(), views: z.number(), url: z.string().nullable() }),
+  ),
+});
+export type ClientResultsValue = z.infer<typeof ClientResults>;
+
+export interface ResultVideoRow {
+  id: string;
+  network: string;
+  title: string | null;
+  views: number | null;
+  url: string | null;
+}
+
+const MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const day = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1] ?? ""}`;
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
+const networkLabel = (n: string) => NETWORK_LABELS[n as Network] ?? n;
+
+const EMPTY_TOTALS: ClientResultsValue["totals"] = {
+  followers: null, followersGrowth: null, views: 0, viewsChange: null, interactions: 0, interactionsChange: null, posts: 0, postsChange: null,
+};
+
+export function emptyResults(state: "locked" | "empty", period: ResultsPeriodValue): ClientResultsValue {
+  return { state, period, rangeLabel: "", totals: EMPTY_TOTALS, series: [], networks: [], topVideos: [] };
+}
+
+/** Views per slot: a day up to 30 days, a week for 90 days, a month for 12 months. A slot without rows is a gap. */
+export function viewSeries(stats: DailyStat[], period: ResultsPeriodValue, start: string, end: string): ClientResultsValue["series"] {
+  const perDay = new Map<string, number>();
+  for (const r of stats) {
+    if (r.date < start || r.date > end || r.views == null) continue;
+    perDay.set(r.date, (perDay.get(r.date) ?? 0) + r.views);
+  }
+  const days: string[] = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) days.push(d);
+
+  if (period === "7d" || period === "30d") {
+    const step = period === "7d" ? 1 : 7;
+    return days.map((d, i) => ({ label: day(d), tick: (days.length - 1 - i) % step === 0 ? day(d) : "", views: perDay.get(d) ?? null }));
+  }
+
+  const slots: { key: string; label: string; tick: string; views: number | null }[] = [];
+  days.forEach((d, i) => {
+    const key = period === "90d" ? String(Math.floor(i / 7)) : d.slice(0, 7);
+    let slot = slots[slots.length - 1];
+    if (!slot || slot.key !== key) {
+      const month = MONTHS[Number(d.slice(5, 7)) - 1] ?? "";
+      slot = { key, label: period === "90d" ? `Week van ${day(d)}` : `${month} ${d.slice(0, 4)}`, tick: period === "90d" ? "" : month, views: null };
+      slots.push(slot);
+    }
+    const v = perDay.get(d);
+    if (v != null) slot.views = (slot.views ?? 0) + v;
+  });
+  if (period === "90d") slots.forEach((s, i) => { if ((slots.length - 1 - i) % 4 === 0) s.tick = s.label.replace("Week van ", ""); });
+  else slots.forEach((s, i) => { if ((slots.length - 1 - i) % 3 !== 0) s.tick = ""; });
+  return slots.map(({ label, tick, views }) => ({ label, tick, views }));
+}
+
+/** The phone's results for one period, from the same rows and rules as the website's Resultaten page. */
+export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], period: ResultsPeriodValue, lastDataDate: string | null): ClientResultsValue {
+  const range = periodRange(period, lastDataDate ? new Date(`${lastDataDate}T00:00:00Z`) : new Date());
+  const start = range.start!;
+  const cur = totalsFor(stats, start, range.end);
+  if (!cur.hasData) return emptyResults("empty", period);
+  const prev = totalsFor(stats, range.prevStart, range.prevEnd);
+  const change = (c: number, p: number) => (prev.hasData ? pctChange(c, p) : null);
+
+  const networks = Array.from(new Set(stats.filter((r) => r.date >= start && r.date <= range.end).map((r) => r.network)))
+    .map((network) => {
+      const t = totalsFor(stats, start, range.end, network);
+      return { network, label: networkLabel(network), followers: t.followers, views: t.views };
+    })
+    .filter((n) => n.followers != null || n.views > 0)
+    .sort((a, b) => b.views - a.views || a.label.localeCompare(b.label));
+
+  return {
+    state: "ready",
+    period,
+    rangeLabel: period === "12m" ? `${day(start)} ${start.slice(0, 4)} – ${day(range.end)} ${range.end.slice(0, 4)}` : `${day(start)} – ${day(range.end)}`,
+    totals: {
+      followers: cur.followers,
+      followersGrowth: cur.followersGrowth,
+      views: cur.views,
+      viewsChange: change(cur.views, prev.views),
+      interactions: cur.interactions,
+      interactionsChange: change(cur.interactions, prev.interactions),
+      posts: cur.posts,
+      postsChange: change(cur.posts, prev.posts),
+    },
+    series: viewSeries(stats, period, start, range.end),
+    networks,
+    topVideos: videos.slice(0, 5).map((v) => ({ id: v.id, title: v.title?.trim() || "Zonder titel", label: networkLabel(v.network), views: v.views ?? 0, url: v.url })),
+  };
+}
