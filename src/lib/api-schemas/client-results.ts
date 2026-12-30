@@ -30,6 +30,8 @@ export const ClientResults = z.object({
     posts: z.number(),
     postsChange: z.number().nullable(),
   }),
+  // The calendar month of the newest figures so far ("december"); absent when the period does not reach back to its first day.
+  month: z.object({ label: z.string(), views: z.number() }).nullable().optional(),
   series: z.array(Point),
   networks: z.array(z.object({ network: z.string(), label: z.string(), followers: z.number().nullable(), views: z.number() })),
   topVideos: z.array(
@@ -47,6 +49,7 @@ export interface ResultVideoRow {
   thumbnail_url?: string | null;
 }
 
+const MONTH_NAMES = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
 const MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const day = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1] ?? ""}`;
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
@@ -109,9 +112,16 @@ export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], perio
     .filter((n) => n.followers != null || n.views > 0)
     .sort((a, b) => b.views - a.views || a.label.localeCompare(b.label));
 
+  const monthStart = `${range.end.slice(0, 7)}-01`;
+  const month =
+    range.prevStart && monthStart >= range.prevStart
+      ? { label: MONTH_NAMES[Number(monthStart.slice(5, 7)) - 1] ?? "", views: totalsFor(stats, monthStart, range.end).views }
+      : null;
+
   return {
     state: "ready",
     period,
+    month,
     rangeLabel: period === "12m" ? `${day(start)} ${start.slice(0, 4)} – ${day(range.end)} ${range.end.slice(0, 4)}` : `${day(start)} – ${day(range.end)}`,
     totals: {
       followers: cur.followers,

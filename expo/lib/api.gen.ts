@@ -260,6 +260,10 @@ export interface GetClientResultsOutput {
     posts: number;
     postsChange: number | null;
   };
+  month?: {
+    label: string;
+    views: number;
+  } | null;
   series: {
     label: string;
     tick: string;
@@ -382,6 +386,7 @@ export interface GetMeOutput {
   role: "admin" | "client" | "none" | "__unknown__";
   clientName: string | null;
   videoOnly: boolean;
+  clientLogo?: string | null;
   wrappedYear: number | null;
 }
 export function getMe(): Promise<GetMeOutput> {

@@ -73,6 +73,9 @@ describe("cover images for the phone app", () => {
   it("never hands out a stored cover as a link that works without sign-in", async () => {
     const { thumbUrl } = await import("./client-app");
     expect(thumbUrl("storage:thumbnails/c1/a b.jpg")).toBe("/api/public/client-thumb?p=c1%2Fa%20b.jpg");
+    const { logoUrl } = await import("./client-app");
+    expect(logoUrl("c1/logo 1.png")).toBe("/api/public/client-thumb?b=logo&p=c1%2Flogo%201.png");
+    expect(logoUrl(null)).toBeNull();
     expect(thumbUrl("https://cdn.example/a.jpg")).toBe("https://cdn.example/a.jpg");
     expect(thumbUrl("http://cdn.example/a.jpg")).toBeNull();
     expect(thumbUrl(null)).toBeNull();

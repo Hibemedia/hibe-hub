@@ -24,10 +24,12 @@ export const Route = createFileRoute("/api/public/client-thumb")({
           if (!token || parts.length < 2 || path.length > 500 || parts.some((s) => !s || s === "." || s === ".." || /[\\?#%]/.test(s))) {
             return fail(404, "Not found");
           }
+          // Covers by default; b=logo reads the client's logo. Both buckets only answer the caller's own client folder.
+          const bucket = new URL(request.url).searchParams.get("b") === "logo" ? "client-logos" : "thumbnails";
           const base = process.env["SUPABASE_URL"];
           const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
           if (!base || !key) return fail(500, "Internal error");
-          const res = await fetch(`${base}/storage/v1/object/authenticated/thumbnails/${parts.map(encodeURIComponent).join("/")}`, {
+          const res = await fetch(`${base}/storage/v1/object/authenticated/${bucket}/${parts.map(encodeURIComponent).join("/")}`, {
             headers: { Authorization: `Bearer ${token}`, apikey: key },
             signal: AbortSignal.timeout(15_000),
           });

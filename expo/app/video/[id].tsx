@@ -10,15 +10,27 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { ApprovedMark, APPROVED_MS } from "@/components/ApprovedMark";
+import { success } from "@/lib/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SegmentedControl } from "@/components/native";
-import { ReviewPlayer, type ReviewPlayerHandle } from "@/components/ReviewPlayer";
+import {
+  ReviewPlayer,
+  type ReviewPlayerHandle,
+} from "@/components/ReviewPlayer";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { addClientVideoComment, ApiError, decideClientVideo, getClientVideo, getClientVideoDownload, type GetClientVideoOutput } from "@/lib/api.gen";
+import {
+  addClientVideoComment,
+  ApiError,
+  decideClientVideo,
+  getClientVideo,
+  getClientVideoDownload,
+  type GetClientVideoOutput,
+} from "@/lib/api.gen";
 import { onWifi, restoreDeviceSettings } from "@/lib/device-settings";
 import { fmtDay, fmtTime } from "@/lib/format";
 import { saveMessage, saveVideo } from "@/lib/save-video";
@@ -27,11 +39,25 @@ import { useThemeColors } from "@/lib/theme";
 
 type Comment = GetClientVideoOutput["comments"][number];
 type Kind = "edit" | "subtitle";
-type Load = { state: "loading" } | { state: "ready"; video: GetClientVideoOutput } | { state: "failed"; message: string };
+type Load =
+  | { state: "loading" }
+  | { state: "ready"; video: GetClientVideoOutput }
+  | { state: "failed"; message: string };
 
-const KIND_LABEL: Record<Kind, string> = { edit: "Edit", subtitle: "Ondertiteling" };
+const KIND_LABEL: Record<Kind, string> = {
+  edit: "Edit",
+  subtitle: "Ondertiteling",
+};
 
-function CommentRow({ comment, muted, onPress }: { comment: Comment; muted?: boolean; onPress: () => void }) {
+function CommentRow({
+  comment,
+  muted,
+  onPress,
+}: {
+  comment: Comment;
+  muted?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -41,15 +67,26 @@ function CommentRow({ comment, muted, onPress }: { comment: Comment; muted?: boo
     >
       <View className="flex-row items-center gap-stack">
         <View className="rounded-control bg-muted px-stack py-inline">
-          <Text className="font-strong text-[13px]" style={{ fontVariant: ["tabular-nums"] }}>
+          <Text
+            className="font-strong text-[13px]"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
             {fmtTime(comment.timeSeconds)}
           </Text>
         </View>
-        {comment.kind ? <Text variant="caption">{comment.kind === "edit" || comment.kind === "subtitle" ? KIND_LABEL[comment.kind] : "Overig"}</Text> : null}
+        {comment.kind ? (
+          <Text variant="caption">
+            {comment.kind === "edit" || comment.kind === "subtitle"
+              ? KIND_LABEL[comment.kind]
+              : "Overig"}
+          </Text>
+        ) : null}
         <Text variant="caption">{fmtDay(comment.createdAt)}</Text>
         {comment.resolved ? <Text variant="caption">Verwerkt</Text> : null}
       </View>
-      <Text className={muted ? "text-muted-foreground" : undefined}>{comment.text}</Text>
+      <Text className={muted ? "text-muted-foreground" : undefined}>
+        {comment.text}
+      </Text>
     </Pressable>
   );
 }
@@ -79,7 +116,11 @@ export default function VideoScreen() {
   const download = async () => {
     if (!video || saving !== null) return;
     if ((await restoreDeviceSettings()).wifiOnly && !(await onWifi())) {
-      toast.show({ message: "Je hebt geen wifi. Verbind met wifi of zet 'Alleen via wifi downloaden' uit bij Instellingen.", symbol: "exclamationmark.triangle" });
+      toast.show({
+        message:
+          "Je hebt geen wifi. Verbind met wifi of zet 'Alleen via wifi downloaden' uit bij Instellingen.",
+        symbol: "exclamationmark.triangle",
+      });
       return;
     }
     const abort = new AbortController();
@@ -87,11 +128,21 @@ export default function VideoScreen() {
     setSaving(0);
     try {
       const { url, fileName } = await getClientVideoDownload({ id: video.id });
-      const result = await saveVideo(url, fileName, { signal: abort.signal, onProgress: setSaving });
-      toast.show({ message: saveMessage(result), symbol: result === "denied" ? "exclamationmark.triangle" : "checkmark" });
+      const result = await saveVideo(url, fileName, {
+        signal: abort.signal,
+        onProgress: setSaving,
+      });
+      toast.show({
+        message: saveMessage(result),
+        symbol: result === "denied" ? "exclamationmark.triangle" : "checkmark",
+      });
     } catch {
       // Leaving the screen stops the download; nobody is there to read a message then.
-      if (!abort.signal.aborted) toast.show({ message: "Downloaden is niet gelukt. Probeer het opnieuw.", symbol: "exclamationmark.triangle" });
+      if (!abort.signal.aborted)
+        toast.show({
+          message: "Downloaden is niet gelukt. Probeer het opnieuw.",
+          symbol: "exclamationmark.triangle",
+        });
     } finally {
       if (!abort.signal.aborted) setSaving(null);
     }
@@ -117,7 +168,9 @@ export default function VideoScreen() {
   }, [fetchVideo]);
 
   const video = load.state === "ready" ? load.video : null;
-  const playerHeight = Math.round(Math.min(window.height * 0.5, ((window.width - 40) * 16) / 9));
+  const playerHeight = Math.round(
+    Math.min(window.height * 0.5, ((window.width - 40) * 16) / 9),
+  );
 
   const ask = () => {
     player.current?.pause();
@@ -139,8 +192,21 @@ export default function VideoScreen() {
     setBusy(true);
     setProblem(null);
     try {
-      const comment = await addClientVideoComment({ id: video.id, timeSeconds: stamp, text: text.trim(), kind });
-      setLoad({ state: "ready", video: { ...video, comments: [...video.comments, comment].sort((a, b) => a.timeSeconds - b.timeSeconds) } });
+      const comment = await addClientVideoComment({
+        id: video.id,
+        timeSeconds: stamp,
+        text: text.trim(),
+        kind,
+      });
+      setLoad({
+        state: "ready",
+        video: {
+          ...video,
+          comments: [...video.comments, comment].sort(
+            (a, b) => a.timeSeconds - b.timeSeconds,
+          ),
+        },
+      });
       setText("");
     } catch {
       setProblem("Je opmerking is niet geplaatst. Probeer het opnieuw.");
@@ -149,37 +215,66 @@ export default function VideoScreen() {
     }
   };
 
+  const [approved, setApproved] = useState(false);
   const decide = async (action: "approve" | "feedback") => {
     if (!video || busy) return;
     setBusy(true);
     setProblem(null);
     try {
       await decideClientVideo({ id: video.id, action });
-      toast.show({ message: action === "approve" ? "Goedgekeurd" : "Wijzigingen verstuurd naar HIBE" });
+      if (action === "approve") {
+        // A firm tap and a short check, then back to the list.
+        success();
+        setApproved(true);
+        setTimeout(() => router.back(), APPROVED_MS);
+        return;
+      }
+      toast.show({ message: "Wijzigingen verstuurd naar HIBE" });
       router.back();
     } catch {
-      setProblem(action === "approve" ? "Goedkeuren is niet gelukt. Probeer het opnieuw." : "Versturen is niet gelukt. Probeer het opnieuw.");
+      setProblem(
+        action === "approve"
+          ? "Goedkeuren is niet gelukt. Probeer het opnieuw."
+          : "Versturen is niet gelukt. Probeer het opnieuw.",
+      );
       setBusy(false);
     }
   };
 
-  const canAct = video?.state === "review";
+  const canAct = video?.state === "review" && !approved;
   const composing = canAct && (asking || (video?.comments.length ?? 0) > 0);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <ScrollView
         className="flex-1 bg-background"
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: insets.bottom + 32, gap: 16 }}
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 8,
+          paddingBottom: insets.bottom + 32,
+          gap: 16,
+        }}
       >
-        <View className="overflow-hidden rounded-card" style={{ height: playerHeight, backgroundColor: "#000000" }}>
+        <View
+          className="overflow-hidden rounded-card"
+          style={{ height: playerHeight, backgroundColor: "#000000" }}
+        >
           {video?.playUrl ? (
-            <ReviewPlayer ref={player} url={video.playUrl} height={playerHeight} />
+            <ReviewPlayer
+              ref={player}
+              url={video.playUrl}
+              height={playerHeight}
+            />
           ) : video ? (
             <View className="flex-1 items-center justify-center px-margin">
-              <Text className="text-center text-white">Deze video kan nu niet worden afgespeeld.</Text>
+              <Text className="text-center text-white">
+                Deze video kan nu niet worden afgespeeld.
+              </Text>
             </View>
           ) : null}
         </View>
@@ -202,14 +297,21 @@ export default function VideoScreen() {
 
         {video ? (
           <>
-            <Text className="font-display text-[22px] leading-[28px]">{video.title}</Text>
+            <Text className="font-display text-[22px] leading-[28px]">
+              {video.title}
+            </Text>
 
             {video.state === "waiting" ? (
               <Text className="text-muted-foreground">
-                Feedback wordt verwerkt. Zodra HIBE de video heeft aangepast, staat de nieuwe versie hier weer voor je klaar.
+                Feedback wordt verwerkt. Zodra HIBE de video heeft aangepast,
+                staat de nieuwe versie hier weer voor je klaar.
               </Text>
             ) : null}
-            {video.state === "approved" ? <Text className="text-muted-foreground">Deze video is goedgekeurd.</Text> : null}
+            {video.state === "approved" ? (
+              <Text className="text-muted-foreground">
+                Deze video is goedgekeurd.
+              </Text>
+            ) : null}
 
             {canAct ? (
               <View className="flex-row gap-stack">
@@ -219,35 +321,60 @@ export default function VideoScreen() {
                   onPress={() => void decide("approve")}
                   className="min-h-[52px] flex-1 items-center justify-center rounded-control bg-accent px-inset active:opacity-80"
                 >
-                  <Text className="font-strong text-accent-foreground">Goedkeuren</Text>
+                  <Text className="font-strong text-accent-foreground">
+                    Goedkeuren
+                  </Text>
                 </Pressable>
-                <Button className="min-h-[52px] flex-1" disabled={busy} onPress={ask}>
+                <Button
+                  className="min-h-[52px] flex-1"
+                  disabled={busy}
+                  onPress={ask}
+                >
                   Wijziging vragen
                 </Button>
               </View>
             ) : null}
 
-            {problem ? <Text className="text-destructive">{problem}</Text> : null}
+            {problem ? (
+              <Text className="text-destructive">{problem}</Text>
+            ) : null}
 
             {video.playUrl ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={saving === null ? "Video downloaden" : "Video wordt gedownload"}
-                accessibilityState={{ busy: saving !== null, disabled: saving !== null }}
+                accessibilityLabel={
+                  saving === null
+                    ? "Video downloaden"
+                    : "Video wordt gedownload"
+                }
+                accessibilityState={{
+                  busy: saving !== null,
+                  disabled: saving !== null,
+                }}
                 disabled={saving !== null}
                 onPress={() => void download()}
                 className="min-h-[44px] flex-row items-center justify-center gap-stack rounded-control bg-primary/15 px-inset active:bg-primary/20"
               >
-                <SymbolView {...symbolProps("square.and.arrow.down")} size={18} tintColor={colors.primary} />
+                <SymbolView
+                  {...symbolProps("square.and.arrow.down")}
+                  size={18}
+                  tintColor={colors.primary}
+                />
                 <Text className="font-strong text-primary">
-                  {saving === null ? "Downloaden" : saving > 0 ? `Downloaden… ${Math.round(saving * 100)}%` : "Downloaden…"}
+                  {saving === null
+                    ? "Downloaden"
+                    : saving > 0
+                      ? `Downloaden… ${Math.round(saving * 100)}%`
+                      : "Downloaden…"}
                 </Text>
               </Pressable>
             ) : null}
 
             {composing ? (
               <View className="gap-item rounded-card bg-card p-inset">
-                <Text className="font-strong">Waar gaat je opmerking over?</Text>
+                <Text className="font-strong">
+                  Waar gaat je opmerking over?
+                </Text>
                 <SegmentedControl<Kind | "">
                   options={[
                     { value: "edit", label: "De edit" },
@@ -258,7 +385,10 @@ export default function VideoScreen() {
                 />
                 <View className="flex-row items-center gap-stack">
                   <View className="rounded-control bg-muted px-stack py-inline">
-                    <Text className="font-strong text-[13px]" style={{ fontVariant: ["tabular-nums"] }}>
+                    <Text
+                      className="font-strong text-[13px]"
+                      style={{ fontVariant: ["tabular-nums"] }}
+                    >
                       {fmtTime(stamp)}
                     </Text>
                   </View>
@@ -282,7 +412,11 @@ export default function VideoScreen() {
                   textAlignVertical="top"
                   className="min-h-[88px] font-body"
                 />
-                <Button variant="tinted" disabled={busy} onPress={() => void post()}>
+                <Button
+                  variant="tinted"
+                  disabled={busy}
+                  onPress={() => void post()}
+                >
                   Opmerking plaatsen
                 </Button>
               </View>
@@ -290,31 +424,52 @@ export default function VideoScreen() {
 
             {video.comments.length > 0 ? (
               <View>
-                <Text className="font-strong">Jouw opmerkingen · {video.comments.length}</Text>
+                <Text className="font-strong">
+                  Jouw opmerkingen · {video.comments.length}
+                </Text>
                 {video.comments.map((c) => (
-                  <CommentRow key={c.id} comment={c} onPress={() => player.current?.seek(c.timeSeconds)} />
+                  <CommentRow
+                    key={c.id}
+                    comment={c}
+                    onPress={() => player.current?.seek(c.timeSeconds)}
+                  />
                 ))}
               </View>
             ) : null}
 
             {canAct && video.comments.length > 0 ? (
-              <Button className="min-h-[52px]" disabled={busy} onPress={() => void decide("feedback")}>
+              <Button
+                className="min-h-[52px]"
+                disabled={busy}
+                onPress={() => void decide("feedback")}
+              >
                 {`Verstuur wijzigingen (${video.comments.length})`}
               </Button>
             ) : null}
 
             {video.earlierComments.length > 0 ? (
               <View>
-                <Text className="font-strong">Eerdere feedback · {video.earlierComments.length}</Text>
-                <Text variant="caption">Deze opmerkingen plaatste je eerder. HIBE heeft ze verwerkt in de video die je nu ziet.</Text>
+                <Text className="font-strong">
+                  Eerdere feedback · {video.earlierComments.length}
+                </Text>
+                <Text variant="caption">
+                  Deze opmerkingen plaatste je eerder. HIBE heeft ze verwerkt in
+                  de video die je nu ziet.
+                </Text>
                 {video.earlierComments.map((c) => (
-                  <CommentRow key={c.id} comment={c} muted onPress={() => player.current?.seek(c.timeSeconds)} />
+                  <CommentRow
+                    key={c.id}
+                    comment={c}
+                    muted
+                    onPress={() => player.current?.seek(c.timeSeconds)}
+                  />
                 ))}
               </View>
             ) : null}
           </>
         ) : null}
       </ScrollView>
+      {approved ? <ApprovedMark label="Goedgekeurd" /> : null}
     </KeyboardAvoidingView>
   );
 }

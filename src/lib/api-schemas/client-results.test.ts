@@ -18,6 +18,13 @@ describe("buildResults", () => {
     row("ig", "2026-12-03", null, 1050),
   ];
 
+  it("gives the views of the newest calendar month so far, and nothing when the period does not reach its first day", () => {
+    expect(buildResults(stats, [], "7d", "2026-12-03").month).toEqual({ label: "december", views: 100 });
+    const late = [row("ig", "2026-12-01", 40, 1000), row("ig", "2026-12-29", 60, 1010)];
+    expect(buildResults(late, [], "30d", "2026-12-29").month).toEqual({ label: "december", views: 100 });
+    expect(buildResults(late, [], "7d", "2026-12-29").month).toBeNull();
+  });
+
   it("sums the period and compares with the period before, like the website", () => {
     const r = buildResults(stats, [], "7d", "2026-12-03");
     expect(r.state).toBe("ready");

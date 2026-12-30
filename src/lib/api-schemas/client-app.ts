@@ -11,6 +11,11 @@ export function thumbUrl(ref: string | null | undefined): string | null {
   return /^https:\/\//i.test(ref) ? ref : null;
 }
 
+/** A client's logo for the phone: only through our own API with the phone's sign-in, like a stored cover. */
+export function logoUrl(path: string | null | undefined): string | null {
+  return path ? `/api/public/client-thumb?b=logo&p=${encodeURIComponent(path)}` : null;
+}
+
 import { momentStatus } from "@/lib/content-moment-list";
 import { almostThereRemaining, medalMaterial, MEDAL_TIER_LABELS } from "@/lib/medal-celebrations";
 import type { Medal } from "@/lib/medals";

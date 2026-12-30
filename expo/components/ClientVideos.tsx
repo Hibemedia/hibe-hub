@@ -25,7 +25,8 @@ import {
   type ListClientVideosOutput,
 } from "@/lib/api.gen";
 import { fmtDay } from "@/lib/format";
-import { tick } from "@/lib/haptics";
+import { success, tick } from "@/lib/haptics";
+import { ApprovedMark, APPROVED_MS } from "@/components/ApprovedMark";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { pushSupported, signOutThisPhone } from "@/lib/push";
 import { symbolProps } from "@/lib/symbols";
@@ -187,6 +188,7 @@ export function ClientVideos({
       return next;
     });
   };
+  const [done, setDone] = useState<string | null>(null);
   const approve = async () => {
     if (approving || chosen.length === 0) return;
     setApproving(true);
@@ -196,11 +198,11 @@ export function ClientVideos({
         ids: chosen.map((v) => v.id),
       });
       await fetchVideos();
-      if (approved.length > 0)
-        toast.show({
-          message: `${countOf(approved.length)} goedgekeurd`,
-          symbol: "checkmark",
-        });
+      if (approved.length > 0) {
+        success();
+        setDone(`${countOf(approved.length)} goedgekeurd`);
+        setTimeout(() => setDone(null), APPROVED_MS);
+      }
       if (failed.length === 0) stopSelecting();
       else {
         // What did not go through stays ticked, so one more tap tries again.
@@ -221,10 +223,19 @@ export function ClientVideos({
   };
 
   // Nothing left to choose (approved elsewhere, or the list changed): leave selecting, so the screen never ends up empty.
-  const nothingLeft = selecting && !approving && load.state === "ready" && reviewable.length === 0;
+  const nothingLeft =
+    selecting &&
+    !approving &&
+    load.state === "ready" &&
+    reviewable.length === 0;
   useEffect(() => {
     if (!nothingLeft) return;
-    if (note) toast.show({ message: "Niet goedgekeurd: deze video's wachten niet meer op beoordeling.", symbol: "exclamationmark.triangle" });
+    if (note)
+      toast.show({
+        message:
+          "Niet goedgekeurd: deze video's wachten niet meer op beoordeling.",
+        symbol: "exclamationmark.triangle",
+      });
     setPicked(null);
     setConfirming(false);
     setNote(null);
@@ -469,6 +480,7 @@ export function ClientVideos({
           <View style={{ paddingBottom: clearance }}>{bar}</View>
         )
       ) : null}
+      {done ? <ApprovedMark label={done} /> : null}
     </View>
   );
 }

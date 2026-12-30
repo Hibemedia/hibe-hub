@@ -13,7 +13,7 @@ import { useThemeColors } from "@/lib/theme";
 type Source = NonNullable<ImageProps["source"]>;
 
 /** A cover on our own API only answers the signed-in owner, so it is asked for with this phone's sign-in. */
-function useCover(uri: string | null | undefined): Source | null {
+export function useCover(uri: string | null | undefined): Source | null {
   const own = uri?.startsWith("/") ? uri : null;
   const [signed, setSigned] = useState<{ uri: string; source: Source } | null>(null);
   useEffect(() => {
