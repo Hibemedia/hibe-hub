@@ -48,7 +48,7 @@ function Privacy() {
         <div className="space-y-3">
           <h1 className="text-3xl font-semibold md:text-4xl">Privacybeleid</h1>
           <p className="text-sm text-muted-foreground">
-            Laatst bijgewerkt: <Todo>datum</Todo>
+            Laatst bijgewerkt: 30 december 2026
           </p>
           <p className="rounded-lg border border-border bg-card p-4 text-sm">
             Dit is een concept. De geel gemarkeerde punten moeten nog worden ingevuld en de tekst is nog niet juridisch
@@ -62,9 +62,9 @@ function Privacy() {
             beleid geldt voor de website hibespace.com en voor de app HIBE op iPhone en Android.
           </p>
           <p>
-            Verantwoordelijk voor de verwerking van je gegevens: <Todo>officiële bedrijfsnaam en rechtsvorm</Todo>,{" "}
-            <Todo>vestigingsadres</Todo>, KvK-nummer <Todo>KvK-nummer</Todo>. Voor vragen over privacy bereik je ons via{" "}
-            <Todo>e-mailadres voor privacyvragen</Todo>.
+            Verantwoordelijk voor de verwerking van je gegevens: Hibe B.V., Verlengde Zuiderloswal 11, 1216 BW Hilversum,
+            KvK-nummer 92603114. Voor vragen over privacy bereik je ons via{" "}
+            <a className="underline" href="mailto:info@hibemedia.com">info@hibemedia.com</a>.
           </p>
         </Section>
 
@@ -192,13 +192,17 @@ function Privacy() {
           <p>
             Je kunt ons vragen om je gegevens in te zien, te verbeteren, te verwijderen of over te dragen, en je kunt
             bezwaar maken tegen het gebruik ervan. Wil je je account en de bijbehorende gegevens laten verwijderen, stuur
-            dan een bericht naar <Todo>e-mailadres voor privacyvragen</Todo>. We reageren binnen{" "}
+            dan een bericht naar{" "}
+            <a className="underline" href="mailto:info@hibemedia.com">info@hibemedia.com</a>, of vraag het aan in de app onder Account en instellingen. We reageren binnen{" "}
             <Todo>reactietermijn</Todo>.
           </p>
           <p>Meldingen zet je op elk moment uit in de instellingen van je telefoon.</p>
           <p>
-            Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de toezichthouder:{" "}
-            <Todo>toezichthouder, in Nederland de Autoriteit Persoonsgegevens</Todo>.
+            Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de toezichthouder, de{" "}
+            <a className="underline" href="https://www.autoriteitpersoonsgegevens.nl" target="_blank" rel="noreferrer">
+              Autoriteit Persoonsgegevens
+            </a>
+            .
           </p>
         </Section>
 
