@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { reviewPush, tokenIsGone } from "@/lib/reviewPush";
+import { momentPush, postPush, type PushPref, reviewPush, tokenIsGone, wantsPush } from "@/lib/reviewPush";
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const enc = (v: unknown) => b64url(new TextEncoder().encode(JSON.stringify(v)));
@@ -37,17 +37,22 @@ export async function pushVideoReady(itemId: string): Promise<PushResult> {
     .is("trashed_at", null)
     .is("archived_at", null);
   const push = reviewPush({ waiting: waiting.count ?? 1, title: item.title, itemId: item.id, clientId: item.client_id });
-  return pushToClient(item.client_id, { ...push, threadId: "review" });
+  return pushToClient(item.client_id, { ...push, threadId: "review" }, "new_video");
 }
 
 export type ClientPush = { title: string; body: string; collapseId: string; threadId: string; data: Record<string, unknown> };
 
 /** Sends one notification to every iPhone of the client's accounts; the caller has already verified who asks. */
-export async function pushToClient(clientId: string, push: ClientPush): Promise<PushResult> {
+export async function pushToClient(clientId: string, push: ClientPush, pref: PushPref): Promise<PushResult> {
   const people = await supabaseAdmin.from("users").select("id").eq("client_id", clientId);
   if (people.error) throw people.error;
-  const userIds = people.data.map((u) => u.id);
-  if (!userIds.length) return { sent: 0, reason: "geen_ontvanger" };
+  const everyone = people.data.map((u) => u.id);
+  if (!everyone.length) return { sent: 0, reason: "geen_ontvanger" };
+  // Each account chooses per kind under Instellingen in the app; no saved choice means on.
+  const prefs = await supabaseAdmin.from("push_prefs").select("user_id, new_video, chat, moment, post").in("user_id", everyone);
+  if (prefs.error) throw prefs.error;
+  const userIds = wantsPush(everyone, prefs.data, pref);
+  if (!userIds.length) return { sent: 0, reason: "melding_uitgezet" };
   const devices = await supabaseAdmin.from("push_devices").select("id, token, bundle_id").eq("platform", "ios").in("user_id", userIds);
   if (devices.error) throw devices.error;
   const list: Device[] = devices.data;
@@ -115,4 +120,23 @@ export async function claimPushTicket(ticket: string): Promise<string | null> {
     .maybeSingle();
   if (error) throw error;
   return data?.item_id ?? null;
+}
+
+/**
+ * A content moment was confirmed or changed, or posts went live: the database trigger wrote a ticket, which is
+ * used up here. Returns null for an unknown, used or stale ticket.
+ */
+export async function pushFromTicket(ticket: string): Promise<PushResult | null> {
+  const { data, error } = await supabaseAdmin
+    .from("client_push_tickets")
+    .update({ claimed_at: new Date().toISOString() })
+    .eq("id", ticket)
+    .is("claimed_at", null)
+    .gt("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
+    .select("kind, client_id, detail")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  if (data.kind === "post") return pushToClient(data.client_id, postPush({ clientId: data.client_id, count: Number(data.detail) }), "post");
+  return pushToClient(data.client_id, momentPush({ clientId: data.client_id, title: data.detail, changed: data.kind === "moment_changed" }), "moment");
 }

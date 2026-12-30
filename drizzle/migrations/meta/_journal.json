@@ -519,6 +519,13 @@
       "when": 1798558257425,
       "tag": "0073_client_chat_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798624964980,
+      "tag": "0074_client_app_settings",
+      "breakpoints": true
     }
   ]
 }

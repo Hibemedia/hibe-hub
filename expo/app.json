@@ -40,6 +40,12 @@
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": []
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "HIBE Hub gebruikt Face ID om de app te ontgrendelen als je dat bij Instellingen hebt aangezet."
+        }
       ]
     ],
     "android": {

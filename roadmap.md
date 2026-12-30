@@ -26,3 +26,7 @@
 - [ ] Vóór indienen: demo-account met voorbeeldvideo's voor Apple (Testklant HIBE heeft nu geen video's), account verwijderen in de app, schermafbeeldingen, ondersteuningsadres; wacht op keuzes van de gebruiker.
 - [ ] Indienen bij App Store (gebruiker heeft account) en Google Play (account nog niet bevestigd); eerst publiceren.
 - [ ] Mobiele app: video opslaan in Foto's en samen goedkeuren nalopen op een echte iPhone en Android (vraagt een nieuwe opbouw van de app). Wacht op een toestel.
+
+## Instellingen in de app
+- [ ] Meldingen per soort, thema, account verwijderen (aanvraag), hulp en contact, over de app, Face ID, alleen via wifi downloaden.
+- [ ] Taal Nederlands/Engels met taalkeuze in Instellingen: gebruiker wil ook Engels; alle app-teksten en de teksten die de server aanlevert.

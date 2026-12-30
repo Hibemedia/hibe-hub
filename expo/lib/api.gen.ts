@@ -88,6 +88,13 @@ export function approveClientVideos(input: ApproveClientVideosInput): Promise<Ap
   return api.post<ApproveClientVideosOutput>(`/api/public/client-videos/approve`, input);
 }
 
+export interface CancelAccountDeletionOutput {
+  deletionRequestedAt: string | null;
+}
+export function cancelAccountDeletion(): Promise<CancelAccountDeletionOutput> {
+  return api.delete<CancelAccountDeletionOutput>(`/api/public/client-account/deletion`);
+}
+
 export interface DecideClientVideoInput {
   id: string;
   action: "approve" | "feedback";
@@ -103,6 +110,8 @@ export function decideClientVideo(input: DecideClientVideoInput): Promise<Decide
 
 export interface GetAppLinksOutput {
   privacyUrl: string;
+  supportEmail?: string | null;
+  supportPhone?: string | null;
 }
 export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
@@ -273,6 +282,19 @@ export interface GetClientResultsOutput {
 }
 export function getClientResults(input: GetClientResultsInput = {}): Promise<GetClientResultsOutput> {
   return api.get<GetClientResultsOutput>(`/api/public/client-results` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ready","locked","empty"]},"period":{"enum":["7d","30d","90d","12m"]}}}) as GetClientResultsOutput);
+}
+
+export interface GetClientSettingsOutput {
+  push: {
+    newVideo: boolean;
+    chat: boolean;
+    moment: boolean;
+    post: boolean;
+  };
+  deletionRequestedAt: string | null;
+}
+export function getClientSettings(): Promise<GetClientSettingsOutput> {
+  return api.get<GetClientSettingsOutput>(`/api/public/client-settings`);
 }
 
 export interface GetClientVideoInput {
@@ -448,6 +470,13 @@ export function registerPushDevice(input: RegisterPushDeviceInput): Promise<Regi
   return api.post<RegisterPushDeviceOutput>(`/api/public/push-devices`, input);
 }
 
+export interface RequestAccountDeletionOutput {
+  deletionRequestedAt: string | null;
+}
+export function requestAccountDeletion(): Promise<RequestAccountDeletionOutput> {
+  return api.post<RequestAccountDeletionOutput>(`/api/public/client-account/deletion`);
+}
+
 export interface RequestClientMomentInput {
   title: string;
   type: "shoot" | "post" | "evenement" | "actie" | "idee";
@@ -522,4 +551,25 @@ export interface UpdateClientAccountOutput {
 }
 export function updateClientAccount(input: UpdateClientAccountInput): Promise<UpdateClientAccountOutput> {
   return api.patch<UpdateClientAccountOutput>(`/api/public/client-account`, input);
+}
+
+export interface UpdateClientSettingsInput {
+  push: {
+    newVideo?: boolean;
+    chat?: boolean;
+    moment?: boolean;
+    post?: boolean;
+  };
+}
+export interface UpdateClientSettingsOutput {
+  push: {
+    newVideo: boolean;
+    chat: boolean;
+    moment: boolean;
+    post: boolean;
+  };
+  deletionRequestedAt: string | null;
+}
+export function updateClientSettings(input: UpdateClientSettingsInput): Promise<UpdateClientSettingsOutput> {
+  return api.patch<UpdateClientSettingsOutput>(`/api/public/client-settings`, input);
 }

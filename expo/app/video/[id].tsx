@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { addClientVideoComment, ApiError, decideClientVideo, getClientVideo, getClientVideoDownload, type GetClientVideoOutput } from "@/lib/api.gen";
+import { onWifi, restoreDeviceSettings } from "@/lib/device-settings";
 import { fmtDay, fmtTime } from "@/lib/format";
 import { saveMessage, saveVideo } from "@/lib/save-video";
 import { symbolProps } from "@/lib/symbols";
@@ -77,6 +78,10 @@ export default function VideoScreen() {
 
   const download = async () => {
     if (!video || saving !== null) return;
+    if ((await restoreDeviceSettings()).wifiOnly && !(await onWifi())) {
+      toast.show({ message: "Je hebt geen wifi. Verbind met wifi of zet 'Alleen via wifi downloaden' uit bij Instellingen.", symbol: "exclamationmark.triangle" });
+      return;
+    }
     const abort = new AbortController();
     stop.current = abort;
     setSaving(0);

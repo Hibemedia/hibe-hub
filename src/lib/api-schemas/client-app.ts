@@ -204,3 +204,15 @@ export const ClientAccountUpdate = z.object({
   // Same check as the website: empty, or 6 to 20 digits, spaces, +, - and brackets.
   phone: z.string().trim().regex(/^$|^[+0-9 ()-]{6,20}$/), notifyNewVideo: z.boolean(),
 });
+
+/** Which notifications this account wants on its phones; each kind on its own switch, all on by default. */
+export const PushChoices = z.object({ newVideo: z.boolean(), chat: z.boolean(), moment: z.boolean(), post: z.boolean() });
+export const ClientSettings = z.object({
+  push: PushChoices,
+  /** When this account asked to be deleted, or null. HIBE handles the request by hand. */
+  deletionRequestedAt: z.iso.datetime({ offset: true }).nullable(),
+});
+export const ClientSettingsUpdate = z.object({ push: PushChoices.partial() });
+
+/** How a client reaches HIBE from the app; null hides that button. */
+export const HIBE_CONTACT = { email: "info@hibemedia.com", phone: "+31642940725" as string | null };

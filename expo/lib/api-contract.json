@@ -214,6 +214,36 @@
       }
     },
     {
+      "name": "cancelAccountDeletion",
+      "method": "DELETE",
+      "path": "/api/public/client-account/deletion",
+      "file": "src/routes/api/public/client-account.deletion.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deletionRequestedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "deletionRequestedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "decideClientVideo",
       "method": "POST",
       "path": "/api/public/client-videos/$id/decision",
@@ -284,6 +314,18 @@
         "properties": {
           "privacyUrl": {
             "type": "string"
+          },
+          "supportEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supportPhone": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1049,6 +1091,61 @@
           "series",
           "networks",
           "topVideos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getClientSettings",
+      "method": "GET",
+      "path": "/api/public/client-settings",
+      "file": "src/routes/api/public/client-settings.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "push": {
+            "type": "object",
+            "properties": {
+              "newVideo": {
+                "type": "boolean"
+              },
+              "chat": {
+                "type": "boolean"
+              },
+              "moment": {
+                "type": "boolean"
+              },
+              "post": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "newVideo",
+              "chat",
+              "moment",
+              "post"
+            ],
+            "additionalProperties": false
+          },
+          "deletionRequestedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "push",
+          "deletionRequestedAt"
         ],
         "additionalProperties": false
       }
@@ -1824,6 +1921,36 @@
       }
     },
     {
+      "name": "requestAccountDeletion",
+      "method": "POST",
+      "path": "/api/public/client-account/deletion",
+      "file": "src/routes/api/public/client-account.deletion.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deletionRequestedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "deletionRequestedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "requestClientMoment",
       "method": "POST",
       "path": "/api/public/client-moments",
@@ -2161,18 +2288,98 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updateClientSettings",
+      "method": "PATCH",
+      "path": "/api/public/client-settings",
+      "file": "src/routes/api/public/client-settings.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "push": {
+            "type": "object",
+            "properties": {
+              "newVideo": {
+                "type": "boolean"
+              },
+              "chat": {
+                "type": "boolean"
+              },
+              "moment": {
+                "type": "boolean"
+              },
+              "post": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "required": [
+          "push"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "push": {
+            "type": "object",
+            "properties": {
+              "newVideo": {
+                "type": "boolean"
+              },
+              "chat": {
+                "type": "boolean"
+              },
+              "moment": {
+                "type": "boolean"
+              },
+              "post": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "newVideo",
+              "chat",
+              "moment",
+              "post"
+            ],
+            "additionalProperties": false
+          },
+          "deletionRequestedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "push",
+          "deletionRequestedAt"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/client-app.ts": "sha256:c2601d0797a377cc5bb18ef3706e3a009e86db198773c5d55de14c144cc95bff",
+    "src/lib/api-schemas/client-app.ts": "sha256:0a6769c7a5a08d782e2440af26c36ac03ce274ad37260a6a6663f75f60922642",
     "src/lib/api-schemas/client-chat.ts": "sha256:03f51481483d91ddd0f81bc1eab12a774ed06b41e9d7d2e5a598e2b9c5d4b822",
     "src/lib/api-schemas/client-results.ts": "sha256:d9a09c2a0595f628f2b2515630f63fad73b6733df88ed752d171203e9b95ab8a",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
-    "src/lib/client-video-push.server.ts": "sha256:cb7bed0716fae6aed01baf9088fa948560bccbcf2c96d51b023e5234cac05314",
+    "src/lib/client-video-push.server.ts": "sha256:214bc3ec96cb96a07f88350c5a87bd49bfc10709ba2df594d99171c73f863e2e",
     "src/lib/client-video.server.ts": "sha256:effcbd22be1b103d16fc1e47197c1bc2659bdd1d64739e922dba4783f56be8b1",
     "src/lib/content-moment-list.ts": "sha256:2d3b873c2aed0db8a0392ded2fd02764d94c911b11f888ab1882fc8c6ff075ef",
     "src/lib/medal-celebrations.ts": "sha256:8e3ee26ba4009be410e416c190e09d46faadcbd03a44b7656d64962db3a31d8d",
@@ -2182,6 +2389,7 @@
     "src/lib/stats.ts": "sha256:a83017a57d118380cbfe8d5b155b306155d525540b18b8d7b4b741fea08d66d7",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/wrapped.ts": "sha256:cb8863e2d69b059c11ff0eaead70b0dd5dc0ef517ab846922b3c027338fe7f89",
+    "src/routes/api/public/client-account.deletion.ts": "sha256:be3947dbcb0f35e32dd41948489d8bea83aa7d99e2405461972503d2198c20e0",
     "src/routes/api/public/client-account.ts": "sha256:4792d01dd0e4dae7a1dfbc27f347240557ee2863f738c01157073ee0451160c1",
     "src/routes/api/public/client-chat.ts": "sha256:81eebaec5220290955676b35782b3a6cafdc487a4288312e63ce77ac0b623829",
     "src/routes/api/public/client-library.$id.link.ts": "sha256:2d6a2e3d1e56659eef8599509dc7de0ff55812472302ce165446870880a327a7",
@@ -2192,6 +2400,7 @@
     "src/routes/api/public/client-planning.ts": "sha256:02e5f36ce7f2e587c8e3554a8aa6e23e573fb3644929905fd5d2691310705ffd",
     "src/routes/api/public/client-results.ts": "sha256:f3c5a7d7c0499ac180315dd304c898bd9a32d1cbf8f9363bec5e0095fe53c7d7",
     "src/routes/api/public/client-scripts.ts": "sha256:afc961a9a43e7a49a1a418916f53c4addc2a7326878ce530122c8121f71ee7ed",
+    "src/routes/api/public/client-settings.ts": "sha256:7a875cf0438d32a12935e64cb75588d086c7ffc791821c6186d5e1851efa8fa9",
     "src/routes/api/public/client-thumb.ts": "sha256:17303868f19559f806d5d31ce1e619000ab09f4bd9ee97de4ed27a5a393edb09",
     "src/routes/api/public/client-videos.$id.comments.ts": "sha256:fa584536364ace626757fc3138a63ceac9009a0086093328e5662c45e59d09c0",
     "src/routes/api/public/client-videos.$id.decision.ts": "sha256:72e71a23f3dae28cdc5520b939443565bb96dcd0c5e2e18748136e83972b43bc",
@@ -2201,8 +2410,9 @@
     "src/routes/api/public/client-videos.approve.ts": "sha256:f65d2d493dbd9607a86ceba24dcc75a0fd3577d7a7bb123a6973c91c0414ae2b",
     "src/routes/api/public/client-videos.ts": "sha256:825dc8e9a69502c4736e1ae683dd5044254395121ede623c9e8d9b4c38b3d63d",
     "src/routes/api/public/client-wrapped.ts": "sha256:22c21638b3609c9653193949cb3696e2d080f78226100021626cca6532ae8310",
+    "src/routes/api/public/hooks/client-push.ts": "sha256:124204ca21b827102c8f228ff7fb133289f82f09891161938ab77b281daa3084",
     "src/routes/api/public/hooks/client-video-ready.ts": "sha256:4f8693168cfc91a50d514ad3c00c6de85b3ef30b0580ad87b1c41a7f050d8958",
-    "src/routes/api/public/links.ts": "sha256:62f06492fb2eb63a8e11fe3747a6df99c0ed1982824ccd757d6ce8131a7137ef",
+    "src/routes/api/public/links.ts": "sha256:35fccafd2b7b38df36d990de652aa8e0c5f81049f5ca6808d3e1a35d462c3bb3",
     "src/routes/api/public/me.ts": "sha256:9b6a91902d1820f7f129cd76410dc14a2911921e7f30f15b50206b5d2da69db9",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",

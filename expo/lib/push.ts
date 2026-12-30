@@ -55,11 +55,13 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 /** What a tapped push points at: one video, or the list (id null). Null for anything that is not ours. */
-export function reviewTarget(notification: Notifications.Notification): { id: string | null; chat?: boolean } | null {
+export function reviewTarget(notification: Notifications.Notification): { id: string | null; chat?: boolean; to?: "/moments" | "/results" } | null {
   const data = asRecord(notification.request.content.data);
   const payload = asRecord((notification.request.trigger as { payload?: unknown } | null)?.payload);
   for (const candidate of [data, asRecord(data?.["body"]), payload, asRecord(payload?.["body"])]) {
     if (candidate?.["kind"] === "chat") return { id: null, chat: true };
+    if (candidate?.["kind"] === "moment") return { id: null, to: "/moments" };
+    if (candidate?.["kind"] === "post") return { id: null, to: "/results" };
     if (candidate?.["kind"] === "review") return { id: typeof candidate["id"] === "string" ? candidate["id"] : null };
   }
   return null;

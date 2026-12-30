@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          handled_at: string | null
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          handled_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          handled_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_deletion_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_deletion_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agenda_feeds: {
         Row: {
           created_at: string
@@ -368,6 +408,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "client_invite_links_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_push_tickets: {
+        Row: {
+          claimed_at: string | null
+          client_id: string
+          created_at: string
+          detail: string | null
+          id: string
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string | null
+          client_id: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          kind: string
+        }
+        Update: {
+          claimed_at?: string | null
+          client_id?: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_push_tickets_client_id_fkey"
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
@@ -909,6 +985,42 @@ export type Database = {
             foreignKeyName: "push_devices_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_prefs: {
+        Row: {
+          chat: boolean
+          moment: boolean
+          new_video: boolean
+          post: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat?: boolean
+          moment?: boolean
+          new_video?: boolean
+          post?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          chat?: boolean
+          moment?: boolean
+          new_video?: boolean
+          post?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_prefs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "users"
             referencedColumns: ["id"]
           },
@@ -1915,6 +2027,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      send_client_push_ticket: {
+        Args: { _client: string; _detail: string; _kind: string }
+        Returns: undefined
       }
       set_video_feedback_editor: {
         Args: { _editor_id: string; _item_id: string }
