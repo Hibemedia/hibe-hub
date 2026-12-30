@@ -163,10 +163,10 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
-                        name="planning"
+                        name="agenda"
                         options={{
                           headerShown: true,
-                          title: "Planning",
+                          title: "Agenda",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
                           headerStyle:
@@ -180,19 +180,6 @@ export default function RootLayout() {
                         options={{
                           headerShown: true,
                           title: "Medailles",
-                          headerBackTitle: "Meer",
-                          headerShadowVisible: false,
-                          headerStyle:
-                            Platform.OS === "web"
-                              ? { backgroundColor: palette[scheme].background }
-                              : undefined,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="moments"
-                        options={{
-                          headerShown: true,
-                          title: "Contentmomenten",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
                           headerStyle:

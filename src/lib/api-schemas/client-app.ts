@@ -57,6 +57,8 @@ export const ClientPlanning = z.object({
   state: SectionState,
   days: z.array(z.object({
     label: z.string(),
+    // The day itself (2026-12-31), so the phone can put posts and moments in one agenda; absent when unknown.
+    date: z.string().nullable().optional(),
     posts: z.array(z.object({
       id: z.string(), time: z.string(), networks: z.array(z.string()), text: z.string(), image: z.string().nullable(), video: z.string().nullable(),
     })),
@@ -70,6 +72,7 @@ export function planningDays(posts: PlannedPost[]): z.infer<typeof ClientPlannin
   for (const p of posts) { const k = p.date?.slice(0, 10) ?? "onbekend"; days.set(k, [...(days.get(k) ?? []), p]); }
   return [...days].map(([day, list]) => ({
     label: day === "onbekend" ? "Datum onbekend" : cap(longDate(day, false)),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null,
     posts: list.map((p) => ({
       id: p.id, time: p.date ? p.date.slice(11, 16) : "–", networks: p.networks.map(networkLabel), text: p.text || "Zonder tekst",
       image: http(p.image), video: http(p.video),
@@ -171,7 +174,8 @@ export const MomentType = z.enum(["shoot", "post", "evenement", "actie", "idee"]
 export const ClientMoment = z.object({
   id: z.uuid(), title: z.string(), typeLabel: z.string(), status: z.enum(["bevestigd", "aangevraagd", "afgerond", "geannuleerd"]), statusLabel: z.string(),
   // Still to come: not finished and not cancelled.
-  active: z.boolean(), dateLabel: z.string(), time: z.string().nullable(), location: z.string().nullable(), attendees: z.array(z.string()),
+  // `date`: the day itself (2026-12-31) for sorting in the agenda; null without a date.
+  active: z.boolean(), dateLabel: z.string(), date: z.string().nullable().optional(), time: z.string().nullable(), location: z.string().nullable(), attendees: z.array(z.string()),
   script: z.string().nullable(), notes: z.string().nullable(), crew: z.array(z.string()),
   scripts: z.array(z.object({ id: z.uuid(), title: z.string(), body: z.string() })),
 });
@@ -187,7 +191,7 @@ export function toMoment(m: MomentRow, crew: string[], scripts: { id: string; ti
   return {
     id: m.id, title: m.title, typeLabel: TYPES[m.type] ?? "Moment", status, statusLabel: STATUS[status] ?? status,
     active: status !== "afgerond" && status !== "geannuleerd",
-    dateLabel: m.date ? cap(longDate(m.date)) : "Nog geen datum", time: m.start_time ? m.start_time.slice(0, 5) : null,
+    dateLabel: m.date ? cap(longDate(m.date)) : "Nog geen datum", date: m.date ? m.date.slice(0, 10) : null, time: m.start_time ? m.start_time.slice(0, 5) : null,
     location: m.location || null, attendees: m.attendees ?? [], script: m.script || null, notes: m.notes || null, crew, scripts,
   };
 }

@@ -7,12 +7,12 @@ import { pushSupported, reviewTarget } from "@/lib/push";
 /** Mounted once in the root layout: a tap on a "video ready" push opens that video, or the list when several wait. */
 export function PushBridge() {
   const ready = useRootNavigationState()?.key != null;
-  const waiting = useRef<{ id: string | null; chat?: boolean; to?: "/moments" | "/results"; milestone?: string } | null>(null);
+  const waiting = useRef<{ id: string | null; chat?: boolean; to?: "/agenda" | "/results"; milestone?: string } | null>(null);
   const handled = useRef(new Set<string>());
   const readyRef = useRef(ready);
   readyRef.current = ready;
 
-  const open = (target: { id: string | null; chat?: boolean; to?: "/moments" | "/results"; milestone?: string }) => {
+  const open = (target: { id: string | null; chat?: boolean; to?: "/agenda" | "/results"; milestone?: string }) => {
     if (target.chat) router.navigate("/chat");
     else if (target.milestone) router.push({ pathname: "/milestone/[id]", params: { id: target.milestone } });
     else if (target.to) router.navigate(target.to);

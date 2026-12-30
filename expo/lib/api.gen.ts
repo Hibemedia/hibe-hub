@@ -240,6 +240,7 @@ export interface GetClientPlanningOutput {
   state: "ready" | "locked" | "empty" | "__unknown__";
   days: {
     label: string;
+    date?: string | null;
     posts: {
       id: string;
       time: string;
@@ -451,6 +452,7 @@ export interface ListClientMomentsOutput {
     statusLabel: string;
     active: boolean;
     dateLabel: string;
+    date?: string | null;
     time: string | null;
     location: string | null;
     attendees: string[];
@@ -530,6 +532,7 @@ export interface RequestClientMomentOutput {
     statusLabel: string;
     active: boolean;
     dateLabel: string;
+    date?: string | null;
     time: string | null;
     location: string | null;
     attendees: string[];

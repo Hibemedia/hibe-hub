@@ -6,10 +6,8 @@ import { View } from "react-native";
 import { ListRow, ScreenList } from "@/components/ClientScreen";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { PushPrompt } from "@/components/PushPrompt";
-import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useMe } from "@/lib/me";
-import { signOutThisPhone } from "@/lib/push";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -23,11 +21,10 @@ export default function MoreScreen() {
   const videoOnly = me?.videoOnly ?? false;
   // The same order as the website's menu: with a video-only package the locked parts move to the end.
   const packaged: Entry[] = [
-    { key: "planning", title: "Planning", symbol: "calendar", href: "/planning", locked: videoOnly },
     { key: "medals", title: "Medailles", symbol: "trophy", href: "/medals", locked: videoOnly },
   ];
   const always: Entry[] = [
-    { key: "moments", title: "Contentmomenten", symbol: "video", href: "/moments" },
+    { key: "agenda", title: "Agenda", symbol: "calendar", href: "/agenda" },
     { key: "scripts", title: "Scripts", symbol: "doc.text", href: "/scripts" },
     { key: "library", title: "Branding & Archief", symbol: "archivebox", href: "/library" },
   ];
@@ -62,9 +59,6 @@ export default function MoreScreen() {
         <View className="gap-item">
           {me ? <Text variant="caption">Ingelogd als {me.email}</Text> : null}
           <PushPrompt place="bottom" />
-          <Button variant="tinted" onPress={() => void signOutThisPhone()}>
-            Uitloggen
-          </Button>
           <PrivacyLink />
         </View>
       }

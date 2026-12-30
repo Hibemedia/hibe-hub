@@ -884,6 +884,12 @@
                 "label": {
                   "type": "string"
                 },
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "posts": {
                   "type": "array",
                   "items": {
@@ -1845,6 +1851,12 @@
                 "dateLabel": {
                   "type": "string"
                 },
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "time": {
                   "type": [
                     "string",
@@ -2223,6 +2235,12 @@
               },
               "dateLabel": {
                 "type": "string"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "time": {
                 "type": [
@@ -2618,7 +2636,7 @@
     "src/integrations/supabase/cron-auth.ts": "sha256:18430aa4c7faff5b44c572a8a4dfa6482daa52acbea09f384b872f087e58e738",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/client-app.ts": "sha256:4404758e77b877d8519d47ffb20a1db27d701bb371389ee0a98d165b558f09e9",
+    "src/lib/api-schemas/client-app.ts": "sha256:8bbfc9d5efdeafff8213e63db9365873ce346c9ea653d3e0ad1371bfb0de79bb",
     "src/lib/api-schemas/client-chat.ts": "sha256:21fb1983ba2a935ecc677f7605b88474a9beb932e1071918f0a80752c587d070",
     "src/lib/api-schemas/client-results.ts": "sha256:26ea1d35908bcb20734bc56a47c5ad73022050b7dd8a0bb5458fa99a26352c10",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
