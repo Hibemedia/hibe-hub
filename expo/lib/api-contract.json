@@ -7644,7 +7644,7 @@
     "src/routes/api/public/team-push-settings.ts": "sha256:5b037d27c09dc542b9d9587c58aee72f228a120b1edcfda252d718d3c96f6947",
     "src/routes/api/public/team-requests.ts": "sha256:11f39a99cb504eb2dabc3d80a5a63444dce14117b7171080fa0e27193eb94cb6",
     "src/routes/api/public/team-results.$clientId.ts": "sha256:ff3911544139b17822e0517456ca5c9c80e5c1d99bb1047d069ecc04de6d826a",
-    "src/routes/api/public/team-results.ts": "sha256:17efea2ed22f41c9755370aaafef25b79ad4c03436cb1731e85737bdb7692e5b",
+    "src/routes/api/public/team-results.ts": "sha256:2c27cd8db5c019052381c07abf3525c5413fec5a09a961cb4f7cee8b0041500f",
     "src/routes/api/public/team-room-file.ts": "sha256:bf862678ed9688df862ced0cb7642530cbf1d3597bb5723b4eb689b0cbc15df3",
     "src/routes/api/public/team-rooms.$roomId.ts": "sha256:89e03201d3c4a146f3a6a43d89b8bb6acb77ae3388feb6942cf6150671c317fa",
     "src/routes/api/public/team-rooms.ts": "sha256:0105a7d40f6bf1371fe51b35c5d8a9c4d6fb0004ca67ea276ef55d5de8583567",
