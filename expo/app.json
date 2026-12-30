@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.app.xmjn3h"
+      "bundleIdentifier": "com.hibemedia.hibe"
     },
     "web": {
       "bundler": "metro",
@@ -43,7 +43,7 @@
       ]
     ],
     "android": {
-      "package": "app.app.xmjn3h",
+      "package": "com.hibemedia.hibe",
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
