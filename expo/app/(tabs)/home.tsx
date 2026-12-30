@@ -82,22 +82,6 @@ export default function HomeScreen() {
                   <Text className="font-strong text-accent-foreground">{n === 0 ? "Bekijk video's" : "Start beoordelen"}</Text>
                 </View>
               </Pressable>
-
-              {who?.wrappedYear != null && results?.state === "ready" ? (
-                <View className="mt-item">
-                  <ListRow
-                    title={`Je Wrapped ${who.wrappedYear} staat klaar`}
-                    caption="Bekijk je jaar in video."
-                    onPress={() => router.push("/wrapped")}
-                    leading={
-                      <View className="h-[40px] w-[40px] items-center justify-center rounded-control bg-accent">
-                        <SymbolView {...symbolProps("gift")} size={20} tintColor={colors.accentForeground} />
-                      </View>
-                    }
-                  />
-                </View>
-              ) : null}
-
               {results?.state === "ready" ? (
                 <>
                   <View className="px-margin pt-group">

@@ -25,7 +25,6 @@ export default function MoreScreen() {
   const packaged: Entry[] = [
     { key: "planning", title: "Planning", symbol: "calendar", href: "/planning", locked: videoOnly },
     { key: "medals", title: "Medailles", symbol: "trophy", href: "/medals", locked: videoOnly },
-    ...(me?.wrappedYear != null ? [{ key: "wrapped", title: "Wrapped", symbol: "gift" as SFSymbol, href: "/wrapped" as Href, locked: videoOnly }] : []),
   ];
   const always: Entry[] = [
     { key: "moments", title: "Contentmomenten", symbol: "video", href: "/moments" },

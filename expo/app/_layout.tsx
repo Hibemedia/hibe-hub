@@ -130,16 +130,6 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
-                        name="wrapped"
-                        options={{
-                          headerShown: true,
-                          title: "Wrapped",
-                          headerBackTitle: "Meer",
-                          headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
-                        }}
-                      />
-                      <Stack.Screen
                         name="moments"
                         options={{
                           headerShown: true,
