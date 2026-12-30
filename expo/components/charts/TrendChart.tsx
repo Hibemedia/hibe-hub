@@ -11,8 +11,14 @@ import {
 } from "@shopify/react-native-skia";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
-import { GestureDetector } from "react-native-gesture-handler";
-import { useDerivedValue, useSharedValue, withSpring } from "react-native-reanimated";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import {
+  Easing,
+  useDerivedValue,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 
 import { useReduceMotion } from "@/lib/motion";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
@@ -44,10 +50,17 @@ import {
   yAt,
 } from "./kit";
 
-export type TrendPoint = { x: string; y: number | null | undefined; tick?: string };
+export type TrendPoint = {
+  x: string;
+  y: number | null | undefined;
+  tick?: string;
+};
 
 /** A constant range, or one value per point (a rolling mean ± spread); `null` breaks it. */
-export type TrendBand = { lo: number | (number | null)[]; hi: number | (number | null)[] };
+export type TrendBand = {
+  lo: number | (number | null)[];
+  hi: number | (number | null)[];
+};
 
 export type TrendChartProps = {
   /** Oldest first, evenly spaced. `null`, `undefined` or `NaN` is a gap, never bridged. */
@@ -92,6 +105,7 @@ export type TrendChartProps = {
 
 const INSET = 8;
 const MORPH = { dampingRatio: 1, duration: 450 } as const;
+const DRAW = { duration: 900, easing: Easing.out(Easing.cubic) } as const;
 
 type Geometry = {
   fromV: number[];
@@ -108,7 +122,14 @@ type Geometry = {
   toHi: number;
 };
 
-type Frame = { lo: number; hi: number; ys: number[]; cs: number[]; ls: number[]; hs: number[] };
+type Frame = {
+  lo: number;
+  hi: number;
+  ys: number[];
+  cs: number[];
+  ls: number[];
+  hs: number[];
+};
 
 function toYs(vs: number[], lo: number, hi: number, rows: Rows): number[] {
   "worklet";
@@ -117,7 +138,10 @@ function toYs(vs: number[], lo: number, hi: number, rows: Rows): number[] {
   return out;
 }
 
-const fill = (src: number | (number | null | undefined)[] | undefined, n: number): number[] | null =>
+const fill = (
+  src: number | (number | null | undefined)[] | undefined,
+  n: number,
+): number[] | null =>
   src === undefined
     ? null
     : Array.from({ length: n }, (_, i) => {
@@ -130,6 +154,7 @@ const fill = (src: number | (number | null | undefined)[] | undefined, n: number
  *
  * Scrubbing swaps the reading to the point under the finger with a haptic per step; a data change
  * morphs values and the value range together; VoiceOver adjusts through the points.
+ * A tap draws the line again from the left, as it does when the chart first appears.
  */
 export function TrendChart({
   data,
@@ -158,7 +183,8 @@ export function TrendChart({
   const c = useThemeColors();
   const scheme = useAppColorScheme();
   const tones = useMemo(
-    () => chartTones(colorProp ?? c.primary, scheme, c.background, c.foreground),
+    () =>
+      chartTones(colorProp ?? c.primary, scheme, c.background, c.foreground),
     [colorProp, c.primary, c.background, c.foreground, scheme],
   );
   const color = tones.series;
@@ -167,29 +193,53 @@ export function TrendChart({
   const [width, setWidth] = useState(0);
   const n = data.length;
 
-  const values = useMemo(() => data.map((p) => (finite(p.y) ? p.y : NaN)), [data]);
+  const values = useMemo(
+    () => data.map((p) => (finite(p.y) ? p.y : NaN)),
+    [data],
+  );
   const cmp = useMemo(() => (compare ? fill(compare, n) : null), [compare, n]);
   const bandLo = useMemo(() => fill(band?.lo, n), [band, n]);
   const bandHi = useMemo(() => fill(band?.hi, n), [band, n]);
   const dom = useMemo(
-    () => fitDomain([...values, ...(cmp ?? []), ...(bandLo ?? []), ...(bandHi ?? []), baseline?.y], { domain }),
+    () =>
+      fitDomain(
+        [
+          ...values,
+          ...(cmp ?? []),
+          ...(bandLo ?? []),
+          ...(bandHi ?? []),
+          baseline?.y,
+        ],
+        { domain },
+      ),
     [values, cmp, bandLo, bandHi, baseline, domain],
   );
   const decimals = tickDecimals(dom.ticks);
   const tickText = formatTick ?? ((v: number) => formatTickValue(v, decimals));
   const ticks = dom.ticks.map((v) => ({ v, text: tickText(v) }));
-  const gutter = gutterFor([...ticks.map((t) => t.text), baseline?.label ?? ""], scale);
+  const gutter = gutterFor(
+    [...ticks.map((t) => t.text), baseline?.label ?? ""],
+    scale,
+  );
   const plotW = Math.max(width - gutter, 1);
   const step = n > 1 ? plotW / (n - 1) : 0;
-  const xs = useMemo(() => Array.from({ length: n }, (_, i) => (n === 1 ? plotW / 2 : i * step)), [n, step, plotW]);
+  const xs = useMemo(
+    () => Array.from({ length: n }, (_, i) => (n === 1 ? plotW / 2 : i * step)),
+    [n, step, plotW],
+  );
   const lastIndex = values.reduce((acc, v, i) => (finite(v) ? i : acc), -1);
-  const nowIndex = now !== undefined && finite(now) && now >= 0 && now < n ? Math.min(n - 1, Math.round(now)) : null;
+  const nowIndex =
+    now !== undefined && finite(now) && now >= 0 && now < n
+      ? Math.min(n - 1, Math.round(now))
+      : null;
   const dotIndex = nowIndex ?? lastIndex;
   const showArea = area ?? !band;
   const rows: Rows = { height, top: INSET, bottom: INSET };
 
   const signature = useMemo(
-    () => [values, cmp, bandLo, bandHi].map((a) => a?.join(",") ?? "").join("|") + `|${dom.lo}|${dom.hi}`,
+    () =>
+      [values, cmp, bandLo, bandHi].map((a) => a?.join(",") ?? "").join("|") +
+      `|${dom.lo}|${dom.hi}`,
     [values, cmp, bandLo, bandHi, dom],
   );
   const target = (): Geometry => ({
@@ -219,8 +269,10 @@ export function TrendChart({
     if (mounted.current && !reduceMotion && g.toV.length > 0) {
       next.fromV = resample(mix(g.fromV, g.toV, t), n);
       if (cmp && g.toC.length) next.fromC = resample(mix(g.fromC, g.toC, t), n);
-      if (bandLo && g.toL.length) next.fromL = resample(mix(g.fromL, g.toL, t), n);
-      if (bandHi && g.toH.length) next.fromH = resample(mix(g.fromH, g.toH, t), n);
+      if (bandLo && g.toL.length)
+        next.fromL = resample(mix(g.fromL, g.toL, t), n);
+      if (bandHi && g.toH.length)
+        next.fromH = resample(mix(g.fromH, g.toH, t), n);
       next.fromLo = lerp(g.fromLo, g.toLo, t);
       next.fromHi = lerp(g.fromHi, g.toHi, t);
       geo.value = next;
@@ -251,43 +303,103 @@ export function TrendChart({
       hs: toYs(mix(g.fromH, g.toH, t), lo, hi, rows),
     };
   });
-  const span = useDerivedValue<Span>(() => ({ lo: frame.value.lo, hi: frame.value.hi }));
+  const span = useDerivedValue<Span>(() => ({
+    lo: frame.value.lo,
+    hi: frame.value.hi,
+  }));
   const line = useDerivedValue(() => curve(xsSV.value, frame.value.ys));
-  const areaPath = useDerivedValue(() => curve(xsSV.value, frame.value.ys, height - INSET));
+  const areaPath = useDerivedValue(() =>
+    curve(xsSV.value, frame.value.ys, height - INSET),
+  );
   const comparison = useDerivedValue(() => curve(xsSV.value, frame.value.cs));
-  const bandArea = useDerivedValue(() => bandPath(xsSV.value, frame.value.ls, frame.value.hs));
-  const baseY = useDerivedValue(() => (baseline ? crisp(yAt(baseline.y, frame.value.lo, frame.value.hi, rows)) : 0));
+  const bandArea = useDerivedValue(() =>
+    bandPath(xsSV.value, frame.value.ls, frame.value.hs),
+  );
+  const baseY = useDerivedValue(() =>
+    baseline ? crisp(yAt(baseline.y, frame.value.lo, frame.value.hi, rows)) : 0,
+  );
   const baseP1 = useDerivedValue(() => vec(0, baseY.value));
   const baseP2 = useDerivedValue(() => vec(plotW, baseY.value));
 
-  const snap = useMemo(() => nearestWithValue(values.map((v) => finite(v))), [values]);
-  const scrub = useScrub({ count: n, slot: "point", width: plotW, snap, demoSelect, onSelect });
+  const snap = useMemo(
+    () => nearestWithValue(values.map((v) => finite(v))),
+    [values],
+  );
+  const scrub = useScrub({
+    count: n,
+    slot: "point",
+    width: plotW,
+    snap,
+    demoSelect,
+    onSelect,
+  });
   const { sel, active, index } = scrub;
 
-  const ruleX = useDerivedValue(() => (sel.value < 0 ? plotW : (xsSV.value[sel.value] ?? plotW)));
+  // 0 → 1 uncovers the series from the left; grid and labels stay put.
+  const drawn = useSharedValue(reduceMotion ? 1 : 0);
+  useEffect(() => {
+    drawn.value = reduceMotion ? 1 : withTiming(1, DRAW);
+  }, [reduceMotion, drawn]);
+  const gesture = useMemo(() => {
+    const tap = Gesture.Tap()
+      .maxDistance(8)
+      .onEnd((_e, ok) => {
+        if (!ok || reduceMotion) return;
+        drawn.value = 0;
+        drawn.value = withTiming(1, DRAW);
+      });
+    return Gesture.Exclusive(scrub.gesture, tap);
+  }, [scrub.gesture, reduceMotion, drawn]);
+  const drawClip = useDerivedValue(() =>
+    rect(-8, -8, (plotW + 16) * drawn.value, height + 16),
+  );
+
+  const ruleX = useDerivedValue(() =>
+    sel.value < 0 ? plotW : (xsSV.value[sel.value] ?? plotW),
+  );
   const ruleY = useDerivedValue(() => {
     const y = sel.value < 0 ? NaN : frame.value.ys[sel.value];
     return finite(y) ? y : -20;
   });
   const p1 = useDerivedValue(() => vec(crisp(ruleX.value), 0));
   const p2 = useDerivedValue(() => vec(crisp(ruleX.value), height));
-  const solidEnd = nowIndex !== null ? xs[nowIndex] : partial && lastIndex > 0 ? xs[lastIndex - 1] : plotW + 4;
-  const scrubEdge = useDerivedValue(() => plotW + 4 - active.value * (plotW + 4 - ruleX.value));
-  const solidClip = useDerivedValue(() => rect(-4, -4, Math.min(solidEnd, scrubEdge.value) + 4, height + 8));
-  const dashClip = useDerivedValue(() => rect(solidEnd, -4, Math.max(scrubEdge.value - solidEnd, 0), height + 8));
-  const dimClip = useDerivedValue(() => rect(scrubEdge.value, -4, plotW + 8, height + 8));
+  const solidEnd =
+    nowIndex !== null
+      ? xs[nowIndex]
+      : partial && lastIndex > 0
+        ? xs[lastIndex - 1]
+        : plotW + 4;
+  const scrubEdge = useDerivedValue(
+    () => plotW + 4 - active.value * (plotW + 4 - ruleX.value),
+  );
+  const solidClip = useDerivedValue(() =>
+    rect(-4, -4, Math.min(solidEnd, scrubEdge.value) + 4, height + 8),
+  );
+  const dashClip = useDerivedValue(() =>
+    rect(solidEnd, -4, Math.max(scrubEdge.value - solidEnd, 0), height + 8),
+  );
+  const dimClip = useDerivedValue(() =>
+    rect(scrubEdge.value, -4, plotW + 8, height + 8),
+  );
   const dotY = useDerivedValue(() => {
     const y = dotIndex >= 0 ? frame.value.ys[dotIndex] : NaN;
     return finite(y) ? y : -20;
   });
-  const dotOpacity = useDerivedValue(() => 1 - active.value);
+  const dotOpacity = useDerivedValue(
+    () =>
+      (1 - active.value) * Math.min(Math.max((drawn.value - 0.9) * 10, 0), 1),
+  );
 
   const shown = index >= 0 && index < n ? data[index] : null;
   const restValue = value ?? (dotIndex >= 0 ? values[dotIndex] : NaN);
   const reading = shown && finite(shown.y) ? shown.y : restValue;
   const readingText = finite(reading) ? format(reading) : "–";
   const detail = shown ? shown.x : period;
-  const spoken = [label, finite(reading) ? `${readingText} ${unitSpoken}` : "No data", detail]
+  const spoken = [
+    label,
+    finite(reading) ? `${readingText} ${unitSpoken}` : "No data",
+    detail,
+  ]
     .filter(Boolean)
     .join(", ");
   const speak = (i: number) =>
@@ -304,7 +416,8 @@ export function TrendChart({
     resetKey: signature,
   });
 
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  const onLayout = (e: LayoutChangeEvent) =>
+    setWidth(e.nativeEvent.layout.width);
   const xLabelW = 64 * scale;
   const hollow = partial && nowIndex === null;
 
@@ -319,73 +432,116 @@ export function TrendChart({
         ink={c.foreground}
         secondary={c.mutedForeground}
       />
-      <GestureDetector gesture={scrub.gesture}>
+      <GestureDetector gesture={gesture}>
         <View onLayout={onLayout} style={{ height, marginTop: 16 }} {...a11y}>
           {width > 0 && (
             <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
               {ticks.map((t) => (
-                <GridLine key={t.v} v={t.v} span={span} rows={rows} width={plotW} color={tones.grid} />
+                <GridLine
+                  key={t.v}
+                  v={t.v}
+                  span={span}
+                  rows={rows}
+                  width={plotW}
+                  color={tones.grid}
+                />
               ))}
-              {bandLo && bandHi && <Path path={bandArea} color={tones.rest} />}
-              {cmp && (
-                <Path
-                  path={comparison}
-                  style="stroke"
-                  strokeWidth={2}
-                  color={tones.context}
-                  strokeJoin="round"
-                  strokeCap="round"
-                />
-              )}
-              {showArea && (
-                <Group clip={solidClip}>
-                  <Path path={areaPath}>
-                    <LinearGradient
-                      start={vec(0, 0)}
-                      end={vec(0, height)}
-                      colors={[withAlpha(color, scheme === "dark" ? 0.2 : 0.18), withAlpha(color, 0)]}
-                    />
-                  </Path>
+              <Group clip={drawClip}>
+                {bandLo && bandHi && (
+                  <Path path={bandArea} color={tones.rest} />
+                )}
+                {cmp && (
+                  <Path
+                    path={comparison}
+                    style="stroke"
+                    strokeWidth={2}
+                    color={tones.context}
+                    strokeJoin="round"
+                    strokeCap="round"
+                  />
+                )}
+                {showArea && (
+                  <Group clip={solidClip}>
+                    <Path path={areaPath}>
+                      <LinearGradient
+                        start={vec(0, 0)}
+                        end={vec(0, height)}
+                        colors={[
+                          withAlpha(color, scheme === "dark" ? 0.2 : 0.18),
+                          withAlpha(color, 0),
+                        ]}
+                      />
+                    </Path>
+                  </Group>
+                )}
+                {baseline && (
+                  <Line
+                    p1={baseP1}
+                    p2={baseP2}
+                    color={tones.goal}
+                    strokeWidth={1}
+                  >
+                    <DashPathEffect intervals={[3, 3]} />
+                  </Line>
+                )}
+                <Group clip={dimClip}>
+                  <Path
+                    path={line}
+                    style="stroke"
+                    strokeWidth={2.5}
+                    color={tones.dim}
+                    strokeJoin="round"
+                    strokeCap="round"
+                  />
                 </Group>
-              )}
-              {baseline && (
-                <Line p1={baseP1} p2={baseP2} color={tones.goal} strokeWidth={1}>
-                  <DashPathEffect intervals={[3, 3]} />
-                </Line>
-              )}
-              <Group clip={dimClip}>
-                <Path
-                  path={line}
-                  style="stroke"
-                  strokeWidth={2.5}
-                  color={tones.dim}
-                  strokeJoin="round"
-                  strokeCap="round"
-                />
-              </Group>
-              <Group clip={solidClip}>
-                <Path path={line} style="stroke" strokeWidth={2.5} color={color} strokeJoin="round" strokeCap="round" />
-              </Group>
-              {(partial || nowIndex !== null) && (
-                <Group clip={dashClip}>
+                <Group clip={solidClip}>
                   <Path
                     path={line}
                     style="stroke"
                     strokeWidth={2.5}
                     color={color}
+                    strokeJoin="round"
                     strokeCap="round"
-                    opacity={nowIndex !== null ? 0.6 : 1}
-                  >
-                    <DashPathEffect intervals={[2, 5]} />
-                  </Path>
+                  />
                 </Group>
-              )}
+                {(partial || nowIndex !== null) && (
+                  <Group clip={dashClip}>
+                    <Path
+                      path={line}
+                      style="stroke"
+                      strokeWidth={2.5}
+                      color={color}
+                      strokeCap="round"
+                      opacity={nowIndex !== null ? 0.6 : 1}
+                    >
+                      <DashPathEffect intervals={[2, 5]} />
+                    </Path>
+                  </Group>
+                )}
+              </Group>
               {dotIndex >= 0 && (
                 <Group opacity={dotOpacity}>
-                  <Circle cx={xs[dotIndex]} cy={dotY} r={6.5} color={c.background} />
-                  <Circle cx={xs[dotIndex]} cy={dotY} r={4.5} color={hollow ? c.background : color} />
+                  <Circle
+                    cx={xs[dotIndex]}
+                    cy={dotY}
+                    r={6.5}
+                    color={c.background}
+                  />
+                  <Circle
+                    cx={xs[dotIndex]}
+                    cy={dotY}
+                    r={4.5}
+                    color={hollow ? c.background : color}
+                  />
                   {hollow && (
-                    <Circle cx={xs[dotIndex]} cy={dotY} r={3.75} color={color} style="stroke" strokeWidth={1.5} />
+                    <Circle
+                      cx={xs[dotIndex]}
+                      cy={dotY}
+                      r={3.75}
+                      color={color}
+                      style="stroke"
+                      strokeWidth={1.5}
+                    />
                   )}
                 </Group>
               )}
@@ -406,7 +562,10 @@ export function TrendChart({
                 rows={rows}
                 gutter={gutter}
                 color={tones.label}
-                hidden={!!baseline && Math.abs(t.v - baseline.y) < (dom.hi - dom.lo) * 0.08}
+                hidden={
+                  !!baseline &&
+                  Math.abs(t.v - baseline.y) < (dom.hi - dom.lo) * 0.08
+                }
               />
             ))}
           {width > 0 && baseline && (
@@ -438,7 +597,10 @@ export function TrendChart({
                 {
                   color: tones.label,
                   width: xLabelW,
-                  left: Math.min(Math.max(xs[i] - xLabelW / 2, 0), plotW - xLabelW),
+                  left: Math.min(
+                    Math.max(xs[i] - xLabelW / 2, 0),
+                    plotW - xLabelW,
+                  ),
                 },
                 xs[i] - xLabelW / 2 < 0 && { textAlign: "left" },
                 xs[i] + xLabelW / 2 > plotW && { textAlign: "right" },
@@ -464,6 +626,17 @@ export function TrendChart({
 
 const styles = StyleSheet.create({
   xRow: { marginTop: 6 },
-  xTick: { position: "absolute", textAlign: "center", fontSize: 12, fontFamily: "Urbanist_500Medium", fontVariant: ["tabular-nums"] },
-  summary: { fontFamily: "Urbanist_500Medium", fontSize: 17, lineHeight: 22, marginTop: 16 },
+  xTick: {
+    position: "absolute",
+    textAlign: "center",
+    fontSize: 12,
+    fontFamily: "Urbanist_500Medium",
+    fontVariant: ["tabular-nums"],
+  },
+  summary: {
+    fontFamily: "Urbanist_500Medium",
+    fontSize: 17,
+    lineHeight: 22,
+    marginTop: 16,
+  },
 });
