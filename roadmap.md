@@ -31,3 +31,4 @@
 - [x] Meldingen per soort, thema, account verwijderen (aanvraag), hulp en contact (chat, mail, bellen), over de app, app-vergrendeling, alleen via wifi downloaden. Scherm nagelopen met voorbeeldgegevens; nieuwe meldingen (moment, post), vergrendeling en wifi-controle niet op een toestel getest.
 - [ ] Verwijderaanvragen: HIBE krijgt een melding in het belletje en verwijdert het account met de hand bij Team; Google Play vraagt daarnaast een openbare webpagina voor verwijderen.
 - [ ] Taal Nederlands/Engels met taalkeuze in Instellingen: gebruiker wil ook Engels; alle app-teksten en de teksten die de server aanlevert.
+- [x] Maandelijkse samenvatting als melding: op de 1e van de maand om 08:00 UTC de resultaten van de vorige maand, met eigen schakelaar. Tekst en maandkeuze getest; echte verzending niet (er is nog geen iPhone geregistreerd).

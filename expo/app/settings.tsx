@@ -44,6 +44,7 @@ const PUSH: { key: keyof Push; label: string; detail: string }[] = [
   { key: "chat", label: "Chatbericht van HIBE", detail: "Als HIBE je een bericht stuurt" },
   { key: "moment", label: "Contentmoment", detail: "Als een moment is bevestigd of gewijzigd" },
   { key: "post", label: "Post geplaatst", detail: "Als er een nieuwe post online staat" },
+  { key: "monthly", label: "Maandelijkse samenvatting", detail: "Op de eerste van de maand je resultaten van de maand ervoor" },
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {

@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { momentPush, postPush, type PushPref, reviewPush, tokenIsGone, wantsPush } from "@/lib/reviewPush";
+import { momentPush, monthlyPush, postPush, previousMonth, type PushPref, reviewPush, tokenIsGone, wantsPush } from "@/lib/reviewPush";
+import { type DailyStat, totalsFor } from "@/lib/stats";
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const enc = (v: unknown) => b64url(new TextEncoder().encode(JSON.stringify(v)));
@@ -49,7 +50,7 @@ export async function pushToClient(clientId: string, push: ClientPush, pref: Pus
   const everyone = people.data.map((u) => u.id);
   if (!everyone.length) return { sent: 0, reason: "geen_ontvanger" };
   // Each account chooses per kind under Instellingen in the app; no saved choice means on.
-  const prefs = await supabaseAdmin.from("push_prefs").select("user_id, new_video, chat, moment, post").in("user_id", everyone);
+  const prefs = await supabaseAdmin.from("push_prefs").select("user_id, new_video, chat, moment, post, monthly").in("user_id", everyone);
   if (prefs.error) throw prefs.error;
   const userIds = wantsPush(everyone, prefs.data, pref);
   if (!userIds.length) return { sent: 0, reason: "melding_uitgezet" };
@@ -139,4 +140,54 @@ export async function pushFromTicket(ticket: string): Promise<PushResult | null>
   if (!data) return null;
   if (data.kind === "post") return pushToClient(data.client_id, postPush({ clientId: data.client_id, count: Number(data.detail) }), "post");
   return pushToClient(data.client_id, momentPush({ clientId: data.client_id, title: data.detail, changed: data.kind === "moment_changed" }), "moment");
+}
+
+/**
+ * First day of the month: every client with the full package and a registered phone gets last month's results,
+ * from the same daily_stats and totals as Resultaten. A client without figures that month gets nothing.
+ */
+export async function pushMonthlySummaries(today = new Date()): Promise<{ clients: number; sent: number }> {
+  const month = previousMonth(today);
+  const devices = await supabaseAdmin.from("push_devices").select("user_id").eq("platform", "ios");
+  if (devices.error) throw devices.error;
+  const owners = [...new Set(devices.data.map((d) => d.user_id))];
+  if (!owners.length) return { clients: 0, sent: 0 };
+  const people = await supabaseAdmin.from("users").select("client_id").in("id", owners).not("client_id", "is", null);
+  if (people.error) throw people.error;
+  const ids = [...new Set(people.data.map((p) => p.client_id as string))];
+  if (!ids.length) return { clients: 0, sent: 0 };
+  const clients = await supabaseAdmin.from("clients").select("id").in("id", ids).eq("video_only", false).is("archived_at", null);
+  if (clients.error) throw clients.error;
+
+  let sent = 0;
+  let reached = 0;
+  for (const c of clients.data) {
+    try {
+      const stats: DailyStat[] = [];
+      for (let from = 0; ; ) {
+        const { data, error } = await supabaseAdmin
+          .from("daily_stats")
+          .select("network,date,followers,views,interactions,posts,reach")
+          .eq("client_id", c.id)
+          .gte("date", month.start)
+          .lte("date", month.end)
+          .order("date", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, from + 999);
+        if (error) throw error;
+        stats.push(...(data ?? []));
+        if (!data || data.length === 0) break;
+        from += data.length;
+      }
+      const t = totalsFor(stats, month.start, month.end);
+      if (!t.hasData) continue;
+      const result = await pushToClient(c.id, monthlyPush({ clientId: c.id, month: month.name, views: t.views, followersGrowth: t.followersGrowth, posts: t.posts }), "monthly");
+      sent += result.sent;
+      if (result.sent > 0) reached++;
+    } catch (error) {
+      // One client's problem must not stop the others.
+      console.error("Monthly summary failed", error);
+    }
+  }
+  return { clients: reached, sent };
 }

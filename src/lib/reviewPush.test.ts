@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { momentPush, postPush, reviewPush, tokenIsGone, wantsPush } from "./reviewPush";
+import { momentPush, monthlyPush, postPush, previousMonth, reviewPush, tokenIsGone, wantsPush } from "./reviewPush";
 
 const base = { itemId: "11111111-1111-4111-8111-111111111111", clientId: "22222222-2222-4222-8222-222222222222" };
 
@@ -28,8 +28,8 @@ describe("melding bij een video die klaarstaat", () => {
 
 describe("meldingen per soort", () => {
   const prefs = [
-    { user_id: "a", new_video: false, chat: true, moment: true, post: true },
-    { user_id: "b", new_video: true, chat: true, moment: true, post: false },
+    { user_id: "a", new_video: false, chat: true, moment: true, post: true, monthly: true },
+    { user_id: "b", new_video: true, chat: true, moment: true, post: false, monthly: false },
   ];
   it("slaat alleen accounts over die deze soort uitzetten; zonder keuze staat alles aan", () => {
     expect(wantsPush(["a", "b", "c"], prefs, "new_video")).toEqual(["b", "c"]);
@@ -43,5 +43,19 @@ describe("meldingen per soort", () => {
   it("meldt geplaatste posts in enkel- en meervoud", () => {
     expect(postPush({ clientId: "k", count: 1 }).title).toBe("Er is een post geplaatst");
     expect(postPush({ clientId: "k", count: 3 }).title).toBe("Er zijn 3 posts geplaatst");
+  });
+});
+
+describe("maandelijkse samenvatting", () => {
+  it("neemt de hele vorige maand, ook over de jaargrens", () => {
+    expect(previousMonth(new Date("2027-01-01T08:00:00Z"))).toEqual({ start: "2026-12-01", end: "2026-12-31", name: "december" });
+    expect(previousMonth(new Date("2027-03-01T08:00:00Z"))).toMatchObject({ start: "2027-02-01", end: "2027-02-28" });
+  });
+  it("noemt weergaven, volgersgroei en posts; laat weg wat er niet is", () => {
+    expect(monthlyPush({ clientId: "k", month: "december", views: 44700, followersGrowth: 120, posts: 8 })).toMatchObject({
+      title: "Je resultaten van december", body: "44.700 weergaven, +120 volgers, 8 posts", data: { kind: "results" },
+    });
+    expect(monthlyPush({ clientId: "k", month: "december", views: 900, followersGrowth: null, posts: 0 }).body).toBe("900 weergaven");
+    expect(monthlyPush({ clientId: "k", month: "december", views: 10, followersGrowth: -5, posts: 1 }).body).toBe("10 weergaven, -5 volgers, 1 post");
   });
 });

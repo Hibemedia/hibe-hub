@@ -71,6 +71,7 @@ import { Route as ApiPublicClientVideosIdRouteImport } from './routes/api/public
 import { Route as ApiPublicClientVideosApproveRouteImport } from './routes/api/public/client-videos.approve'
 import { Route as ApiPublicHooksClientPushRouteImport } from './routes/api/public/hooks/client-push'
 import { Route as ApiPublicHooksClientVideoReadyRouteImport } from './routes/api/public/hooks/client-video-ready'
+import { Route as ApiPublicJobsMonthlyResultsRouteImport } from './routes/api/public/jobs/monthly-results'
 import { Route as HibeKlantIdIndexRouteImport } from './routes/hibe.klant.$id.index'
 import { Route as HibeKlantIdBrandingRouteImport } from './routes/hibe.klant.$id.branding'
 import { Route as HibeKlantIdContentMomentsRouteImport } from './routes/hibe.klant.$id.content-moments'
@@ -414,6 +415,12 @@ const ApiPublicHooksClientVideoReadyRoute =
     path: '/api/public/hooks/client-video-ready',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsMonthlyResultsRoute =
+  ApiPublicJobsMonthlyResultsRouteImport.update({
+    id: '/api/public/jobs/monthly-results',
+    path: '/api/public/jobs/monthly-results',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const HibeKlantIdIndexRoute = HibeKlantIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -631,6 +638,7 @@ export interface FileRoutesByFullPath {
   '/api/public/client-videos/approve': typeof ApiPublicClientVideosApproveRoute
   '/api/public/hooks/client-push': typeof ApiPublicHooksClientPushRoute
   '/api/public/hooks/client-video-ready': typeof ApiPublicHooksClientVideoReadyRoute
+  '/api/public/jobs/monthly-results': typeof ApiPublicJobsMonthlyResultsRoute
   '/hibe/klant/$id/branding': typeof HibeKlantIdBrandingRoute
   '/hibe/klant/$id/content-moments': typeof HibeKlantIdContentMomentsRoute
   '/hibe/klant/$id/medals': typeof HibeKlantIdMedalsRoute
@@ -720,6 +728,7 @@ export interface FileRoutesByTo {
   '/api/public/client-videos/approve': typeof ApiPublicClientVideosApproveRoute
   '/api/public/hooks/client-push': typeof ApiPublicHooksClientPushRoute
   '/api/public/hooks/client-video-ready': typeof ApiPublicHooksClientVideoReadyRoute
+  '/api/public/jobs/monthly-results': typeof ApiPublicJobsMonthlyResultsRoute
   '/hibe/klant/$id/branding': typeof HibeKlantIdBrandingRoute
   '/hibe/klant/$id/content-moments': typeof HibeKlantIdContentMomentsRoute
   '/hibe/klant/$id/medals': typeof HibeKlantIdMedalsRoute
@@ -814,6 +823,7 @@ export interface FileRoutesById {
   '/api/public/client-videos/approve': typeof ApiPublicClientVideosApproveRoute
   '/api/public/hooks/client-push': typeof ApiPublicHooksClientPushRoute
   '/api/public/hooks/client-video-ready': typeof ApiPublicHooksClientVideoReadyRoute
+  '/api/public/jobs/monthly-results': typeof ApiPublicJobsMonthlyResultsRoute
   '/hibe/klant/$id/branding': typeof HibeKlantIdBrandingRoute
   '/hibe/klant/$id/content-moments': typeof HibeKlantIdContentMomentsRoute
   '/hibe/klant/$id/medals': typeof HibeKlantIdMedalsRoute
@@ -908,6 +918,7 @@ export interface FileRouteTypes {
     | '/api/public/client-videos/approve'
     | '/api/public/hooks/client-push'
     | '/api/public/hooks/client-video-ready'
+    | '/api/public/jobs/monthly-results'
     | '/hibe/klant/$id/branding'
     | '/hibe/klant/$id/content-moments'
     | '/hibe/klant/$id/medals'
@@ -997,6 +1008,7 @@ export interface FileRouteTypes {
     | '/api/public/client-videos/approve'
     | '/api/public/hooks/client-push'
     | '/api/public/hooks/client-video-ready'
+    | '/api/public/jobs/monthly-results'
     | '/hibe/klant/$id/branding'
     | '/hibe/klant/$id/content-moments'
     | '/hibe/klant/$id/medals'
@@ -1090,6 +1102,7 @@ export interface FileRouteTypes {
     | '/api/public/client-videos/approve'
     | '/api/public/hooks/client-push'
     | '/api/public/hooks/client-video-ready'
+    | '/api/public/jobs/monthly-results'
     | '/hibe/klant/$id/branding'
     | '/hibe/klant/$id/content-moments'
     | '/hibe/klant/$id/medals'
@@ -1148,6 +1161,7 @@ export interface RootRouteChildren {
   HibeAlsIdRoute: typeof HibeAlsIdRouteWithChildren
   ApiPublicHooksClientPushRoute: typeof ApiPublicHooksClientPushRoute
   ApiPublicHooksClientVideoReadyRoute: typeof ApiPublicHooksClientVideoReadyRoute
+  ApiPublicJobsMonthlyResultsRoute: typeof ApiPublicJobsMonthlyResultsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1584,6 +1598,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/client-video-ready'
       fullPath: '/api/public/hooks/client-video-ready'
       preLoaderRoute: typeof ApiPublicHooksClientVideoReadyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/monthly-results': {
+      id: '/api/public/jobs/monthly-results'
+      path: '/api/public/jobs/monthly-results'
+      fullPath: '/api/public/jobs/monthly-results'
+      preLoaderRoute: typeof ApiPublicJobsMonthlyResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hibe/klant/$id/': {
@@ -2046,6 +2067,7 @@ const rootRouteChildren: RootRouteChildren = {
   HibeAlsIdRoute: HibeAlsIdRouteWithChildren,
   ApiPublicHooksClientPushRoute: ApiPublicHooksClientPushRoute,
   ApiPublicHooksClientVideoReadyRoute: ApiPublicHooksClientVideoReadyRoute,
+  ApiPublicJobsMonthlyResultsRoute: ApiPublicJobsMonthlyResultsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

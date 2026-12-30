@@ -52,11 +52,38 @@ export function postPush(i: { clientId: string; count: number }) {
   };
 }
 
+const nl = (n: number) => new Intl.NumberFormat("nl-NL").format(n);
+
+/** The month before `today`, as first day, last day and Dutch name ("november"). */
+export function previousMonth(today: Date): { start: string; end: string; name: string } {
+  const first = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1));
+  const last = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 0));
+  return {
+    start: first.toISOString().slice(0, 10),
+    end: last.toISOString().slice(0, 10),
+    name: new Intl.DateTimeFormat("nl-NL", { month: "long", timeZone: "UTC" }).format(first),
+  };
+}
+
+/** The monthly summary a client gets on the first day of the month: views, follower growth and posts of last month. */
+export function monthlyPush(i: { clientId: string; month: string; views: number; followersGrowth: number | null; posts: number }) {
+  const parts = [`${nl(i.views)} weergaven`];
+  if (i.followersGrowth) parts.push(`${i.followersGrowth > 0 ? "+" : "-"}${nl(Math.abs(i.followersGrowth))} volgers`);
+  if (i.posts > 0) parts.push(`${nl(i.posts)} ${i.posts === 1 ? "post" : "posts"}`);
+  return {
+    title: `Je resultaten van ${i.month}`,
+    body: parts.join(", "),
+    collapseId: `monthly-${i.clientId}`,
+    threadId: "results",
+    data: { kind: "results" as const },
+  };
+}
+
 /** Which switch under Instellingen in the app silences which notification. */
-export type PushPref = "new_video" | "chat" | "moment" | "post";
+export type PushPref = "new_video" | "chat" | "moment" | "post" | "monthly";
 
 /** The accounts that still want this notification: everyone except those who switched it off. */
-export function wantsPush(userIds: string[], prefs: { user_id: string; new_video: boolean; chat: boolean; moment: boolean; post: boolean }[], pref: PushPref): string[] {
+export function wantsPush(userIds: string[], prefs: ({ user_id: string } & Record<PushPref, boolean>)[], pref: PushPref): string[] {
   const off = new Set(prefs.filter((p) => !p[pref]).map((p) => p.user_id));
   return userIds.filter((id) => !off.has(id));
 }

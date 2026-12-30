@@ -61,7 +61,7 @@ export function reviewTarget(notification: Notifications.Notification): { id: st
   for (const candidate of [data, asRecord(data?.["body"]), payload, asRecord(payload?.["body"])]) {
     if (candidate?.["kind"] === "chat") return { id: null, chat: true };
     if (candidate?.["kind"] === "moment") return { id: null, to: "/moments" };
-    if (candidate?.["kind"] === "post") return { id: null, to: "/results" };
+    if (candidate?.["kind"] === "post" || candidate?.["kind"] === "results") return { id: null, to: "/results" };
     if (candidate?.["kind"] === "review") return { id: typeof candidate["id"] === "string" ? candidate["id"] : null };
   }
   return null;

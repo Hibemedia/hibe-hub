@@ -290,6 +290,7 @@ export interface GetClientSettingsOutput {
     chat: boolean;
     moment: boolean;
     post: boolean;
+    monthly: boolean;
   };
   deletionRequestedAt: string | null;
 }
@@ -559,6 +560,7 @@ export interface UpdateClientSettingsInput {
     chat?: boolean;
     moment?: boolean;
     post?: boolean;
+    monthly?: boolean;
   };
 }
 export interface UpdateClientSettingsOutput {
@@ -567,6 +569,7 @@ export interface UpdateClientSettingsOutput {
     chat: boolean;
     moment: boolean;
     post: boolean;
+    monthly: boolean;
   };
   deletionRequestedAt: string | null;
 }

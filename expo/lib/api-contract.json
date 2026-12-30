@@ -1120,13 +1120,17 @@
               },
               "post": {
                 "type": "boolean"
+              },
+              "monthly": {
+                "type": "boolean"
               }
             },
             "required": [
               "newVideo",
               "chat",
               "moment",
-              "post"
+              "post",
+              "monthly"
             ],
             "additionalProperties": false
           },
@@ -2313,6 +2317,9 @@
               },
               "post": {
                 "type": "boolean"
+              },
+              "monthly": {
+                "type": "boolean"
               }
             }
           }
@@ -2339,13 +2346,17 @@
               },
               "post": {
                 "type": "boolean"
+              },
+              "monthly": {
+                "type": "boolean"
               }
             },
             "required": [
               "newVideo",
               "chat",
               "moment",
-              "post"
+              "post",
+              "monthly"
             ],
             "additionalProperties": false
           },
@@ -2372,14 +2383,15 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/cron-auth.ts": "sha256:18430aa4c7faff5b44c572a8a4dfa6482daa52acbea09f384b872f087e58e738",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/client-app.ts": "sha256:9943ecd40731103e5b2ed5af0262d0db6cbe0693620062267b11693355cc1c3a",
+    "src/lib/api-schemas/client-app.ts": "sha256:44f8367e2682c6ff8645a1e4b4f14d3fc5ed02aea6fd6accd9c18b25d70f7429",
     "src/lib/api-schemas/client-chat.ts": "sha256:03f51481483d91ddd0f81bc1eab12a774ed06b41e9d7d2e5a598e2b9c5d4b822",
     "src/lib/api-schemas/client-results.ts": "sha256:d9a09c2a0595f628f2b2515630f63fad73b6733df88ed752d171203e9b95ab8a",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
-    "src/lib/client-video-push.server.ts": "sha256:214bc3ec96cb96a07f88350c5a87bd49bfc10709ba2df594d99171c73f863e2e",
+    "src/lib/client-video-push.server.ts": "sha256:7997fb5d3394d891d116bbe144b59d22d921af4aed736ea777cf55f05abef61d",
     "src/lib/client-video.server.ts": "sha256:effcbd22be1b103d16fc1e47197c1bc2659bdd1d64739e922dba4783f56be8b1",
     "src/lib/content-moment-list.ts": "sha256:2d3b873c2aed0db8a0392ded2fd02764d94c911b11f888ab1882fc8c6ff075ef",
     "src/lib/medal-celebrations.ts": "sha256:8e3ee26ba4009be410e416c190e09d46faadcbd03a44b7656d64962db3a31d8d",
@@ -2400,7 +2412,7 @@
     "src/routes/api/public/client-planning.ts": "sha256:02e5f36ce7f2e587c8e3554a8aa6e23e573fb3644929905fd5d2691310705ffd",
     "src/routes/api/public/client-results.ts": "sha256:f3c5a7d7c0499ac180315dd304c898bd9a32d1cbf8f9363bec5e0095fe53c7d7",
     "src/routes/api/public/client-scripts.ts": "sha256:afc961a9a43e7a49a1a418916f53c4addc2a7326878ce530122c8121f71ee7ed",
-    "src/routes/api/public/client-settings.ts": "sha256:7a875cf0438d32a12935e64cb75588d086c7ffc791821c6186d5e1851efa8fa9",
+    "src/routes/api/public/client-settings.ts": "sha256:4fddaadd76dd8850612a7c921c2cb36eee335129a066741e37d21c12bc84749b",
     "src/routes/api/public/client-thumb.ts": "sha256:17303868f19559f806d5d31ce1e619000ab09f4bd9ee97de4ed27a5a393edb09",
     "src/routes/api/public/client-videos.$id.comments.ts": "sha256:fa584536364ace626757fc3138a63ceac9009a0086093328e5662c45e59d09c0",
     "src/routes/api/public/client-videos.$id.decision.ts": "sha256:72e71a23f3dae28cdc5520b939443565bb96dcd0c5e2e18748136e83972b43bc",
@@ -2412,6 +2424,7 @@
     "src/routes/api/public/client-wrapped.ts": "sha256:22c21638b3609c9653193949cb3696e2d080f78226100021626cca6532ae8310",
     "src/routes/api/public/hooks/client-push.ts": "sha256:124204ca21b827102c8f228ff7fb133289f82f09891161938ab77b281daa3084",
     "src/routes/api/public/hooks/client-video-ready.ts": "sha256:4f8693168cfc91a50d514ad3c00c6de85b3ef30b0580ad87b1c41a7f050d8958",
+    "src/routes/api/public/jobs/monthly-results.ts": "sha256:85c08e284aabaaf45d64368edd29d7eaa33a0d016f4f4be7838b459dd85ec4ad",
     "src/routes/api/public/links.ts": "sha256:35fccafd2b7b38df36d990de652aa8e0c5f81049f5ca6808d3e1a35d462c3bb3",
     "src/routes/api/public/me.ts": "sha256:9b6a91902d1820f7f129cd76410dc14a2911921e7f30f15b50206b5d2da69db9",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",

@@ -206,7 +206,7 @@ export const ClientAccountUpdate = z.object({
 });
 
 /** Which notifications this account wants on its phones; each kind on its own switch, all on by default. */
-export const PushChoices = z.object({ newVideo: z.boolean(), chat: z.boolean(), moment: z.boolean(), post: z.boolean() });
+export const PushChoices = z.object({ newVideo: z.boolean(), chat: z.boolean(), moment: z.boolean(), post: z.boolean(), monthly: z.boolean() });
 export const ClientSettings = z.object({
   push: PushChoices,
   /** When this account asked to be deleted, or null. HIBE handles the request by hand. */

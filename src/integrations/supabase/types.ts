@@ -994,6 +994,7 @@ export type Database = {
         Row: {
           chat: boolean
           moment: boolean
+          monthly: boolean
           new_video: boolean
           post: boolean
           updated_at: string
@@ -1003,6 +1004,7 @@ export type Database = {
         Insert: {
           chat?: boolean
           moment?: boolean
+          monthly?: boolean
           new_video?: boolean
           post?: boolean
           updated_at?: string
@@ -1011,6 +1013,7 @@ export type Database = {
         Update: {
           chat?: boolean
           moment?: boolean
+          monthly?: boolean
           new_video?: boolean
           post?: boolean
           updated_at?: string

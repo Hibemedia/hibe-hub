@@ -1,0 +1,1 @@
+ALTER TABLE public.push_prefs ADD COLUMN monthly boolean NOT NULL DEFAULT true;
