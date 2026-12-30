@@ -589,6 +589,27 @@
       "when": 1798638948469,
       "tag": "0083_users_protect_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798640115077,
+      "tag": "0084_notifications_screen",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1798640371842,
+      "tag": "0085_notifications_screen_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1798640428677,
+      "tag": "0086_notifications_screen_grants",
+      "breakpoints": true
     }
   ]
 }

@@ -911,6 +911,17 @@ export function getTeamVideo(input: GetTeamVideoInput): Promise<GetTeamVideoOutp
   return api.get<GetTeamVideoOutput>(`/api/public/team-videos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetTeamVideoFrameInput {
+  id: string;
+}
+export interface GetTeamVideoFrameOutput {
+  url: string | null;
+}
+export function getTeamVideoFrame(input: GetTeamVideoFrameInput): Promise<GetTeamVideoFrameOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetTeamVideoFrameOutput>(`/api/public/team-videos/${encodeURIComponent(String(id))}/frame` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface LinkTeamSocialPostInput {
   clientId: string;
   date: string;
@@ -984,6 +995,31 @@ export interface ListClientMomentsOutput {
 }
 export function listClientMoments(): Promise<ListClientMomentsOutput> {
   return api.get<ListClientMomentsOutput>(`/api/public/client-moments`).then((data) => _knownEnums(data, {"props":{"moments":{"items":{"props":{"status":{"enum":["bevestigd","aangevraagd","afgerond","geannuleerd"]}}}}}}) as ListClientMomentsOutput);
+}
+
+export interface ListClientNotificationsOutput {
+  unread: number;
+  items: {
+    id: string;
+    ids: string[];
+    text: string;
+    bold: string | null;
+    detail: string | null;
+    at: string;
+    read: boolean;
+    avatar: string | null;
+    logo: string | null;
+    videoId: string | null;
+    scope: string;
+    to: string;
+    targetId: string | null;
+    seconds: number | null;
+    action: string | null;
+    editId: string | null;
+  }[];
+}
+export function listClientNotifications(): Promise<ListClientNotificationsOutput> {
+  return api.get<ListClientNotificationsOutput>(`/api/public/client-notifications`);
 }
 
 export interface ListClientScriptsOutput {
@@ -1087,13 +1123,21 @@ export interface ListTeamNotificationsOutput {
   unread: number;
   items: {
     id: string;
+    ids: string[];
     text: string;
+    bold: string | null;
     detail: string | null;
     at: string;
     read: boolean;
     avatar: string | null;
+    logo: string | null;
+    videoId: string | null;
+    scope: string;
     to: string;
     targetId: string | null;
+    seconds: number | null;
+    action: string | null;
+    editId: string | null;
   }[];
 }
 export function listTeamNotifications(): Promise<ListTeamNotificationsOutput> {
@@ -1195,9 +1239,22 @@ export function listTeamVideos(): Promise<ListTeamVideosOutput> {
   return api.get<ListTeamVideosOutput>(`/api/public/team-videos`);
 }
 
+export interface MarkClientNotificationsReadInput {
+  /**
+   * @maxItems 200
+   */
+  ids?: string[];
+}
+export interface MarkClientNotificationsReadOutput {
+  ok: boolean;
+}
+export function markClientNotificationsRead(input: MarkClientNotificationsReadInput = {}): Promise<MarkClientNotificationsReadOutput> {
+  return api.post<MarkClientNotificationsReadOutput>(`/api/public/client-notifications/read`, input);
+}
+
 export interface MarkTeamNotificationsReadInput {
   /**
-   * @maxItems 100
+   * @maxItems 300
    */
   ids?: string[];
 }

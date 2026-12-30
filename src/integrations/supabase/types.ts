@@ -466,6 +466,96 @@ export type Database = {
           },
         ]
       }
+      client_notification_reads: {
+        Row: {
+          notification_id: string
+          read_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          notification_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          notification_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_notification_reads_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "client_notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_notification_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_notifications: {
+        Row: {
+          actor_id: string | null
+          client_id: string
+          comment_id: string | null
+          created_at: string
+          id: string
+          item_id: string | null
+          kind: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          client_id: string
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          kind: string
+          subject?: string
+        }
+        Update: {
+          actor_id?: string | null
+          client_id?: string
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string | null
+          kind?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_notifications_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_notifications_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "video_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_notifications_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "video_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_push_tickets: {
         Row: {
           claimed_at: string | null
@@ -2207,6 +2297,21 @@ export type Database = {
       is_chat_member: {
         Args: { _room: string; _user: string }
         Returns: boolean
+      }
+      mark_client_notifications_read: {
+        Args: { _ids?: string[] }
+        Returns: undefined
+      }
+      note_client: {
+        Args: {
+          _actor: string
+          _client: string
+          _comment: string
+          _item: string
+          _kind: string
+          _subject: string
+        }
+        Returns: undefined
       }
       register_push_device: {
         Args: { p_bundle_id: string; p_platform: string; p_token: string }

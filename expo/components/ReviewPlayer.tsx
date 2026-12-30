@@ -1,11 +1,11 @@
 import { requireOptionalNativeModule } from "expo";
-import { useImperativeHandle, type Ref } from "react";
+import { useEffect, useImperativeHandle, type Ref } from "react";
 import { Platform, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 
 export type ReviewPlayerHandle = { time: () => number; pause: () => void; seek: (seconds: number) => void };
-type Props = { url: string; height: number; ref?: Ref<ReviewPlayerHandle> };
+type Props = { url: string; height: number; ref?: Ref<ReviewPlayerHandle>; /** Opens paused at this moment, such as the one a comment is about. */ startAt?: number | undefined };
 
 // The video module is native code: an installed app from before it was added has none, and importing it would crash at launch.
 const video =
@@ -13,8 +13,26 @@ const video =
     ? (require("expo-video") as typeof import("expo-video"))
     : null;
 
-function Playing({ url, height, ref, lib }: Props & { lib: typeof import("expo-video") }) {
+function Playing({ url, height, ref, lib, startAt }: Props & { lib: typeof import("expo-video") }) {
   const player = lib.useVideoPlayer(url);
+  useEffect(() => {
+    if (startAt === undefined || !(startAt > 0)) return;
+    // A position only holds once the video is loaded; set at once it is lost.
+    const jump = () => {
+      player.currentTime = startAt;
+    };
+    if (player.status === "readyToPlay") {
+      jump();
+      return;
+    }
+    const sub = player.addListener("statusChange", ({ status }) => {
+      if (status === "readyToPlay") {
+        jump();
+        sub.remove();
+      }
+    });
+    return () => sub.remove();
+  }, [player, startAt]);
   useImperativeHandle(
     ref,
     () => ({

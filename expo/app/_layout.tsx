@@ -358,6 +358,19 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="notifications"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Home",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="team-push-settings"
                         options={{
                           headerShown: true,

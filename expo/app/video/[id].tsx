@@ -92,7 +92,8 @@ function CommentRow({
 }
 
 export default function VideoScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, t } = useLocalSearchParams<{ id: string; t?: string }>();
+  const startAt = t !== undefined && Number.isFinite(Number(t)) ? Number(t) : undefined;
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -268,6 +269,7 @@ export default function VideoScreen() {
             <ReviewPlayer
               ref={player}
               url={video.playUrl}
+              startAt={startAt}
               height={playerHeight}
             />
           ) : video ? (

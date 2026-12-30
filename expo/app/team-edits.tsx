@@ -15,11 +15,12 @@ type Edit = ListTeamEditsOutput["edits"][number];
 export default function TeamEditsScreen() {
   const router = useRouter();
   const toast = useToast();
-  const params = useLocalSearchParams<{ editor?: string }>();
+  const params = useLocalSearchParams<{ editor?: string; edit?: string }>();
   const [client, setClient] = useState("all");
   const [editor, setEditor] = useState(params.editor === "none" ? "none" : "all");
   const [status, setStatus] = useState("all");
-  const [open, setOpen] = useState<string | null>(null);
+  // From a notification: that edit is unfolded, ready to pick an editor.
+  const [open, setOpen] = useState<string | null>(params.edit ?? null);
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (params.editor === "none") setEditor("none");
@@ -38,13 +39,14 @@ export default function TeamEditsScreen() {
 
   const rows = useMemo(
     () =>
-      (data?.edits ?? []).filter(
+      // The edit a notification is about goes first, so its choices are in view.
+      [...(data?.edits ?? [])].sort((a, b) => Number(b.id === params.edit) - Number(a.id === params.edit)).filter(
         (e) =>
           (client === "all" || e.clientId === client) &&
           (editor === "all" || (editor === "none" ? !e.editorId : e.editorId === editor)) &&
           (status === "all" || e.status === status),
       ),
-    [data, client, editor, status],
+    [data, client, editor, status, params.edit],
   );
 
   const change = async (e: Edit, patch: { editorId?: string | null; status?: Edit["status"] }) => {

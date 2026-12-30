@@ -9,6 +9,7 @@ import { Segmented } from "@/components/Segmented";
 import { SocialStatusTag, WeekProgress } from "@/components/SocialStatus";
 import { useCover } from "@/components/VideoStill";
 import { ClientLogo } from "@/app/team-clients";
+import { BellButton } from "@/components/BellButton";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { getTeamDay, getTeamPerformance, listTeamNotifications, setTeamTaskDone, type GetTeamDayOutput, type GetTeamPerformanceOutput } from "@/lib/api.gen";
@@ -257,21 +258,7 @@ export default function TodayScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Nieuw" onPress={() => router.push("/team-new")} className={headerButton}>
               <SymbolView {...symbolProps("plus")} size={20} tintColor={colors.foreground} />
             </Pressable>
-            <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={unread > 0 ? `Meldingen, ${unread} nieuw` : "Meldingen"}
-            onPress={() => router.push("/team-notifications")}
-            className={headerButton}
-          >
-            <SymbolView {...symbolProps("bell")} size={20} tintColor={colors.foreground} />
-            {unread > 0 ? (
-              <View className="absolute -right-[6px] -top-[6px] min-w-[20px] items-center rounded-full bg-accent px-[5px] py-[1px]">
-                <Text className="font-strong text-[12px] leading-[16px] text-accent-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-                  {unread > 99 ? "99+" : unread}
-                </Text>
-              </View>
-            ) : null}
-          </Pressable>
+            <BellButton unread={unread} to="/team-notifications" />
           </View>
         }
         refresh={today ? refresh : perf.refresh}

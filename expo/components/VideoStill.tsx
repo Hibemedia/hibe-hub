@@ -3,7 +3,7 @@ import { SymbolView, type SFSymbol } from "expo-symbols";
 import { createElement, useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { getClientVideoFrame } from "@/lib/api.gen";
+import { getClientVideoFrame, getTeamVideoFrame } from "@/lib/api.gen";
 import { getAccessToken } from "@/lib/api-auth";
 import { apiBaseUrl } from "@/lib/lovable-api";
 import { type Still, stillFor } from "@/lib/stills";
@@ -36,18 +36,18 @@ export function useCover(uri: string | null | undefined): Source | null {
   return signed?.uri === own ? signed.source : null;
 }
 
-function useStill(key: string | null, videoId: string | undefined, videoUrl: string | null | undefined): Still | null {
+function useStill(key: string | null, videoId: string | undefined, videoUrl: string | null | undefined, team: boolean): Still | null {
   const [found, setFound] = useState<{ key: string; still: Still | null } | null>(null);
   useEffect(() => {
     if (!key) return;
     let live = true;
-    void stillFor(key, async () => (videoId ? (await getClientVideoFrame({ id: videoId })).url : (videoUrl ?? null))).then((still) => {
+    void stillFor(key, async () => (videoId ? (await (team ? getTeamVideoFrame : getClientVideoFrame)({ id: videoId })).url : (videoUrl ?? null))).then((still) => {
       if (live) setFound({ key, still });
     });
     return () => {
       live = false;
     };
-  }, [key, videoId, videoUrl]);
+  }, [key, videoId, videoUrl, team]);
   return found?.key === key ? found.still : null;
 }
 
@@ -63,6 +63,7 @@ export function VideoStill({
   videoUrl,
   width = 45,
   badge,
+  team = false,
 }: {
   uri?: string | null | undefined;
   videoId?: string | undefined;
@@ -70,6 +71,8 @@ export function VideoStill({
   videoUrl?: string | null | undefined;
   width?: number;
   badge?: ReactNode;
+  /** HIBE reads the frame with its own access; a client with the client's. */
+  team?: boolean;
 }) {
   const colors = useThemeColors();
   const [broken, setBroken] = useState<string | null>(null);
@@ -77,7 +80,7 @@ export function VideoStill({
   const coverUsable = !!uri && broken !== uri;
   // The video is only opened when there is no cover, or the cover turned out to be gone.
   const key = coverUsable ? null : videoId ? `item:${videoId}:${version ?? ""}` : videoUrl ? `url:${videoUrl}` : null;
-  const still = useStill(key, videoId, videoUrl);
+  const still = useStill(key, videoId, videoUrl, team);
   const height = Math.round((width * 16) / 9);
   const picture = coverUsable ? cover : still?.kind === "image" ? still.source : null;
 

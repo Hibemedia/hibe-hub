@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/public/team-notifications/read")({
     handlers: apiHandlers(
       apiPost({
         name: "markTeamNotificationsRead",
-        input: z.object({ ids: z.array(Id).max(100).optional() }),
+        input: z.object({ ids: z.array(Id).max(300).optional() }),
         output: z.object({ ok: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
           await requireTeam(supabase, userId);

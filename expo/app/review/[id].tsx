@@ -20,7 +20,8 @@ type Load = { state: "loading" } | { state: "ready"; video: Video } | { state: "
 
 /** HIBE's own check of one video: watch, note what must change, or approve it to the next step. */
 export default function ReviewScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, t } = useLocalSearchParams<{ id: string; t?: string }>();
+  const startAt = t !== undefined && Number.isFinite(Number(t)) ? Number(t) : undefined;
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -123,7 +124,7 @@ export default function ReviewScreen() {
       >
         <View className="overflow-hidden rounded-card" style={{ height: playerHeight, backgroundColor: colors.foreground }}>
           {video?.playUrl ? (
-            <ReviewPlayer ref={player} url={video.playUrl} height={playerHeight} />
+            <ReviewPlayer ref={player} url={video.playUrl} height={playerHeight} startAt={startAt} />
           ) : video ? (
             <View className="flex-1 items-center justify-center px-margin">
               <Text className="text-center text-background">Deze video kan nu niet worden afgespeeld.</Text>

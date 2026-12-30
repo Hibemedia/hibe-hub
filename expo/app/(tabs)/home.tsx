@@ -18,8 +18,10 @@ import {
   getClientResults,
   listClientMilestones,
   listClientMoments,
+  listClientNotifications,
   listClientVideos,
 } from "@/lib/api.gen";
+import { BellButton } from "@/components/BellButton";
 import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -98,6 +100,8 @@ export default function HomeScreen() {
   const n = data?.waiting ?? 0;
   const results = data?.results ?? null;
   const logo = useCover(who?.clientLogo);
+  // The bell: read again each time Home comes forward.
+  const bell = useLoad(() => listClientNotifications(), "");
 
   return (
     <ScreenList
@@ -118,22 +122,25 @@ export default function HomeScreen() {
                 accessibilityLabel="HIBE"
                 style={{ width: 84, aspectRatio: 900 / 505 }}
               />
-              {logo ? (
-                <Image
-                  source={logo}
-                  contentFit="cover"
-                  transition={150}
-                  accessibilityLabel={
-                    who?.clientName ? `Logo van ${who.clientName}` : "Je logo"
-                  }
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 24,
-                    backgroundColor: colors.muted,
-                  }}
-                />
-              ) : null}
+              <View className="flex-row items-center gap-item">
+                {logo ? (
+                  <Image
+                    source={logo}
+                    contentFit="cover"
+                    transition={150}
+                    accessibilityLabel={
+                      who?.clientName ? `Logo van ${who.clientName}` : "Je logo"
+                    }
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 24,
+                      backgroundColor: colors.muted,
+                    }}
+                  />
+                ) : null}
+                <BellButton unread={bell.data?.unread ?? 0} to="/notifications" />
+              </View>
             </View>
             <View className="gap-stack">
               <Text className="font-display text-[34px] leading-[40px]">
