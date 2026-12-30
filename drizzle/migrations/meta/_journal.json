@@ -582,6 +582,13 @@
       "when": 1798636791778,
       "tag": "0082_team_push_client_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1798638948469,
+      "tag": "0083_users_protect_profile",
+      "breakpoints": true
     }
   ]
 }

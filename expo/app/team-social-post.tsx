@@ -40,12 +40,23 @@ export default function TeamSocialPostScreen() {
   const [source, setSource] = useState<"video" | "edit">("video");
   const [all, setAll] = useState(false);
   const [q, setQ] = useState("");
-  const pickable = useLoad<ListTeamSocialPickableOutput>(() => listTeamSocialPickable({ clientId, date, ...(all ? { all: true } : {}) }), "De video's konden niet worden opgehaald.");
+  // The search is done by the server too, a moment after typing stops, so a video outside the first hundred is still found.
+  const [sent, setSent] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setSent(q.trim()), 350);
+    return () => clearTimeout(t);
+  }, [q]);
+  const pickable = useLoad<ListTeamSocialPickableOutput>(() => listTeamSocialPickable({ clientId, date, ...(all ? { all: true } : {}), ...(sent ? { q: sent } : {}) }), "De video's konden niet worden opgehaald.");
   const reloadPickable = pickable.retry;
   useEffect(() => {
     reloadPickable();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [all]);
+  const searchPickable = pickable.refresh;
+  useEffect(() => {
+    void searchPickable();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sent]);
 
   // What was tapped shows at once; the checklist is told afterwards and a refusal puts it back.
   const shownStatus = status ?? post?.status ?? "none";

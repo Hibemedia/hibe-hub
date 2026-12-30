@@ -51,10 +51,26 @@ export const Route = createFileRoute("/api/public/team-socials/link")({
         handler: async ({ input, supabase, userId }) => {
           await requireTeam(supabase, userId);
           if (!input.videoId === !input.editId) throw apiError(400, "Kies een video of een edit");
-          // Checked again here: a video that was planned or linked in the meantime is refused.
-          const free = await pickable(supabase, input.clientId, input.date, false, "");
-          const ok = input.videoId ? free.videos.some((v) => v.id === input.videoId) : free.edits.some((e) => e.id === input.editId);
-          if (!ok) throw apiError(409, "Deze video is al ingepland of aan een andere post gekoppeld");
+          // Checked again here on the chosen row itself (never on a capped list): planned, archived, trashed or linked elsewhere is refused.
+          const hub = await hubLoad(supabase, input.date, input.date, input.date);
+          if (!(hub.clients ?? []).some((c) => c.id === input.clientId)) throw apiError(404, "Deze klant staat niet in de checklist");
+          const taken = apiError(409, "Deze video is al ingepland of aan een andere post gekoppeld");
+          if (input.videoId) {
+            const row = await supabase.from("video_items").select("id").eq("id", input.videoId).is("trashed_at", null).not("status", "in", "(archived,scheduled)").maybeSingle();
+            if (row.error) throw row.error;
+            if (!row.data) throw taken;
+          } else {
+            const row = await supabase.from("edits").select("id").eq("id", input.editId!).neq("status", "delivered").is("video_item_id", null).maybeSingle();
+            if (row.error) throw row.error;
+            if (!row.data) throw taken;
+          }
+          const used = await supabase
+            .from("social_post_video_links")
+            .select("social_client_id, post_date")
+            .eq(input.videoId ? "video_item_id" : "edit_id", (input.videoId ?? input.editId)!)
+            .limit(5);
+          if (used.error) throw used.error;
+          if (used.data.some((l) => l.social_client_id !== input.clientId || l.post_date !== input.date)) throw taken;
           const { error } = await supabase
             .from("social_post_video_links")
             .upsert({ social_client_id: input.clientId, post_date: input.date, video_item_id: input.videoId ?? null, edit_id: input.editId ?? null }, { onConflict: "social_client_id,post_date" });

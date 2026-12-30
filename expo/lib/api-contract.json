@@ -869,6 +869,12 @@
           },
           "requestsUrl": {
             "type": "string"
+          },
+          "teamSettingsUrl": {
+            "type": "string"
+          },
+          "clientSettingsUrl": {
+            "type": "string"
           }
         },
         "required": [
@@ -2229,6 +2235,18 @@
               "number",
               "null"
             ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2239,6 +2257,50 @@
           "clientName",
           "videoOnly",
           "wrappedYear"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyProfile",
+      "method": "GET",
+      "path": "/api/public/account-profile",
+      "file": "src/routes/api/public/account-profile.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "jobTitle",
+          "avatar"
         ],
         "additionalProperties": false
       }
@@ -5112,6 +5174,54 @@
       }
     },
     {
+      "name": "removeMyAvatar",
+      "method": "DELETE",
+      "path": "/api/public/account-avatar",
+      "file": "src/routes/api/public/account-avatar.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "jobTitle",
+          "avatar"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "requestAccountDeletion",
       "method": "POST",
       "path": "/api/public/client-account/deletion",
@@ -5777,6 +5887,63 @@
       }
     },
     {
+      "name": "setMyAvatar",
+      "method": "POST",
+      "path": "/api/public/account-avatar",
+      "file": "src/routes/api/public/account-avatar.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 819300
+          }
+        },
+        "required": [
+          "image"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "jobTitle",
+          "avatar"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setTeamSocialPost",
       "method": "PATCH",
       "path": "/api/public/team-socials",
@@ -6188,6 +6355,72 @@
       }
     },
     {
+      "name": "updateMyProfile",
+      "method": "PATCH",
+      "path": "/api/public/account-profile",
+      "file": "src/routes/api/public/account-profile.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^$|^[+0-9 ()-]{6,20}$"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "phone"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "jobTitle",
+          "avatar"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateTeamEdit",
       "method": "PATCH",
       "path": "/api/public/team-edits/$id",
@@ -6443,9 +6676,11 @@
     "src/integrations/supabase/client.ts": "sha256:480229c8f31f3e56766dfbe3e3bea9ee8e594161d0cd8e2d3856a1f1cf81b029",
     "src/integrations/supabase/cron-auth.ts": "sha256:18430aa4c7faff5b44c572a8a4dfa6482daa52acbea09f384b872f087e58e738",
     "src/integrations/supabase/previewAuthStorage.ts": "sha256:0855688980acece5ecb074d6a9eb3d22f6b0ce0789ee403089569a6cfdd8f564",
+    "src/lib/account.server.ts": "sha256:162f368ab3cd179d3ecc74da7c794f3436eb812e07db75de591dd9e1a752e647",
     "src/lib/agenda.ts": "sha256:80977f0a1837643eb78b3e5e2a0a2ea7de9877d3b47bab6f0fcfaf7b10f79050",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
+    "src/lib/api-schemas/account.ts": "sha256:14fe72a467d3b6b73ac2e6d81bc6ea7bafb008dab05534025ccf2c334021dbe5",
     "src/lib/api-schemas/client-app.ts": "sha256:8bbfc9d5efdeafff8213e63db9365873ce346c9ea653d3e0ad1371bfb0de79bb",
     "src/lib/api-schemas/client-chat.ts": "sha256:f5eba4ae9b680518e72b9090cd1bc595693add6214fdadc2146cb334c288e36b",
     "src/lib/api-schemas/client-results.ts": "sha256:4983a5b059c0d9cad3a0fae506698f492264dd2f828f4e85666a4d73d95f9453",
@@ -6483,6 +6718,8 @@
     "src/lib/videos.ts": "sha256:c6f2dafe1ae47d4a2a9f4bc9af991f15f1921c65470db8f1ada4e50405924a92",
     "src/lib/workflow.ts": "sha256:082c6c069c16d7605b6e8fdb12a9efe3c7a0cd2158e77edb2798d3a6a653829f",
     "src/lib/wrapped.ts": "sha256:cb8863e2d69b059c11ff0eaead70b0dd5dc0ef517ab846922b3c027338fe7f89",
+    "src/routes/api/public/account-avatar.ts": "sha256:9733f769d561c03e16fb846bd0125d2ebeec05ab90669ba95789d7846bc5f562",
+    "src/routes/api/public/account-profile.ts": "sha256:2fc7dbf8c272c50a1364f57c38ccfc2a153d43b273d9a77b60236cafa756f1e5",
     "src/routes/api/public/client-account.deletion.ts": "sha256:be3947dbcb0f35e32dd41948489d8bea83aa7d99e2405461972503d2198c20e0",
     "src/routes/api/public/client-account.ts": "sha256:4792d01dd0e4dae7a1dfbc27f347240557ee2863f738c01157073ee0451160c1",
     "src/routes/api/public/client-chat-file.ts": "sha256:2735dc1e299e959c5667c6c9d13ff894c67855ca13a77d00e652144caea13736",
@@ -6511,8 +6748,8 @@
     "src/routes/api/public/hooks/team-push.ts": "sha256:6bfadaee3165be65650c5995c0799950d76275ba96dfcd73f4720cb3369d071f",
     "src/routes/api/public/jobs/monthly-results.ts": "sha256:85c08e284aabaaf45d64368edd29d7eaa33a0d016f4f4be7838b459dd85ec4ad",
     "src/routes/api/public/jobs/team-hourly.ts": "sha256:f5010faf6cd01fa60f5aace2ebeb50719a58726d23e2c92e90cc72fb9ccee2f3",
-    "src/routes/api/public/links.ts": "sha256:22b2798f33a3a1536aa0df7dc1a4af8ad379607f60f1fe34c301aaab535b6dde",
-    "src/routes/api/public/me.ts": "sha256:ae92d148f3a7a62e5abaab71f11336e83aae88cda89a8584b86a60291b8d3203",
+    "src/routes/api/public/links.ts": "sha256:0e888cf8116fef94a0725007ac2826d5ea08deace99f5646376c78561369a248",
+    "src/routes/api/public/me.ts": "sha256:d037dbd1d1d9f5ab859a57c68a93a0cafa597fef897ef36d518762e5de1679d1",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",
     "src/routes/api/public/team-agenda.ts": "sha256:8e0e8da5d354590baae70faaad4c8a2a51b3fbd0f99002623de49706ddfd32d5",
     "src/routes/api/public/team-chat.$clientId.ts": "sha256:5ea40c2e3c85e5d98370032a70bfa3463c4280b76336af79991d07f25fa86cbb",
@@ -6536,7 +6773,7 @@
     "src/routes/api/public/team-scripts.$id.ts": "sha256:69a249ba544ce7b84825b6fdd35d2dda5bdb57bc88745e349049ff008d79cb60",
     "src/routes/api/public/team-scripts.ts": "sha256:79fa05c13c97b7a8944d8d53e5898b8fcd7e2473f9515c6f45a07b67fc6279c8",
     "src/routes/api/public/team-search.ts": "sha256:3de82edbf46601729c1b58f700c603d23e95ac6914c1d6121b45220347a4bdbf",
-    "src/routes/api/public/team-socials.link.ts": "sha256:405e8715b2f4d4ee9cd22b89fabe98c5d7c65f7a637deb5803d714bb10f69c2c",
+    "src/routes/api/public/team-socials.link.ts": "sha256:fc4d42c61640a360b21e9b9b30112e5187de4704aa1f69ea4c8853dea8fe7db6",
     "src/routes/api/public/team-socials.ts": "sha256:0ee30ebd4a2e98dbd9d33e6b8b5ec8fb41467758b50ecec596509e32e06ed8a6",
     "src/routes/api/public/team-tasks.$id.ts": "sha256:13254546172d1189d3e16c03ec73579cc867285a1cecfa8f828d4966312ef65b",
     "src/routes/api/public/team-tasks.ts": "sha256:614c70902531f891708b34ef661c5fcb244b801fa28a555f608f55ed367809d5",

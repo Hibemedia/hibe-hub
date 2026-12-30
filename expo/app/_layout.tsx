@@ -322,8 +322,8 @@ export default function RootLayout() {
                         name="team-account"
                         options={{
                           headerShown: true,
-                          title: "",
-                          headerBackTitle: "Terug",
+                          title: "Account en instellingen",
+                          headerBackTitle: "Meer",
                           headerShadowVisible: false,
                           headerStyle:
                             Platform.OS === "web"

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 /**
  * Push for clients: the phone hands its Apple token to the backend, which sends a push when HIBE puts a video ready.
  * iPhone only for now; Android follows once the app has its Google Play setup.
@@ -41,6 +42,9 @@ export async function signOutThisPhone(): Promise<void> {
   }
   forgetStills();
   await signOut();
+  // A screen opened on top of the tabs (such as Account en instellingen) does not leave by itself: go to the start, which shows the sign-in.
+  if (router.canDismiss()) router.dismissAll();
+  router.replace("/");
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

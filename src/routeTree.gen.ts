@@ -44,6 +44,8 @@ import { Route as HibeTakenRouteImport } from './routes/hibe.taken'
 import { Route as UitnodigingTokenRouteImport } from './routes/uitnodiging.$token'
 import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.index'
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
+import { Route as ApiPublicAccountAvatarRouteImport } from './routes/api/public/account-avatar'
+import { Route as ApiPublicAccountProfileRouteImport } from './routes/api/public/account-profile'
 import { Route as ApiPublicClientAccountRouteImport } from './routes/api/public/client-account'
 import { Route as ApiPublicClientChatRouteImport } from './routes/api/public/client-chat'
 import { Route as ApiPublicClientChatFileRouteImport } from './routes/api/public/client-chat-file'
@@ -311,6 +313,16 @@ const ClientVideosVideoIdRoute = ClientVideosVideoIdRouteImport.update({
   id: '/videos/$videoId',
   path: '/videos/$videoId',
   getParentRoute: () => ClientRoute,
+} as any)
+const ApiPublicAccountAvatarRoute = ApiPublicAccountAvatarRouteImport.update({
+  id: '/api/public/account-avatar',
+  path: '/api/public/account-avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAccountProfileRoute = ApiPublicAccountProfileRouteImport.update({
+  id: '/api/public/account-profile',
+  path: '/api/public/account-profile',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicClientAccountRoute = ApiPublicClientAccountRouteImport.update({
   id: '/api/public/client-account',
@@ -837,6 +849,8 @@ export interface FileRoutesByFullPath {
   '/uitnodiging/$token': typeof UitnodigingTokenRoute
   '/hibe/': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/account-avatar': typeof ApiPublicAccountAvatarRoute
+  '/api/public/account-profile': typeof ApiPublicAccountProfileRoute
   '/api/public/client-account': typeof ApiPublicClientAccountRouteWithChildren
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-chat-file': typeof ApiPublicClientChatFileRoute
@@ -965,6 +979,8 @@ export interface FileRoutesByTo {
   '/': typeof ClientIndexRoute
   '/hibe': typeof HibeIndexRoute
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/account-avatar': typeof ApiPublicAccountAvatarRoute
+  '/api/public/account-profile': typeof ApiPublicAccountProfileRoute
   '/api/public/client-account': typeof ApiPublicClientAccountRouteWithChildren
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-chat-file': typeof ApiPublicClientChatFileRoute
@@ -1094,6 +1110,8 @@ export interface FileRoutesById {
   '/_client/': typeof ClientIndexRoute
   '/hibe/': typeof HibeIndexRoute
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
+  '/api/public/account-avatar': typeof ApiPublicAccountAvatarRoute
+  '/api/public/account-profile': typeof ApiPublicAccountProfileRoute
   '/api/public/client-account': typeof ApiPublicClientAccountRouteWithChildren
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-chat-file': typeof ApiPublicClientChatFileRoute
@@ -1225,6 +1243,8 @@ export interface FileRouteTypes {
     | '/uitnodiging/$token'
     | '/hibe/'
     | '/videos/$videoId'
+    | '/api/public/account-avatar'
+    | '/api/public/account-profile'
     | '/api/public/client-account'
     | '/api/public/client-chat'
     | '/api/public/client-chat-file'
@@ -1353,6 +1373,8 @@ export interface FileRouteTypes {
     | '/'
     | '/hibe'
     | '/videos/$videoId'
+    | '/api/public/account-avatar'
+    | '/api/public/account-profile'
     | '/api/public/client-account'
     | '/api/public/client-chat'
     | '/api/public/client-chat-file'
@@ -1481,6 +1503,8 @@ export interface FileRouteTypes {
     | '/_client/'
     | '/hibe/'
     | '/_client/videos/$videoId'
+    | '/api/public/account-avatar'
+    | '/api/public/account-profile'
     | '/api/public/client-account'
     | '/api/public/client-chat'
     | '/api/public/client-chat-file'
@@ -1585,6 +1609,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
+  ApiPublicAccountAvatarRoute: typeof ApiPublicAccountAvatarRoute
+  ApiPublicAccountProfileRoute: typeof ApiPublicAccountProfileRoute
   ApiPublicClientAccountRoute: typeof ApiPublicClientAccountRouteWithChildren
   ApiPublicClientChatRoute: typeof ApiPublicClientChatRoute
   ApiPublicClientChatFileRoute: typeof ApiPublicClientChatFileRoute
@@ -1877,6 +1903,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/videos/$videoId'
       preLoaderRoute: typeof ClientVideosVideoIdRouteImport
       parentRoute: typeof ClientRoute
+    }
+    '/api/public/account-avatar': {
+      id: '/api/public/account-avatar'
+      path: '/api/public/account-avatar'
+      fullPath: '/api/public/account-avatar'
+      preLoaderRoute: typeof ApiPublicAccountAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/account-profile': {
+      id: '/api/public/account-profile'
+      path: '/api/public/account-profile'
+      fullPath: '/api/public/account-profile'
+      preLoaderRoute: typeof ApiPublicAccountProfileRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/client-account': {
       id: '/api/public/client-account'
@@ -2895,6 +2935,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UitnodigingTokenRoute: UitnodigingTokenRoute,
+  ApiPublicAccountAvatarRoute: ApiPublicAccountAvatarRoute,
+  ApiPublicAccountProfileRoute: ApiPublicAccountProfileRoute,
   ApiPublicClientAccountRoute: ApiPublicClientAccountRouteWithChildren,
   ApiPublicClientChatRoute: ApiPublicClientChatRoute,
   ApiPublicClientChatFileRoute: ApiPublicClientChatFileRoute,

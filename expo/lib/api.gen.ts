@@ -247,6 +247,8 @@ export interface GetAppLinksOutput {
   supportEmail?: string | null;
   supportPhone?: string | null;
   requestsUrl?: string;
+  teamSettingsUrl?: string;
+  clientSettingsUrl?: string;
 }
 export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
@@ -544,9 +546,24 @@ export interface GetMeOutput {
   videoOnly: boolean;
   clientLogo?: string | null;
   wrappedYear: number | null;
+  name?: string;
+  jobTitle?: string;
+  avatar?: string | null;
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["admin","client","none"]}}}) as GetMeOutput);
+}
+
+export interface GetMyProfileOutput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  jobTitle: string;
+  avatar: string | null;
+}
+export function getMyProfile(): Promise<GetMyProfileOutput> {
+  return api.get<GetMyProfileOutput>(`/api/public/account-profile`);
 }
 
 export interface GetTeamAgendaInput {
@@ -1203,6 +1220,21 @@ export function registerPushDevice(input: RegisterPushDeviceInput): Promise<Regi
   return api.post<RegisterPushDeviceOutput>(`/api/public/push-devices`, input);
 }
 
+export interface RemoveMyAvatarInput {
+  [k: string]: never | undefined;
+}
+export interface RemoveMyAvatarOutput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  jobTitle: string;
+  avatar: string | null;
+}
+export function removeMyAvatar(input: RemoveMyAvatarInput = {}): Promise<RemoveMyAvatarOutput> {
+  return api.delete<RemoveMyAvatarOutput>(`/api/public/account-avatar` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface RequestAccountDeletionOutput {
   deletionRequestedAt: string | null;
 }
@@ -1349,6 +1381,21 @@ export function sendTeamRoomMessage(input: SendTeamRoomMessageInput): Promise<Se
   return api.post<SendTeamRoomMessageOutput>(`/api/public/team-rooms/${encodeURIComponent(String(roomId))}`, rest);
 }
 
+export interface SetMyAvatarInput {
+  image: string;
+}
+export interface SetMyAvatarOutput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  jobTitle: string;
+  avatar: string | null;
+}
+export function setMyAvatar(input: SetMyAvatarInput): Promise<SetMyAvatarOutput> {
+  return api.post<SetMyAvatarOutput>(`/api/public/account-avatar`, input);
+}
+
 export interface SetTeamSocialPostInput {
   clientId: string;
   date: string;
@@ -1453,6 +1500,23 @@ export interface UpdateClientSettingsOutput {
 }
 export function updateClientSettings(input: UpdateClientSettingsInput): Promise<UpdateClientSettingsOutput> {
   return api.patch<UpdateClientSettingsOutput>(`/api/public/client-settings`, input);
+}
+
+export interface UpdateMyProfileInput {
+  firstName: string;
+  lastName: string;
+  phone: string;
+}
+export interface UpdateMyProfileOutput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  jobTitle: string;
+  avatar: string | null;
+}
+export function updateMyProfile(input: UpdateMyProfileInput): Promise<UpdateMyProfileOutput> {
+  return api.patch<UpdateMyProfileOutput>(`/api/public/account-profile`, input);
 }
 
 export interface UpdateTeamEditInput {

@@ -1,8 +1,11 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ListRow, ScreenList } from "@/components/ClientScreen";
+import { Text } from "@/components/ui/Text";
+import { UserPhoto } from "@/components/UserPhoto";
+import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -16,19 +19,42 @@ const ITEMS: Item[] = [
   { title: "Contentmomenten", caption: "Komende draaidagen", symbol: "calendar", href: "/team-moments" },
   { title: "Scripts", caption: "Scripts van alle klanten", symbol: "doc.text", href: "/team-scripts" },
   { title: "Aanvragen", caption: "Via de website van HIBE", symbol: "tray", href: "/team-requests" },
-  { title: "Account en instellingen", caption: "Meldingen, weergave en uitloggen", symbol: "gearshape", href: "/team-account" },
 ];
 
 export default function TeamMoreScreen() {
   const router = useRouter();
   const colors = useThemeColors();
+  const { load } = useMe();
+  const me = load.state === "ready" ? load.me : null;
+  const name = me?.name || me?.firstName || "Mijn account";
+  const job = me?.jobTitle || "HIBE-team";
   return (
     <ScreenList<Item>
       tab
       title="Meer"
       sections={[{ key: "menu", data: ITEMS }]}
       keyExtractor={(i) => i.href}
-      header={<View className="pt-item" />}
+      header={
+        <View className="px-margin pb-item pt-item">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${name}, ${job}. Account en instellingen`}
+            onPress={() => router.push("/team-account")}
+            className="min-h-[72px] flex-row items-center gap-item rounded-card bg-card p-inset active:opacity-70"
+          >
+            <UserPhoto uri={me?.avatar} name={name} size={56} />
+            <View className="flex-1">
+              <Text className="font-strong" numberOfLines={1}>
+                {name}
+              </Text>
+              <Text variant="caption" numberOfLines={1}>
+                {job}
+              </Text>
+            </View>
+            <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} />
+          </Pressable>
+        </View>
+      }
       renderItem={(i) => (
         <ListRow
           title={i.title}

@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { Children, type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Linking,
@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ListRow, LoadState, useLoad } from "@/components/ClientScreen";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
+import { HelpRows, Lined, PasswordForm, Section } from "@/components/SettingsParts";
 import { Toggle } from "@/components/native/Toggle";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -24,6 +26,7 @@ import {
   getAppLinks,
   getClientAccount,
   getClientSettings,
+  getMyProfile,
   type GetClientSettingsOutput,
   requestAccountDeletion,
   updateClientAccount,
@@ -42,7 +45,6 @@ import {
 import { fmtDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { useNotificationPermission } from "@/lib/os/notifications";
-import { changePassword } from "@/lib/password";
 import { pushSupported, signOutThisPhone } from "@/lib/push";
 import { useThemeColors } from "@/lib/theme";
 
@@ -94,44 +96,6 @@ const PUSH: { key: keyof Push; label: string; detail: string }[] = [
   },
 ];
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View className="gap-item pt-group">
-      <Text variant="caption" className="font-strong">
-        {title}
-      </Text>
-      {children}
-    </View>
-  );
-}
-
-/** Rows with a thin line under each one, like the lists elsewhere in the app. */
-function Lined({ children }: { children: ReactNode }) {
-  return (
-    <View>
-      {Children.toArray(children).map((row, i) => (
-        <View key={i} className="border-b-hairline border-border py-item">
-          {row}
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** The same thin line under each pressable row; the row keeps its own side margins. */
-function HelpRows({ children }: { children: ReactNode }) {
-  return (
-    <>
-      {Children.toArray(children).map((row, i) => (
-        <View key={i}>
-          {row}
-          <View className="mx-margin h-hairline bg-border" />
-        </View>
-      ))}
-    </>
-  );
-}
-
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -155,6 +119,8 @@ export default function SettingsScreen() {
     getClientAccount,
     "Je accountgegevens konden niet worden opgehaald.",
   );
+  // The photo has its own read: it saves on its own, apart from the name fields.
+  const photo = useLoad(getMyProfile, "Je foto kon niet worden opgehaald.");
   const [form, setForm] = useState<{
     firstName: string;
     lastName: string;
@@ -162,11 +128,6 @@ export default function SettingsScreen() {
   } | null>(null);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [again, setAgain] = useState("");
-  const [pwBusy, setPwBusy] = useState(false);
-  const [pwProblem, setPwProblem] = useState<string | null>(null);
   const profile = account.data;
 
   // The form starts from what is saved, and keeps what the person typed when the screen is shown again.
@@ -232,28 +193,6 @@ export default function SettingsScreen() {
     }
   };
 
-  const savePassword = async () => {
-    if (pwBusy) return;
-    if (!current) return setPwProblem("Vul je huidige wachtwoord in.");
-    if (next.length < 8) return setPwProblem("Gebruik minstens 8 tekens.");
-    if (next !== again)
-      return setPwProblem("De nieuwe wachtwoorden zijn niet gelijk.");
-    setPwBusy(true);
-    setPwProblem(null);
-    try {
-      await changePassword(current, next);
-      setCurrent("");
-      setNext("");
-      setAgain("");
-      toast.show({ message: "Je wachtwoord is gewijzigd" });
-    } catch {
-      setPwProblem(
-        "Wachtwoord wijzigen is niet gelukt. Controleer je huidige wachtwoord en kies een wachtwoord dat je nergens anders gebruikt.",
-      );
-    } finally {
-      setPwBusy(false);
-    }
-  };
   const field = "bg-card font-body";
 
   useEffect(() => {
@@ -368,6 +307,14 @@ export default function SettingsScreen() {
             </View>
           ) : (
             <>
+              {photo.data ? (
+                <ProfilePhoto
+                  name={`${form.firstName} ${form.lastName}`.trim() || photo.data.email}
+                  avatar={photo.data.avatar}
+                  note="HIBE ziet deze foto bij je berichten en opmerkingen."
+                  onSaved={photo.setData}
+                />
+              ) : null}
               <Text className="text-muted-foreground">{profile?.email}</Text>
               <Input
                 accessibilityLabel="Voornaam"
@@ -490,51 +437,7 @@ export default function SettingsScreen() {
               onChange={(v) => setDeviceSetting("wifiOnly", v)}
             />
           </Lined>
-          <Text className="pt-stack font-strong">Wachtwoord wijzigen</Text>
-          <Input
-            accessibilityLabel="Huidig wachtwoord"
-            placeholder="Huidig wachtwoord"
-            placeholderTextColor={colors.mutedForeground}
-            value={current}
-            onChangeText={setCurrent}
-            secureTextEntry
-            textContentType="password"
-            autoComplete="current-password"
-            className={field}
-          />
-          <Input
-            accessibilityLabel="Nieuw wachtwoord"
-            placeholder="Nieuw wachtwoord"
-            placeholderTextColor={colors.mutedForeground}
-            value={next}
-            onChangeText={setNext}
-            secureTextEntry
-            textContentType="newPassword"
-            autoComplete="new-password"
-            className={field}
-          />
-          <Input
-            accessibilityLabel="Herhaal nieuw wachtwoord"
-            placeholder="Herhaal nieuw wachtwoord"
-            placeholderTextColor={colors.mutedForeground}
-            value={again}
-            onChangeText={setAgain}
-            secureTextEntry
-            textContentType="newPassword"
-            autoComplete="new-password"
-            className={field}
-          />
-          {pwProblem ? (
-            <Text className="text-destructive">{pwProblem}</Text>
-          ) : null}
-          <Button
-            variant="tinted"
-            className="min-h-[44px]"
-            onPress={() => void savePassword()}
-            disabled={pwBusy}
-          >
-            {pwBusy ? "Bezig…" : "Wachtwoord wijzigen"}
-          </Button>
+          <PasswordForm />
         </Section>
 
         <Section title="Hulp">
