@@ -1,7 +1,12 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
-import { Urbanist_500Medium, Urbanist_700Bold, Urbanist_800ExtraBold, useFonts } from "@expo-google-fonts/urbanist";
+import {
+  Urbanist_500Medium,
+  Urbanist_700Bold,
+  Urbanist_800ExtraBold,
+  useFonts,
+} from "@expo-google-fonts/urbanist";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -10,10 +15,12 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { AppLock } from "../components/AppLock";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
-import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
+import {
+  isEmbeddedWeb,
+  LovablePreviewSafeArea,
+} from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
@@ -27,7 +34,9 @@ import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
-  documentElement: { classList: { toggle(token: string, force?: boolean): void } };
+  documentElement: {
+    classList: { toggle(token: string, force?: boolean): void };
+  };
 };
 
 const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
@@ -36,7 +45,11 @@ const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
 // Resolved from existing routes: an anchor naming a missing route throws on launch.
 const homeRoutes =
   __DEV__ && isEmbeddedWeb
-    ? require.context("./", true, /^\.\/(?:(?:\([^/]+\)\/)?index|\([^/]+\)\/_layout)\.[jt]sx?$/)
+    ? require.context(
+        "./",
+        true,
+        /^\.\/(?:(?:\([^/]+\)\/)?index|\([^/]+\)\/_layout)\.[jt]sx?$/,
+      )
     : null;
 
 /** Returns the route name of the app's home screen, or undefined when there is no single one. */
@@ -50,7 +63,9 @@ function findHomeRoute(routeFiles: string[]): string | undefined {
   const group = groups[0];
   // Expo Router splits an array group such as "(home,search)" into routes named per member.
   if (group?.includes(",")) return undefined;
-  return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`)) ? group : `${group}/index`;
+  return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`))
+    ? group
+    : `${group}/index`;
 }
 
 export const unstable_settings = {
@@ -62,11 +77,16 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
-  const [fontsLoaded, fontError] = useFonts({ Urbanist_500Medium, Urbanist_700Bold, Urbanist_800ExtraBold });
+  const [fontsLoaded, fontError] = useFonts({
+    Urbanist_500Medium,
+    Urbanist_700Bold,
+    Urbanist_800ExtraBold,
+  });
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
-    const base = userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle;
+    const base =
+      userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle;
     if (Platform.OS === "web") colorScheme.set(base);
     // The person's own choice from Instellingen wins over the default.
     void restoreAppearance(base);
@@ -96,7 +116,6 @@ export default function RootLayout() {
                 <PushBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <AppLock>
                   <LovableApiGate>
                     <Stack
                       screenOptions={{
@@ -111,7 +130,10 @@ export default function RootLayout() {
                           title: "",
                           headerBackTitle: "Video's",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -121,7 +143,10 @@ export default function RootLayout() {
                           title: "",
                           headerBackTitle: "Terug",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -131,7 +156,10 @@ export default function RootLayout() {
                           title: "Planning",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -141,7 +169,10 @@ export default function RootLayout() {
                           title: "Medailles",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -151,7 +182,10 @@ export default function RootLayout() {
                           title: "Contentmomenten",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -161,7 +195,10 @@ export default function RootLayout() {
                           title: "Contentmoment",
                           headerBackTitle: "Momenten",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -171,7 +208,10 @@ export default function RootLayout() {
                           title: "Moment aanvragen",
                           headerBackTitle: "Momenten",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -181,7 +221,10 @@ export default function RootLayout() {
                           title: "Scripts",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -191,7 +234,10 @@ export default function RootLayout() {
                           title: "Branding & Archief",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                       <Stack.Screen
@@ -201,12 +247,14 @@ export default function RootLayout() {
                           title: "Account en instellingen",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
                         }}
                       />
                     </Stack>
                   </LovableApiGate>
-                  </AppLock>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

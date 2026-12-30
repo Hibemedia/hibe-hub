@@ -35,11 +35,8 @@ import {
   useAppearance,
 } from "@/lib/appearance";
 import {
-  lockAvailability,
-  lockName,
   restoreDeviceSettings,
   setDeviceSetting,
-  unlock,
   useDeviceSettings,
 } from "@/lib/device-settings";
 import { fmtDay } from "@/lib/format";
@@ -146,7 +143,6 @@ export default function SettingsScreen() {
     getClientSettings,
     "Je instellingen konden niet worden opgehaald.",
   );
-  const [lockProblem, setLockProblem] = useState<string | null>(null);
   const [contact, setContact] = useState<{
     privacyUrl: string;
     email: string | null;
@@ -262,7 +258,6 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     void restoreDeviceSettings();
-    void lockAvailability().then((a) => setLockProblem(a.ok ? null : a.reason));
     getAppLinks()
       .then((l) =>
         setContact({
@@ -288,12 +283,6 @@ export default function SettingsScreen() {
         symbol: "exclamationmark.triangle",
       });
     }
-  };
-
-  // Turning the lock on asks for it once, so nobody locks themselves out with a lock that does not work.
-  const setLock = async (value: boolean) => {
-    if (value && !(await unlock())) return;
-    setDeviceSetting("lock", value);
   };
 
   const open = async (url: string, failed: string) => {
@@ -494,15 +483,6 @@ export default function SettingsScreen() {
 
         <Section title="Beveiliging">
           <Lined>
-            <Toggle
-              label="App vergrendelen"
-              detail={
-                lockProblem ?? `Ontgrendel met ${lockName} als je de app opent`
-              }
-              value={device.lock}
-              disabled={!!lockProblem && !device.lock}
-              onChange={(v) => void setLock(v)}
-            />
             <Toggle
               label="Alleen via wifi downloaden"
               detail="Video's zijn groot; zo gaat het niet van je databundel"
