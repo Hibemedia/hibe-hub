@@ -41,8 +41,16 @@ export const Route = createFileRoute("/api/public/team-results")({
           }
 
           const range = overviewRange(period, last);
-          // A client whose figures run a few days behind still gets its whole period and the one before.
-          const from = addDays(range.prevStart, -14);
+          // Each client is counted from its own newest day of figures, like its own Resultaten screen,
+          // so the rows are read back to the earliest day any client's comparison needs.
+          const lastDays = await Promise.all(
+            ids.map((id) => supabase.from("daily_stats").select("date").eq("client_id", id).or("followers.not.is.null,views.not.is.null").order("date", { ascending: false }).limit(1).maybeSingle()),
+          );
+          for (const r of lastDays) if (r.error) throw r.error;
+          const from = lastDays.reduce((min, r) => {
+            const start = r.data ? overviewRange(period, r.data.date).prevStart : min;
+            return start < min ? start : min;
+          }, range.prevStart);
           const byClient = new Map<string, DailyStat[]>();
           for (let at = 0; ; ) {
             const { data, error } = await supabase
