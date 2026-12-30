@@ -72,3 +72,5 @@
 - [x] Uit de codecontrole: video koppelen in de Socials-checklist weigert geen vrije video's meer buiten de eerste honderd; zoeken gaat nu ook via de server.
 - [ ] Foto kiezen en bijsnijden op een echte telefoon bekijken: wacht op een nieuwe versie van de app (nieuw onderdeel voor bijsnijden).
 - Tweestapsverificatie: bewust een link naar de website; de app vraagt bij het inloggen nog geen code.
+- [x] Scherm Meldingen met belletje op Home voor HIBE en klanten: groepen, bundelen, snelle knoppen, filters, alles gelezen, lege staat. Nagelopen met voorbeeldgegevens in licht en donker; rechten van klanten in de database geprobeerd en teruggedraaid.
+- [ ] Klantmeldingen op de website tonen: bestaat daar nog niet; wacht op een keuze van HIBE.
