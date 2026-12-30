@@ -185,20 +185,10 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
-                        name="account"
-                        options={{
-                          headerShown: true,
-                          title: "Mijn account",
-                          headerBackTitle: "Meer",
-                          headerShadowVisible: false,
-                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
-                        }}
-                      />
-                      <Stack.Screen
                         name="settings"
                         options={{
                           headerShown: true,
-                          title: "Instellingen",
+                          title: "Account en instellingen",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
                           headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,

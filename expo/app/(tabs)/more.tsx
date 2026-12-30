@@ -31,8 +31,7 @@ export default function MoreScreen() {
     { key: "scripts", title: "Scripts", symbol: "doc.text", href: "/scripts" },
     { key: "library", title: "Branding & Archief", symbol: "archivebox", href: "/library" },
   ];
-  const account: Entry = { key: "account", title: "Mijn account", symbol: "person.circle", href: "/account" };
-  const settings: Entry = { key: "settings", title: "Instellingen", symbol: "gearshape", href: "/settings" };
+  const settings: Entry = { key: "settings", title: "Account en instellingen", symbol: "gearshape", href: "/settings" };
   const entries = videoOnly ? [...always, ...packaged] : [...packaged, ...always];
 
   return (
@@ -41,7 +40,7 @@ export default function MoreScreen() {
       title="Meer"
       sections={[
         { key: "parts", data: entries },
-        { key: "account", title: "Account", data: [account, settings] },
+        { key: "account", title: "Account", data: [settings] },
       ]}
       keyExtractor={(e) => e.key}
       renderItem={(e) => (
