@@ -20,6 +20,7 @@ import { OSBridge } from "../components/os/OSBridge";
 import { PushBridge } from "../components/PushBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { restoreAppearance } from "../lib/appearance";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -64,8 +65,10 @@ export default function RootLayout() {
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
-    if (Platform.OS !== "web") return;
-    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    const base = userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle;
+    if (Platform.OS === "web") colorScheme.set(base);
+    // The person's own choice from Instellingen wins over the default.
+    void restoreAppearance(base);
   }, []);
 
   useLayoutEffect(() => {
@@ -184,6 +187,16 @@ export default function RootLayout() {
                         options={{
                           headerShown: true,
                           title: "Mijn account",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="settings"
+                        options={{
+                          headerShown: true,
+                          title: "Instellingen",
                           headerBackTitle: "Meer",
                           headerShadowVisible: false,
                           headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,

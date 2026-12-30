@@ -40,7 +40,7 @@ export default function MoreScreen() {
       title="Meer"
       sections={[
         { key: "parts", data: entries },
-        { key: "account", title: "Account", data: [account] },
+        { key: "account", title: "Account", data: [account, { key: "settings", title: "Instellingen", symbol: "gearshape", href: "/settings" }] },
       ]}
       keyExtractor={(e) => e.key}
       renderItem={(e) => (
