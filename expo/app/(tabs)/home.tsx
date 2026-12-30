@@ -237,7 +237,7 @@ export default function HomeScreen() {
                   caption={`Volgende post op ${data.post.networks.join(", ")}`}
                   label={`Volgende post: ${data.post.day}, ${data.post.time}. Open planning`}
                   onPress={() => router.push("/agenda")}
-                  leading={<VideoStill uri={data.post.image} />}
+                  leading={<VideoStill uri={data.post.image} videoUrl={data.post.video} />}
                 />
               ) : null}
               {!data.shoot && !data.post ? (
