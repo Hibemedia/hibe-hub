@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "HIBE Hub",
+    "name": "HIBE",
     "slug": "p1094f6b71b74424e946e2a00ae7157d1",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -36,7 +36,7 @@
         "expo-media-library",
         {
           "photosPermission": false,
-          "savePhotosPermission": "HIBE Hub bewaart een video in je foto's wanneer je bij een video op Downloaden tikt.",
+          "savePhotosPermission": "HIBE bewaart een video in je foto's wanneer je bij een video op Downloaden tikt.",
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": []
         }
@@ -44,7 +44,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "HIBE Hub gebruikt Face ID om de app te ontgrendelen als je dat bij Instellingen hebt aangezet."
+          "faceIDPermission": "HIBE gebruikt Face ID om de app te ontgrendelen als je dat bij Instellingen hebt aangezet."
         }
       ]
     ],

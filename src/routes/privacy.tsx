@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import logo from "@/assets/hibe-logo.png";
 
-const DESCRIPTION = "Welke gegevens HIBE Hub en de HIBE Hub-app verwerken, waarvoor, en met wie ze worden gedeeld.";
+const DESCRIPTION = "Welke gegevens HIBE Hub en de app HIBE verwerken, waarvoor, en met wie ze worden gedeeld.";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -59,7 +59,7 @@ function Privacy() {
         <Section title="Wie zijn wij">
           <p>
             HIBE Hub is het platform van HIBE waarin klanten en het HIBE-team samenwerken aan video's en content. Dit
-            beleid geldt voor de website hibespace.com en voor de app HIBE Hub op iPhone en Android.
+            beleid geldt voor de website hibespace.com en voor de app HIBE op iPhone en Android.
           </p>
           <p>
             Verantwoordelijk voor de verwerking van je gegevens: <Todo>officiële bedrijfsnaam en rechtsvorm</Todo>,{" "}

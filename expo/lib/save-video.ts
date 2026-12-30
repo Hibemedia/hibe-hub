@@ -50,6 +50,6 @@ export async function saveVideo(
 /** The line shown after a download. */
 export function saveMessage(result: SaveResult): string {
   if (result === "saved") return Platform.OS === "android" ? "Video opgeslagen in je galerij" : "Video opgeslagen in Foto's";
-  if (result === "denied") return "Geef HIBE Hub bij Instellingen toegang tot Foto's om video's te bewaren.";
+  if (result === "denied") return "Geef HIBE bij Instellingen toegang tot Foto's om video's te bewaren.";
   return "Download gestart in je browser";
 }

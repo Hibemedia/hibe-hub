@@ -72,7 +72,7 @@ export async function lockAvailability(): Promise<{ ok: true } | { ok: false; re
 export async function unlock(): Promise<boolean> {
   if (!auth) return true;
   try {
-    const result = await auth.authenticateAsync({ promptMessage: "Ontgrendel HIBE Hub", cancelLabel: "Annuleer", disableDeviceFallback: false });
+    const result = await auth.authenticateAsync({ promptMessage: "Ontgrendel HIBE", cancelLabel: "Annuleer", disableDeviceFallback: false });
     return result.success;
   } catch {
     return false;

@@ -401,8 +401,8 @@ export default function SettingsScreen() {
           ) : !permission.allowed ? (
             <View className="gap-stack">
               <Text className="text-muted-foreground">
-                Meldingen staan uit voor HIBE Hub op deze telefoon. Zet ze aan
-                om hieronder te kiezen wat je wilt ontvangen.
+                Meldingen staan uit voor HIBE op deze telefoon. Zet ze aan om
+                hieronder te kiezen wat je wilt ontvangen.
               </Text>
               <Button
                 variant="tinted"

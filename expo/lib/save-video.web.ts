@@ -20,6 +20,6 @@ export async function saveVideo(
 /** The line shown after a download. */
 export function saveMessage(result: SaveResult): string {
   if (result === "saved") return "Video opgeslagen in Foto's";
-  if (result === "denied") return "Geef HIBE Hub bij Instellingen toegang tot Foto's om video's te bewaren.";
+  if (result === "denied") return "Geef HIBE bij Instellingen toegang tot Foto's om video's te bewaren.";
   return "Download gestart";
 }

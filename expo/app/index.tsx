@@ -23,9 +23,6 @@ function Wordmark() {
         accessibilityLabel="HIBE"
         style={{ width: "56%", aspectRatio: 900 / 505 }}
       />
-      <View className="mt-item self-start rounded-control bg-accent px-inset py-stack">
-        <Text className="font-display text-xl text-accent-foreground">Hub</Text>
-      </View>
     </View>
   );
 }
