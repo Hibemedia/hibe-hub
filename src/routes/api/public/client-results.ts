@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { buildResults, ClientResults, emptyResults, ResultsPeriod, type ResultVideoRow } from "@/lib/api-schemas/client-results";
+import { buildResults, ClientResults, emptyResults, resultsRange, ResultsPeriod, type ResultVideoRow } from "@/lib/api-schemas/client-results";
 import { callerClientId } from "@/lib/client-video.server";
-import { type DailyStat, periodRange } from "@/lib/stats";
+import type { DailyStat } from "@/lib/stats";
 
 const PAGE = 1000; // The Data API caps a response at 1000 rows.
 
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/public/client-results")({
             .maybeSingle();
           if (last.error) throw last.error;
           if (!last.data) return emptyResults("empty", period);
-          const range = periodRange(period, new Date(`${last.data.date}T00:00:00Z`));
+          const range = resultsRange(period, new Date(`${last.data.date}T00:00:00Z`));
 
           const stats: DailyStat[] = [];
           for (let from = 0; ; ) {
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/api/public/client-results")({
               .from("daily_stats")
               .select("network,date,followers,views,interactions,posts,reach")
               .eq("client_id", clientId)
-              .gte("date", range.prevStart!)
+              .gte("date", range.prevStart)
               .lte("date", range.end)
               .order("date", { ascending: true })
               .order("id", { ascending: true })
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/api/public/client-results")({
             .from("videos")
             .select("id,network,title,views,url,thumbnail_url")
             .eq("client_id", clientId)
-            .gte("published_at", range.start!)
+            .gte("published_at", range.start)
             .order("views", { ascending: false, nullsFirst: false })
             .order("id")
             .limit(5);

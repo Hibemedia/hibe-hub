@@ -244,12 +244,13 @@ export function getClientPlanning(): Promise<GetClientPlanningOutput> {
 }
 
 export interface GetClientResultsInput {
-  period?: "7d" | "30d" | "90d" | "12m";
+  period?: "7d" | "30d" | "90d" | "12m" | "month";
 }
 export interface GetClientResultsOutput {
   state: "ready" | "locked" | "empty" | "__unknown__";
-  period: "7d" | "30d" | "90d" | "12m" | "__unknown__";
+  period: "7d" | "30d" | "90d" | "12m" | "month" | "__unknown__";
   rangeLabel: string;
+  shareLabel?: string;
   totals: {
     followers: number | null;
     followersGrowth: number | null;
@@ -286,7 +287,7 @@ export interface GetClientResultsOutput {
   }[];
 }
 export function getClientResults(input: GetClientResultsInput = {}): Promise<GetClientResultsOutput> {
-  return api.get<GetClientResultsOutput>(`/api/public/client-results` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ready","locked","empty"]},"period":{"enum":["7d","30d","90d","12m"]}}}) as GetClientResultsOutput);
+  return api.get<GetClientResultsOutput>(`/api/public/client-results` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["ready","locked","empty"]},"period":{"enum":["7d","30d","90d","12m","month"]}}}) as GetClientResultsOutput);
 }
 
 export interface GetClientSettingsOutput {

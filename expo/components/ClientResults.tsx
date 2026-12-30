@@ -1,19 +1,18 @@
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useRef, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { TrendChart } from "@/components/charts";
-import { ShareCardButton } from "@/components/ShareCardButton";
 import { VideoStill } from "@/components/VideoStill";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getClientResults, type GetClientResultsOutput } from "@/lib/api.gen";
+import { fmtCount } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
-import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useTabInsets } from "@/lib/tab-insets";
 import { useThemeColors } from "@/lib/theme";
@@ -29,15 +28,7 @@ const PERIODS: { label: string; value: Period }[] = [
   { label: "12 mnd", value: "12m" },
 ];
 
-/** Whole numbers up to 9.999, then 12,3K and 1,2 mln, as on the website. */
-export function fmtCount(n: number | null): string {
-  if (n == null) return "–";
-  const abs = Math.abs(n);
-  const one = (v: number) => String(Math.round(v * 10) / 10).replace(".", ",");
-  if (abs >= 1_000_000) return `${one(n / 1_000_000)} mln`;
-  if (abs >= 10_000) return `${one(n / 1000)}K`;
-  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
+export { fmtCount };
 
 export function changeText(pct: number | null, against = "de periode ervoor"): string {
   if (pct == null) return "Geen vergelijking";
@@ -114,9 +105,7 @@ export function ClientResults() {
   };
 
   const results = load.state === "ready" ? load.results : null;
-  const me = useMe();
-  const who = me.load.state === "ready" ? me.load.me : null;
-  const top = results?.topVideos[0];
+  const router = useRouter();
   const showPeriods = !results || results.state !== "locked";
 
   return (
@@ -136,7 +125,20 @@ export function ClientResults() {
         />
       }
     >
-      <Text className="font-display text-[34px] leading-[40px]">Resultaten</Text>
+      <View className="flex-row items-center gap-item">
+        <Text className="flex-1 font-display text-[34px] leading-[40px]">Resultaten</Text>
+        {results?.state === "ready" ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Deel als kaart"
+            onPress={() => router.push({ pathname: "/share-card", params: { period } })}
+            className="min-h-[44px] flex-row items-center gap-stack rounded-control bg-primary/15 px-inset active:bg-primary/20"
+          >
+            <SymbolView {...symbolProps("square.and.arrow.up")} size={18} tintColor={colors.foreground} />
+            <Text className="font-strong">Deel als kaart</Text>
+          </Pressable>
+        ) : null}
+      </View>
       {showPeriods ? (
         <View className="mt-inset">
           <SegmentedControl options={PERIODS} value={period} onChange={choose} />
@@ -238,21 +240,6 @@ export function ClientResults() {
                 Best bekeken
               </Text>
               <TopVideos videos={results.topVideos} />
-              {top ? (
-                <ShareCardButton
-                  className="mt-item"
-                  card={{
-                    kicker: "Best bekeken video",
-                    number: String(Math.round(top.views)).replace(/\B(?=(\d{3})+(?!\d))/g, "."),
-                    unit: "weergaven",
-                    title: top.title,
-                    channel: top.label,
-                    clientName: who?.clientName ?? null,
-                    logo: who?.clientLogo ?? null,
-                    thumb: top.thumb ?? null,
-                  }}
-                />
-              ) : null}
             </View>
           ) : null}
         </>

@@ -4,7 +4,8 @@ import { thumbUrl } from "@/lib/api-schemas/client-app";
 import { type DailyStat, NETWORK_LABELS, type Network, pctChange, periodRange, totalsFor } from "@/lib/stats";
 
 // What a client sees of their results on the phone: the same figures as Resultaten on the website.
-export const ResultsPeriod = z.enum(["7d", "30d", "90d", "12m"]);
+// "month": the calendar month of the newest figures so far, for the share card ("December 2026").
+export const ResultsPeriod = z.enum(["7d", "30d", "90d", "12m", "month"]);
 export type ResultsPeriodValue = z.infer<typeof ResultsPeriod>;
 
 const Point = z.object({
@@ -20,6 +21,8 @@ export const ClientResults = z.object({
   state: z.enum(["ready", "locked", "empty"]),
   period: ResultsPeriod,
   rangeLabel: z.string(),
+  // The period as the share card names it: "December 2026" for a month, otherwise the dates with their year.
+  shareLabel: z.string().optional(),
   totals: z.object({
     followers: z.number().nullable(),
     followersGrowth: z.number().nullable(),
@@ -64,6 +67,23 @@ export function emptyResults(state: "locked" | "empty", period: ResultsPeriodVal
   return { state, period, rangeLabel: "", totals: EMPTY_TOTALS, series: [], networks: [], topVideos: [] };
 }
 
+/** The dates a period covers and the equally long stretch before it. "month" runs from the 1st to the newest day, against the same days of the month before. */
+export function resultsRange(period: ResultsPeriodValue, today: Date): { start: string; end: string; prevStart: string; prevEnd: string } {
+  if (period !== "month") {
+    const r = periodRange(period, today);
+    return { start: r.start!, end: r.end, prevStart: r.prevStart!, prevEnd: r.prevEnd! };
+  }
+  const end = today.toISOString().slice(0, 10);
+  const start = `${end.slice(0, 7)}-01`;
+  const first = new Date(`${start}T00:00:00Z`);
+  first.setUTCMonth(first.getUTCMonth() - 1);
+  const prevStart = first.toISOString().slice(0, 10);
+  // The month before can be shorter: 31 March is compared up to the last day of February.
+  const lastOfPrev = addDays(start, -1);
+  const sameDay = `${prevStart.slice(0, 7)}-${end.slice(8, 10)}`;
+  return { start, end, prevStart, prevEnd: sameDay < lastOfPrev ? sameDay : lastOfPrev };
+}
+
 /** Views per slot: a day up to 30 days, a week for 90 days, a month for 12 months. A slot without rows is a gap. */
 export function viewSeries(stats: DailyStat[], period: ResultsPeriodValue, start: string, end: string): ClientResultsValue["series"] {
   const perDay = new Map<string, number>();
@@ -74,7 +94,7 @@ export function viewSeries(stats: DailyStat[], period: ResultsPeriodValue, start
   const days: string[] = [];
   for (let d = start; d <= end; d = addDays(d, 1)) days.push(d);
 
-  if (period === "7d" || period === "30d") {
+  if (period === "7d" || period === "30d" || period === "month") {
     const step = period === "7d" ? 1 : 7;
     return days.map((d, i) => ({ label: day(d), tick: (days.length - 1 - i) % step === 0 ? day(d) : "", views: perDay.get(d) ?? null }));
   }
@@ -111,8 +131,8 @@ function monthChange(stats: DailyStat[], monthStart: string, end: string, loaded
 
 /** The phone's results for one period, from the same rows and rules as the website's Resultaten page. */
 export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], period: ResultsPeriodValue, lastDataDate: string | null): ClientResultsValue {
-  const range = periodRange(period, lastDataDate ? new Date(`${lastDataDate}T00:00:00Z`) : new Date());
-  const start = range.start!;
+  const range = resultsRange(period, lastDataDate ? new Date(`${lastDataDate}T00:00:00Z`) : new Date());
+  const start = range.start;
   const cur = totalsFor(stats, start, range.end);
   if (!cur.hasData) return emptyResults("empty", period);
   const prev = totalsFor(stats, range.prevStart, range.prevEnd);
@@ -133,11 +153,20 @@ export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], perio
       ? { label: MONTH_NAMES[Number(monthStart.slice(5, 7)) - 1] ?? "", views: monthViews, change: monthChange(stats, monthStart, range.end, range.prevStart, monthViews) }
       : null;
 
+  const rangeLabel = period === "12m" ? `${day(start)} ${start.slice(0, 4)} – ${day(range.end)} ${range.end.slice(0, 4)}` : `${day(start)} – ${day(range.end)}`;
+  const monthName = MONTH_NAMES[Number(range.end.slice(5, 7)) - 1] ?? "";
+
   return {
     state: "ready",
     period,
     month,
-    rangeLabel: period === "12m" ? `${day(start)} ${start.slice(0, 4)} – ${day(range.end)} ${range.end.slice(0, 4)}` : `${day(start)} – ${day(range.end)}`,
+    rangeLabel,
+    shareLabel:
+      period === "month"
+        ? `${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} ${range.end.slice(0, 4)}`
+        : period === "12m"
+          ? rangeLabel
+          : `${day(start)} – ${day(range.end)} ${range.end.slice(0, 4)}`,
     totals: {
       followers: cur.followers,
       followersGrowth: cur.followersGrowth,

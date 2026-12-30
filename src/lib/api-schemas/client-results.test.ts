@@ -31,6 +31,17 @@ describe("buildResults", () => {
     expect(buildResults(rows, [], "30d", "2026-12-29").month?.change).toBeCloseTo(18);
   });
 
+  it("gives the share card one calendar month: 1st to the newest day, against the same days of the month before", () => {
+    const rows = [row("ig", "2026-11-05", 100, 900), row("ig", "2026-11-30", 500, 950), row("ig", "2026-12-01", 58, 1000), row("ig", "2026-12-29", 60, 1010)];
+    const r = buildResults(rows, [], "month", "2026-12-29");
+    expect(r.shareLabel).toBe("December 2026");
+    expect(r.rangeLabel).toBe("1 dec – 29 dec");
+    expect(r.totals.views).toBe(118);
+    expect(r.totals.viewsChange).toBeCloseTo(18);
+    expect(r.totals.followersGrowth).toBe(60);
+    expect(buildResults(rows, [], "30d", "2026-12-29").shareLabel).toBe("30 nov – 29 dec 2026");
+  });
+
   it("sums the period and compares with the period before, like the website", () => {
     const r = buildResults(stats, [], "7d", "2026-12-03");
     expect(r.state).toBe("ready");

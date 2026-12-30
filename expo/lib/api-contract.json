@@ -900,7 +900,8 @@
               "7d",
               "30d",
               "90d",
-              "12m"
+              "12m",
+              "month"
             ]
           }
         }
@@ -923,10 +924,14 @@
               "7d",
               "30d",
               "90d",
-              "12m"
+              "12m",
+              "month"
             ]
           },
           "rangeLabel": {
+            "type": "string"
+          },
+          "shareLabel": {
             "type": "string"
           },
           "totals": {
@@ -2503,7 +2508,7 @@
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/client-app.ts": "sha256:4404758e77b877d8519d47ffb20a1db27d701bb371389ee0a98d165b558f09e9",
     "src/lib/api-schemas/client-chat.ts": "sha256:03f51481483d91ddd0f81bc1eab12a774ed06b41e9d7d2e5a598e2b9c5d4b822",
-    "src/lib/api-schemas/client-results.ts": "sha256:c422cc938faa186aebbd506132c61ae5c03b0dbbd7e361c79cd79b27a69cc284",
+    "src/lib/api-schemas/client-results.ts": "sha256:26ea1d35908bcb20734bc56a47c5ad73022050b7dd8a0bb5458fa99a26352c10",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-video-push.server.ts": "sha256:6e0421e991f4e29f31e47876779bb7de7f1710238e4c5e03ffdf9ec90183db6c",
@@ -2527,7 +2532,7 @@
     "src/routes/api/public/client-moments.$id.comments.ts": "sha256:79ec01859a5b59b145515c4c11d79abd13f3d557ad7f20b08a4baa4200d23ac0",
     "src/routes/api/public/client-moments.ts": "sha256:e0c79638474ad6a94cdedd8c5b830cc47b86b71aacb666316e6ca5122b64b6c8",
     "src/routes/api/public/client-planning.ts": "sha256:02e5f36ce7f2e587c8e3554a8aa6e23e573fb3644929905fd5d2691310705ffd",
-    "src/routes/api/public/client-results.ts": "sha256:f3c5a7d7c0499ac180315dd304c898bd9a32d1cbf8f9363bec5e0095fe53c7d7",
+    "src/routes/api/public/client-results.ts": "sha256:89874ec383c293a6186ffabed2e40cc4d77bb917e8b20e2219ce4f39080a5b0c",
     "src/routes/api/public/client-scripts.ts": "sha256:afc961a9a43e7a49a1a418916f53c4addc2a7326878ce530122c8121f71ee7ed",
     "src/routes/api/public/client-settings.ts": "sha256:944b49397d71f0bad39f0b6b88e198475f1c4c5d62fe76caaf3e22cb37089d46",
     "src/routes/api/public/client-thumb.ts": "sha256:cb6988b5a2a3aac470741303633ad04bf61c8424af317c5667f388299da3e314",

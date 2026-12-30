@@ -150,6 +150,19 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="share-card"
+                        options={{
+                          headerShown: true,
+                          title: "Deel als kaart",
+                          headerBackTitle: "Resultaten",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="planning"
                         options={{
                           headerShown: true,

@@ -11,3 +11,13 @@ export function fmtDay(iso: string): string {
   const months = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
   return `${d.getDate()} ${months[d.getMonth()] ?? ""}`;
 }
+
+/** Whole numbers up to 9.999, then 12,3K and 1,2 mln, as on the website. */
+export function fmtCount(n: number | null): string {
+  if (n == null) return "–";
+  const abs = Math.abs(n);
+  const one = (v: number) => String(Math.round(v * 10) / 10).replace(".", ",");
+  if (abs >= 1_000_000) return `${one(n / 1_000_000)} mln`;
+  if (abs >= 10_000) return `${one(n / 1000)}K`;
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
