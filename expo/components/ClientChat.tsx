@@ -104,6 +104,25 @@ function Attachment({
   );
 }
 
+/** Who at HIBE wrote this reply: photo or initial, and the first name. */
+function Sender({ name, avatar }: { name: string; avatar: string | null }) {
+  const colors = useThemeColors();
+  const photo = useCover(avatar);
+  return (
+    <View accessible accessibilityLabel={name ? `${name} van HIBE` : "HIBE"} className="flex-row items-center gap-stack">
+      {photo ? (
+        <Image source={photo} contentFit="cover" style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.muted }} />
+      ) : (
+        <View className="h-[24px] w-[24px] items-center justify-center rounded-full bg-muted">
+          <Text className="font-strong text-[12px] leading-[16px]">{(name || "H").charAt(0).toLocaleUpperCase("nl-NL")}</Text>
+        </View>
+      )}
+      <Text className="font-strong text-[14px]">{name || "HIBE"}</Text>
+      {name ? <Text variant="caption">HIBE</Text> : null}
+    </View>
+  );
+}
+
 function Bubble({ row, onRetry }: { row: Row; onRetry: (draft: Draft) => void }) {
   const fromHibe = row.kind === "sent" && row.message.fromHibe;
   const text = row.kind === "sent" ? row.message.text : row.draft.text;
@@ -114,12 +133,13 @@ function Bubble({ row, onRetry }: { row: Row; onRetry: (draft: Draft) => void })
       ? row.draft.failed
         ? "Niet verstuurd. Tik om opnieuw te proberen."
         : "Versturen…"
-      : [fromHibe ? row.message.senderName || "HIBE" : row.message.mine ? "" : row.message.senderName, stamp(row.message.createdAt)]
+      : [fromHibe || row.message.mine ? "" : row.message.senderName, stamp(row.message.createdAt)]
           .filter(Boolean)
           .join(" ");
   const failed = row.kind === "draft" && row.draft.failed;
   const bubble = (
     <View className={cn("max-w-[82%] gap-inline", fromHibe ? "self-start" : "self-end")}>
+      {row.kind === "sent" && row.message.fromHibe ? <Sender name={row.message.senderName} avatar={row.message.senderAvatar ?? null} /> : null}
       <View className={cn("gap-stack rounded-card px-inset py-item", fromHibe ? "bg-card" : "bg-primary")}>
         {sentFile ? (
           <Attachment name={sentFile.name} size={sentFile.size} image={sentFile.image} remote={sentFile.url} light={!fromHibe} />

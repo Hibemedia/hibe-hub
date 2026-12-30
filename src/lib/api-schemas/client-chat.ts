@@ -6,6 +6,8 @@ export const ClientChatMessage = z.object({
   fromHibe: z.boolean(),
   // First name of the HIBE colleague or the client's own user; empty when unknown.
   senderName: z.string(),
+  // Profile photo of the HIBE colleague who wrote it, through our own API; absent for the client's own messages.
+  senderAvatar: z.string().nullable().optional(),
   mine: z.boolean(),
   text: z.string(),
   // One photo or file; `url` is a path on our own API that only answers the signed-in owner. `image`: shown in the conversation itself.
@@ -62,11 +64,12 @@ export interface ChatRow {
 
 const firstName = (name: string | undefined) => name?.trim().split(/\s+/)[0] ?? "";
 
-export function toChatMessage(row: ChatRow, userId: string, names: Map<string, string>): ClientChatMessageValue {
+export function toChatMessage(row: ChatRow, userId: string, names: Map<string, string>, avatars: Map<string, string | null> = new Map()): ClientChatMessageValue {
   return {
     id: row.id,
     fromHibe: row.from_hibe,
     senderName: firstName(names.get(row.sender_id)),
+    senderAvatar: row.from_hibe ? avatarUrl(avatars.get(row.sender_id)) : null,
     mine: row.sender_id === userId,
     text: row.body,
     attachment: row.attachment_path

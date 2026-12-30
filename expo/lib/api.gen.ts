@@ -136,6 +136,7 @@ export interface GetClientChatOutput {
     id: string;
     fromHibe: boolean;
     senderName: string;
+    senderAvatar?: string | null;
     mine: boolean;
     text: string;
     attachment?: {
@@ -566,6 +567,7 @@ export interface SendClientChatMessageOutput {
   id: string;
   fromHibe: boolean;
   senderName: string;
+  senderAvatar?: string | null;
   mine: boolean;
   text: string;
   attachment?: {

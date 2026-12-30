@@ -55,3 +55,15 @@ describe("chat attachments", () => {
     expect(chatPreview({ body: "Hoi", attachment_path: "x/y/z.pdf", attachment_name: "Offerte.pdf" })).toBe("Hoi");
   });
 });
+
+describe("wie van HIBE reageert", () => {
+  const row = { id: "00000000-0000-4000-8000-000000000009", sender_id: "a", body: "Hoi", created_at: "2026-12-01T10:00:00+00:00" };
+  it("gives a HIBE reply the colleague's first name and photo", () => {
+    const m = toChatMessage({ ...row, from_hibe: true }, "b", new Map([["a", "Bram Dieperink"]]), new Map([["a", "storage:avatars/a/foto.png"]]));
+    expect(m.senderName).toBe("Bram");
+    expect(m.senderAvatar).toBe("/api/public/client-thumb?b=avatar&p=a%2Ffoto.png");
+  });
+  it("never adds a photo to the client's own message", () => {
+    expect(toChatMessage({ ...row, from_hibe: false }, "a", new Map(), new Map([["a", "storage:avatars/a/foto.png"]])).senderAvatar).toBeNull();
+  });
+});

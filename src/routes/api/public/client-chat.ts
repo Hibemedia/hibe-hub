@@ -32,12 +32,13 @@ export const Route = createFileRoute("/api/public/client-chat")({
           const team = await supabase.rpc("client_chat_team");
           if (team.error) console.error("client_chat_team failed", team.error);
           const names = new Map((people.data ?? []).map((p) => [p.id, p.name]));
+          const avatars = new Map((people.data ?? []).map((p) => [p.id, p.avatar_url]));
           if (unread > 0 || !read.data) {
             const mark = await supabase.from("client_chat_reads").upsert({ client_id: clientId, side: "client", last_read_at: new Date().toISOString() });
             if (mark.error) throw mark.error;
           }
           return {
-            messages: (rows.data ?? []).reverse().map((r) => toChatMessage(r, userId, names)),
+            messages: (rows.data ?? []).reverse().map((r) => toChatMessage(r, userId, names, avatars)),
             unread,
             team: (team.data ?? []).filter((p) => p.name).map((p) => ({ name: p.name, avatar: avatarUrl(p.avatar_url) })),
           };
