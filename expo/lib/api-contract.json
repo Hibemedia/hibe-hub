@@ -2760,6 +2760,145 @@
                 "type": "null"
               }
             ]
+          },
+          "socials": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "done": {
+                    "type": "number"
+                  },
+                  "planned": {
+                    "type": "number"
+                  },
+                  "posts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "clientId": {
+                          "type": "string"
+                        },
+                        "client": {
+                          "type": "string"
+                        },
+                        "logo": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "date": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "title": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "statusLabel": {
+                          "type": "string"
+                        },
+                        "linked": {
+                          "type": "boolean"
+                        },
+                        "linkedDetail": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "clientId",
+                        "client",
+                        "logo",
+                        "date",
+                        "title",
+                        "status",
+                        "statusLabel",
+                        "linked",
+                        "linkedDetail"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "done",
+                  "planned",
+                  "posts"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextMoment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "client": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "day": {
+                    "type": "string"
+                  },
+                  "time": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "client",
+                  "date",
+                  "day",
+                  "time",
+                  "location",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2829,6 +2968,188 @@
           "clients",
           "people",
           "canAssignTasks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTeamPerformance",
+      "method": "GET",
+      "path": "/api/public/team-performance",
+      "file": "src/routes/api/public/team-performance.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d"
+            ]
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "views": {
+            "type": "number"
+          },
+          "previousViews": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "change": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "views": {
+                  "type": "number"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "client",
+                "views",
+                "cover",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rising": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clientId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "views": {
+                  "type": "number"
+                },
+                "change": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "clientId",
+                "client",
+                "logo",
+                "views",
+                "change"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "falling": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clientId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "views": {
+                  "type": "number"
+                },
+                "change": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "clientId",
+                "client",
+                "logo",
+                "views",
+                "change"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "allowed",
+          "from",
+          "to",
+          "views",
+          "previousViews",
+          "change",
+          "videos",
+          "rising",
+          "falling"
         ],
         "additionalProperties": false
       }
@@ -3100,6 +3421,234 @@
       }
     },
     {
+      "name": "getTeamSocials",
+      "method": "GET",
+      "path": "/api/public/team-socials",
+      "file": "src/routes/api/public/team-socials.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "weekStart": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "previousWeek": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "nextWeek": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "weekLabel": {
+            "type": "string"
+          },
+          "done": {
+            "type": "number"
+          },
+          "planned": {
+            "type": "number"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "weekday": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "number"
+                },
+                "open": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "date",
+                "weekday",
+                "day",
+                "open"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clientId": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "linked": {
+                  "type": "boolean"
+                },
+                "linkedDetail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "clientId",
+                "client",
+                "logo",
+                "date",
+                "title",
+                "status",
+                "statusLabel",
+                "linked",
+                "linkedDetail"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clientId": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "done": {
+                  "type": "number"
+                },
+                "target": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "statusLabel": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "status",
+                      "statusLabel"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "clientId",
+                "client",
+                "logo",
+                "done",
+                "target",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "today",
+          "weekStart",
+          "previousWeek",
+          "nextWeek",
+          "weekLabel",
+          "done",
+          "planned",
+          "days",
+          "posts",
+          "deliveries",
+          "statuses"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getTeamVideo",
       "method": "GET",
       "path": "/api/public/team-videos/$id",
@@ -3243,6 +3792,55 @@
           "comments",
           "approve",
           "commentMoves"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "linkTeamSocialPost",
+      "method": "POST",
+      "path": "/api/public/team-socials/link",
+      "file": "src/routes/api/public/team-socials.link.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "videoId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "editId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "clientId",
+          "date"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -4240,6 +4838,112 @@
       }
     },
     {
+      "name": "listTeamSocialPickable",
+      "method": "GET",
+      "path": "/api/public/team-socials/link",
+      "file": "src/routes/api/public/team-socials.link.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "all": {
+            "type": "boolean"
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "clientId",
+          "date"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "client",
+                "status",
+                "statusLabel"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "statusLabel": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "client",
+                "statusLabel"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "videos",
+          "edits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listTeamVideos",
       "method": "GET",
       "path": "/api/public/team-videos",
@@ -5073,6 +5777,68 @@
       }
     },
     {
+      "name": "setTeamSocialPost",
+      "method": "PATCH",
+      "path": "/api/public/team-socials",
+      "file": "src/routes/api/public/team-socials.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "to_post",
+              "internal_check",
+              "client_check",
+              "in_progress",
+              "to_schedule",
+              "scheduled"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "clientId",
+          "date"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setTeamTaskDone",
       "method": "PATCH",
       "path": "/api/public/team-tasks/$id",
@@ -5187,6 +5953,45 @@
           "versionId",
           "partSize",
           "urls"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "unlinkTeamSocialPost",
+      "method": "DELETE",
+      "path": "/api/public/team-socials/link",
+      "file": "src/routes/api/public/team-socials.link.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "clientId",
+          "date"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -5646,9 +6451,10 @@
     "src/lib/api-schemas/client-results.ts": "sha256:4983a5b059c0d9cad3a0fae506698f492264dd2f828f4e85666a4d73d95f9453",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/api-schemas/team-notifications.ts": "sha256:b6370fdc717283417fc25ff67e6274757a47ceba3e98a42c0c975d3c3946a806",
+    "src/lib/api-schemas/team-socials.ts": "sha256:928f529cf24a78662129e5fdcb76d7e495f0094b55da55b888d08f9ae3dae158",
     "src/lib/api-schemas/team-video.ts": "sha256:6a9d22d05217a234050fb1d4aa2f3fe16f81672cf2e12757787a4b8c289f3727",
-    "src/lib/api-schemas/team-work.ts": "sha256:a9138c99adf3cbe6ca43ed3a038f6e6562c199314ee62e81edb1a079464b1599",
-    "src/lib/api-schemas/team.ts": "sha256:fe3b30f49d968c17c593d50237d660dc3cfef86c6879537549443c697afe201d",
+    "src/lib/api-schemas/team-work.ts": "sha256:6ff433e165c3d7e628ff287a43f49c4589b76e2243c0fa2889e23f0e84b4e839",
+    "src/lib/api-schemas/team.ts": "sha256:1268a3df2a1bd789d2f082bdddafa8201058c860b89c18f45e40f802e3ad115b",
     "src/lib/chat.ts": "sha256:5b7306af48bd983776989e42ebbdc83b91f0aea636b33e883431f22df881e795",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-chat.server.ts": "sha256:d5cbf5a96857a39b251c27f1e4ad2a79d415513c677ebbe0cebcecf3ae184ef6",
@@ -5657,6 +6463,7 @@
     "src/lib/clientChat.ts": "sha256:702a085de5b8a2539d6225ad36ac2cc5922be3017bc5ac19bd7579b2d8b0e0fd",
     "src/lib/contactRequests.ts": "sha256:824254fcc630c69b59ae984f75926223cb943444a6e0e4110000fb2d840f85bf",
     "src/lib/content-moment-list.ts": "sha256:2d3b873c2aed0db8a0392ded2fd02764d94c911b11f888ab1882fc8c6ff075ef",
+    "src/lib/dashboard-view.ts": "sha256:dcae12b15742921b432a18fc7b7276f47117418ea0b09b22209173460b9f4b93",
     "src/lib/edits.ts": "sha256:5b06f338483945b5225f1ba513108627163351e4219a91a96c5dac59b678294d",
     "src/lib/medal-celebrations.ts": "sha256:8e3ee26ba4009be410e416c190e09d46faadcbd03a44b7656d64962db3a31d8d",
     "src/lib/medals.ts": "sha256:634651c95f011918fb897c6d102699c88a72960fbe99fbaea001839532106506",
@@ -5669,6 +6476,7 @@
     "src/lib/tasks.ts": "sha256:b237af33b8123a1ad65a429b9f556e0377d9b035650639379321eae06079fb7d",
     "src/lib/team-edits.server.ts": "sha256:64e103bcfae0296e426660690f1b916a565cd1f225ba4ca2800220316ffc67d8",
     "src/lib/team-push.server.ts": "sha256:720ef0356b078a7fc2464ae59e3399a98753039142fee93885b232a01085cba8",
+    "src/lib/team-socials.server.ts": "sha256:ef05c475a3207169f58951c6bd4c3d2d77a91454ce6528931b7046141e78857f",
     "src/lib/team-video.server.ts": "sha256:f5cd31c59733ea6dd3f99749784f9be51907ac654ad8ab62f198e57407f51f70",
     "src/lib/team.server.ts": "sha256:858bbbc7cd85c8d41d4f38d5bca5378a6e49abc6e052b0c5fe37457e559476b7",
     "src/lib/teamPush.ts": "sha256:7763873315d9d549815996ca179ebed15b83dbe314f20da741116b558400a761",
@@ -5711,14 +6519,15 @@
     "src/routes/api/public/team-chat.ts": "sha256:d5209586233f90bea3f3510acaca392537bfc7af10642e0727da8952c28d173c",
     "src/routes/api/public/team-clients.$id.ts": "sha256:978980e6db7008bf068513784514e04c3464d9df9cad45ab067103cd4b1870cc",
     "src/routes/api/public/team-clients.ts": "sha256:119586153d00a70f4bddc1aa1b2a17c15526f993c5ec655a5d39f0928514cae4",
-    "src/routes/api/public/team-day.ts": "sha256:9352e29c33b1491019e3973ec741ffdcf222e949905900c0b14f55ba5c2a6b03",
+    "src/routes/api/public/team-day.ts": "sha256:d77c9d4c8998e1d91fcde6e215a897b6761750545c7b4d1cfcceb0bcd6d5baf0",
     "src/routes/api/public/team-edits.$id.ts": "sha256:0153cd6f0226ea4ca8836e0c02ed7eb1e0be27f3de11e021f561d2cf6ff09611",
     "src/routes/api/public/team-edits.ts": "sha256:bd9d2f455fa302a81564d314d62df65d9cf52b2d2df641798b81e8b12bc3ba6a",
     "src/routes/api/public/team-events.ts": "sha256:868253e92b34e4748ece7710fffcb89605ec6b66e265afea0e6c4e860f3e9164",
     "src/routes/api/public/team-lookups.ts": "sha256:50d10b0b6d1c6b3c20641d2305b2e3b0d9acc9ec2fb660c83b6145fd6f011104",
-    "src/routes/api/public/team-moments.ts": "sha256:d8fdb26a7053e5490e0bf42d42708e7179deba6c5c820b6823fbfb9979fa9e5a",
+    "src/routes/api/public/team-moments.ts": "sha256:bd1ae9cc6e97d24b736eea8ead0825b7d64ee48c4e980af71c82b770e586961a",
     "src/routes/api/public/team-notifications.read.ts": "sha256:7d22d8f8d8dc1b50d67eeb20633560865c11aceb4edcbc198963371d13b4f4c0",
     "src/routes/api/public/team-notifications.ts": "sha256:49ddb5f5820a85defebaa0e0dc5bf6333837afc862adc20f788a971955de80e8",
+    "src/routes/api/public/team-performance.ts": "sha256:6417f6548f2668d29accde5f5623d0dcfd4aaa08e10c800ecc85f38c31ca5933",
     "src/routes/api/public/team-push-settings.ts": "sha256:5b037d27c09dc542b9d9587c58aee72f228a120b1edcfda252d718d3c96f6947",
     "src/routes/api/public/team-requests.ts": "sha256:11f39a99cb504eb2dabc3d80a5a63444dce14117b7171080fa0e27193eb94cb6",
     "src/routes/api/public/team-room-file.ts": "sha256:bf862678ed9688df862ced0cb7642530cbf1d3597bb5723b4eb689b0cbc15df3",
@@ -5727,6 +6536,8 @@
     "src/routes/api/public/team-scripts.$id.ts": "sha256:69a249ba544ce7b84825b6fdd35d2dda5bdb57bc88745e349049ff008d79cb60",
     "src/routes/api/public/team-scripts.ts": "sha256:79fa05c13c97b7a8944d8d53e5898b8fcd7e2473f9515c6f45a07b67fc6279c8",
     "src/routes/api/public/team-search.ts": "sha256:3de82edbf46601729c1b58f700c603d23e95ac6914c1d6121b45220347a4bdbf",
+    "src/routes/api/public/team-socials.link.ts": "sha256:405e8715b2f4d4ee9cd22b89fabe98c5d7c65f7a637deb5803d714bb10f69c2c",
+    "src/routes/api/public/team-socials.ts": "sha256:0ee30ebd4a2e98dbd9d33e6b8b5ec8fb41467758b50ecec596509e32e06ed8a6",
     "src/routes/api/public/team-tasks.$id.ts": "sha256:13254546172d1189d3e16c03ec73579cc867285a1cecfa8f828d4966312ef65b",
     "src/routes/api/public/team-tasks.ts": "sha256:614c70902531f891708b34ef661c5fcb244b801fa28a555f608f55ed367809d5",
     "src/routes/api/public/team-upload.finish.ts": "sha256:cea999370e6b4cfc18279d4c75bc76ad4c9bc0beb4e1bacd17386595b99fce60",

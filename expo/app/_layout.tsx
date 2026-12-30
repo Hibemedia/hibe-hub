@@ -215,6 +215,32 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="team-socials"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-social-post"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="team-clients"
                         options={{
                           headerShown: true,
@@ -323,7 +349,7 @@ export default function RootLayout() {
                         options={{
                           headerShown: true,
                           title: "",
-                          headerBackTitle: "Mijn dag",
+                          headerBackTitle: "Home",
                           headerShadowVisible: false,
                           headerStyle:
                             Platform.OS === "web"

@@ -662,6 +662,31 @@ export interface GetTeamDayOutput {
         status: string;
       }[]
     | null;
+  socials?: {
+    done: number;
+    planned: number;
+    posts: {
+      clientId: string;
+      client: string;
+      logo: string | null;
+      date: string;
+      title: string | null;
+      status: string;
+      statusLabel: string;
+      linked: boolean;
+      linkedDetail: string | null;
+    }[];
+  } | null;
+  nextMoment?: {
+    id: string;
+    title: string;
+    client: string;
+    date: string | null;
+    day: string;
+    time: string | null;
+    location: string | null;
+    status: string;
+  } | null;
 }
 export function getTeamDay(): Promise<GetTeamDayOutput> {
   return api.get<GetTeamDayOutput>(`/api/public/team-day`);
@@ -680,6 +705,43 @@ export interface GetTeamLookupsOutput {
 }
 export function getTeamLookups(): Promise<GetTeamLookupsOutput> {
   return api.get<GetTeamLookupsOutput>(`/api/public/team-lookups`);
+}
+
+export interface GetTeamPerformanceInput {
+  period?: "7d" | "30d" | "90d";
+}
+export interface GetTeamPerformanceOutput {
+  allowed: boolean;
+  from: string | null;
+  to: string | null;
+  views: number;
+  previousViews: number | null;
+  change: number | null;
+  videos: {
+    id: string;
+    title: string;
+    client: string;
+    views: number;
+    cover: string | null;
+    url: string | null;
+  }[];
+  rising: {
+    clientId: string;
+    client: string;
+    logo: string | null;
+    views: number;
+    change: number;
+  }[];
+  falling: {
+    clientId: string;
+    client: string;
+    logo: string | null;
+    views: number;
+    change: number;
+  }[];
+}
+export function getTeamPerformance(input: GetTeamPerformanceInput = {}): Promise<GetTeamPerformanceOutput> {
+  return api.get<GetTeamPerformanceOutput>(`/api/public/team-performance` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetTeamPushSettingsOutput {
@@ -748,6 +810,56 @@ export function getTeamScript(input: GetTeamScriptInput): Promise<GetTeamScriptO
   return api.get<GetTeamScriptOutput>(`/api/public/team-scripts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetTeamSocialsInput {
+  day?: string;
+}
+export interface GetTeamSocialsOutput {
+  today: string;
+  weekStart: string;
+  previousWeek: string;
+  nextWeek: string;
+  weekLabel: string;
+  done: number;
+  planned: number;
+  days: {
+    date: string;
+    weekday: string;
+    day: number;
+    open: number;
+  }[];
+  posts: {
+    clientId: string;
+    client: string;
+    logo: string | null;
+    date: string;
+    title: string | null;
+    status: string;
+    statusLabel: string;
+    linked: boolean;
+    linkedDetail: string | null;
+  }[];
+  deliveries: {
+    clientId: string;
+    client: string;
+    logo: string | null;
+    done: number;
+    target: number;
+    items: {
+      id: string;
+      title: string;
+      status: string;
+      statusLabel: string;
+    }[];
+  }[];
+  statuses: {
+    key: string;
+    label: string;
+  }[];
+}
+export function getTeamSocials(input: GetTeamSocialsInput = {}): Promise<GetTeamSocialsOutput> {
+  return api.get<GetTeamSocialsOutput>(`/api/public/team-socials` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetTeamVideoInput {
   id: string;
 }
@@ -780,6 +892,19 @@ export interface GetTeamVideoOutput {
 export function getTeamVideo(input: GetTeamVideoInput): Promise<GetTeamVideoOutput> {
   const { id, ...rest } = input;
   return api.get<GetTeamVideoOutput>(`/api/public/team-videos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface LinkTeamSocialPostInput {
+  clientId: string;
+  date: string;
+  videoId?: string;
+  editId?: string;
+}
+export interface LinkTeamSocialPostOutput {
+  ok: boolean;
+}
+export function linkTeamSocialPost(input: LinkTeamSocialPostInput): Promise<LinkTeamSocialPostOutput> {
+  return api.post<LinkTeamSocialPostOutput>(`/api/public/team-socials/link`, input);
 }
 
 export interface ListClientMilestonesOutput {
@@ -1007,6 +1132,31 @@ export function listTeamScripts(): Promise<ListTeamScriptsOutput> {
   return api.get<ListTeamScriptsOutput>(`/api/public/team-scripts`);
 }
 
+export interface ListTeamSocialPickableInput {
+  clientId: string;
+  date: string;
+  all?: boolean;
+  q?: string;
+}
+export interface ListTeamSocialPickableOutput {
+  videos: {
+    id: string;
+    title: string;
+    client: string;
+    status: string;
+    statusLabel: string;
+  }[];
+  edits: {
+    id: string;
+    title: string;
+    client: string;
+    statusLabel: string;
+  }[];
+}
+export function listTeamSocialPickable(input: ListTeamSocialPickableInput): Promise<ListTeamSocialPickableOutput> {
+  return api.get<ListTeamSocialPickableOutput>(`/api/public/team-socials/link` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListTeamVideosOutput {
   steps: {
     key: string;
@@ -1199,6 +1349,19 @@ export function sendTeamRoomMessage(input: SendTeamRoomMessageInput): Promise<Se
   return api.post<SendTeamRoomMessageOutput>(`/api/public/team-rooms/${encodeURIComponent(String(roomId))}`, rest);
 }
 
+export interface SetTeamSocialPostInput {
+  clientId: string;
+  date: string;
+  status?: "none" | "to_post" | "internal_check" | "client_check" | "in_progress" | "to_schedule" | "scheduled";
+  title?: string | null;
+}
+export interface SetTeamSocialPostOutput {
+  ok: boolean;
+}
+export function setTeamSocialPost(input: SetTeamSocialPostInput): Promise<SetTeamSocialPostOutput> {
+  return api.patch<SetTeamSocialPostOutput>(`/api/public/team-socials`, input);
+}
+
 export interface SetTeamTaskDoneInput {
   id: string;
   done: boolean;
@@ -1227,6 +1390,17 @@ export interface StartTeamUploadOutput {
 }
 export function startTeamUpload(input: StartTeamUploadInput): Promise<StartTeamUploadOutput> {
   return api.post<StartTeamUploadOutput>(`/api/public/team-upload`, input);
+}
+
+export interface UnlinkTeamSocialPostInput {
+  clientId: string;
+  date: string;
+}
+export interface UnlinkTeamSocialPostOutput {
+  ok: boolean;
+}
+export function unlinkTeamSocialPost(input: UnlinkTeamSocialPostInput): Promise<UnlinkTeamSocialPostOutput> {
+  return api.delete<UnlinkTeamSocialPostOutput>(`/api/public/team-socials/link` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface UnregisterPushDeviceInput {

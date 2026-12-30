@@ -3,23 +3,11 @@ import { z } from "zod/v4";
 
 import { apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { shootRow } from "@/lib/agenda";
-import { amsterdamDay, dayLabel, shortTime } from "@/lib/api-schemas/team";
+import { amsterdamDay, teamMoment } from "@/lib/api-schemas/team";
 import { Clock, Day, TeamMomentRow } from "@/lib/api-schemas/team-work";
-import { momentStatus } from "@/lib/content-moment-list";
 import { clientNames, requireTeam } from "@/lib/team.server";
 
-const LABEL: Record<string, string> = { bevestigd: "Bevestigd", aangevraagd: "In optie", geannuleerd: "Geannuleerd", afgerond: "Afgerond" };
-type Row = { id: string; title: string; client_id: string; date: string | null; start_time: string | null; location: string | null; status: string };
-const shape = (m: Row, names: Map<string, string>, today: string) => ({
-  id: m.id,
-  title: m.title,
-  client: names.get(m.client_id) ?? "Klant",
-  date: m.date,
-  day: m.date ? dayLabel(m.date) : "Datum volgt",
-  time: shortTime(m.start_time),
-  location: m.location?.trim() || null,
-  status: LABEL[momentStatus(m, today)] ?? "In optie",
-});
+const shape = teamMoment;
 const COLUMNS = "id, title, client_id, date, start_time, location, status";
 
 // Content moments on the phone: what is coming up, and adding one like the Agenda on the website does.

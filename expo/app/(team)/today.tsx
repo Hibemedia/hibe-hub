@@ -1,13 +1,18 @@
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 
-import { LoadState, ScreenList, Tag, useLoad } from "@/components/ClientScreen";
-import { Input } from "@/components/ui/Input";
+import { ListRow, LoadState, ScreenList, Tag, useLoad } from "@/components/ClientScreen";
+import { Segmented } from "@/components/Segmented";
+import { SocialStatusTag, WeekProgress } from "@/components/SocialStatus";
+import { useCover } from "@/components/VideoStill";
+import { ClientLogo } from "@/app/team-clients";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { createTeamTask, getTeamDay, listTeamNotifications, setTeamTaskDone, type GetTeamDayOutput } from "@/lib/api.gen";
+import { getTeamDay, getTeamPerformance, listTeamNotifications, setTeamTaskDone, type GetTeamDayOutput, type GetTeamPerformanceOutput } from "@/lib/api.gen";
+import { fmtCount, fmtDay } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { useMe } from "@/lib/me";
 import { useNotificationPermission } from "@/lib/os/notifications";
@@ -17,12 +22,34 @@ import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 type Day = GetTeamDayOutput;
-type ToPost = NonNullable<Day["toPost"]>[number];
+type Social = NonNullable<Day["socials"]>;
+type Moment = NonNullable<Day["nextMoment"]>;
+type Perf = GetTeamPerformanceOutput;
+type Period = "7d" | "30d" | "90d";
 type Row =
-  | { kind: "post"; item: ToPost }
-  | { kind: "agenda"; item: Day["agenda"][number] }
+  | { kind: "progress"; item: { id: string; done: number; planned: number } }
+  | { kind: "post"; item: Social["posts"][number] & { id: string } }
   | { kind: "task"; item: Day["tasks"][number] }
-  | { kind: "edit"; item: Day["edits"][number] };
+  | { kind: "edit"; item: Day["edits"][number] }
+  | { kind: "moment"; item: Moment }
+  | { kind: "video"; item: Perf["videos"][number] & { rank: number } }
+  | { kind: "mover"; item: Perf["rising"][number] & { id: string } };
+
+const PERIODS: { value: Period; label: string; days: string }[] = [
+  { value: "7d", label: "7 dagen", days: "7 dagen" },
+  { value: "30d", label: "30 dagen", days: "30 dagen" },
+  { value: "90d", label: "90 dagen", days: "90 dagen" },
+];
+/** "+12,3%" or "-4%": one decimal below ten percent, whole numbers above. */
+const pct = (n: number) => `${n > 0 ? "+" : ""}${(Math.abs(n) < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toString().replace(".", ",")}%`;
+
+function Cover({ uri }: { uri: string | null }) {
+  const colors = useThemeColors();
+  const source = useCover(uri);
+  // An outside address is shown as it is; our own covers come through useCover with the sign-in.
+  const image = source ?? (uri && !uri.startsWith("/") ? { uri } : null);
+  return <Image source={image} contentFit="cover" accessibilityIgnoresInvertColors style={{ width: 44, height: 56, borderRadius: 8, backgroundColor: colors.muted }} />;
+}
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase("nl-NL") + s.slice(1);
 
@@ -31,8 +58,14 @@ export default function TodayScreen() {
   const toast = useToast();
   const { load: who } = useMe();
   const { load, data, setData, retry, refresh, refreshing } = useLoad(() => getTeamDay(), "Je dag kon niet worden opgehaald.");
-  const [title, setTitle] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [view, setView] = useState<"today" | "performance">("today");
+  const [period, setPeriod] = useState<Period>("30d");
+  const perf = useLoad(() => (view === "performance" ? getTeamPerformance({ period }) : Promise.resolve(null)), "De prestaties konden niet worden opgehaald.");
+  const reloadPerf = perf.retry;
+  useEffect(() => {
+    if (view === "performance") reloadPerf();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, period]);
   const router = useRouter();
   // The bell: read again each time this screen comes forward, so it matches the website.
   const bell = useLoad(() => listTeamNotifications(), "");
@@ -57,21 +90,6 @@ export default function TodayScreen() {
     }
   };
 
-  const add = async () => {
-    const text = title.trim();
-    if (!text || adding || !data) return;
-    setAdding(true);
-    try {
-      const task = await createTeamTask({ title: text, today: true });
-      setData({ ...data, tasks: [task, ...data.tasks] });
-      setTitle("");
-    } catch {
-      toast.show({ message: "De taak kon niet worden toegevoegd. Probeer het opnieuw.", symbol: "exclamationmark.triangle" });
-    } finally {
-      setAdding(false);
-    }
-  };
-
   const open = data?.tasks.filter((t) => !t.done) ?? [];
   const done = data?.tasks.filter((t) => t.done) ?? [];
   const name = who.state === "ready" ? cap(who.me.firstName) : "";
@@ -88,39 +106,72 @@ export default function TodayScreen() {
   const headerButton = "h-[44px] w-[44px] items-center justify-center rounded-control border-hairline border-border bg-card active:bg-secondary";
 
   const render = (row: Row) => {
+    if (row.kind === "progress") {
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Socials-checklist openen. ${row.item.done} van ${row.item.planned} ingepland deze week`}
+          onPress={() => router.push("/team-socials")}
+          className="min-h-[56px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
+        >
+          <View className="flex-1">
+            <WeekProgress done={row.item.done} planned={row.item.planned} />
+          </View>
+          <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} />
+        </Pressable>
+      );
+    }
     if (row.kind === "post") {
       const p = row.item;
       return (
-        <View className="min-h-[56px] flex-row items-center gap-item px-margin py-stack">
-          <View className="flex-1">
-            <Text className="font-strong" numberOfLines={2}>
-              {p.client}
-            </Text>
-            {p.title ? (
-              <Text variant="caption" numberOfLines={2}>
-                {p.title}
-              </Text>
-            ) : null}
-          </View>
-          <Tag>{p.status}</Tag>
-        </View>
+        <ListRow
+          title={p.client}
+          caption={p.title ?? undefined}
+          label={`${p.client}${p.title ? `, ${p.title}` : ""}, ${p.statusLabel}`}
+          leading={<ClientLogo logo={p.logo} name={p.client} size={36} />}
+          trailing={<SocialStatusTag status={p.status} label={p.statusLabel} />}
+          onPress={() => router.push({ pathname: "/team-social-post", params: { clientId: p.clientId, date: p.date } })}
+        />
       );
     }
-    if (row.kind === "agenda") {
-      const a = row.item;
+    if (row.kind === "moment") {
+      const m = row.item;
       return (
-        <View className="min-h-[56px] flex-row items-center gap-item px-margin py-stack">
-          <Text className="w-[52px] font-strong" style={{ fontVariant: ["tabular-nums"] }}>
-            {a.time ?? "Dag"}
-          </Text>
-          <View className="flex-1">
-            <Text className="font-strong" numberOfLines={2}>
-              {a.title}
-            </Text>
-            {a.detail ? <Text variant="caption">{a.detail}</Text> : null}
-          </View>
-          <Tag tone={a.kind === "Draaidag" ? "accent" : "muted"}>{a.kind}</Tag>
-        </View>
+        <ListRow
+          title={m.title}
+          caption={[m.client, [m.day, m.time].filter(Boolean).join(" om "), m.location].filter(Boolean).join(" · ")}
+          lines={3}
+          trailing={<Tag>{m.status}</Tag>}
+          onPress={() => router.push("/team-moments")}
+        />
+      );
+    }
+    if (row.kind === "video") {
+      const v = row.item;
+      const url = v.url;
+      return (
+        <ListRow
+          title={v.title}
+          caption={v.client}
+          label={`${v.rank}. ${v.title}, ${v.client}, ${fmtCount(v.views)} weergaven`}
+          leading={<Cover uri={v.cover} />}
+          value={fmtCount(v.views)}
+          {...(url ? { onPress: () => void Linking.openURL(url) } : {})}
+        />
+      );
+    }
+    if (row.kind === "mover") {
+      const m = row.item;
+      return (
+        <ListRow
+          title={m.client}
+          caption={`${fmtCount(m.views)} weergaven`}
+          label={`${m.client}, ${pct(m.change)}, ${fmtCount(m.views)} weergaven`}
+          lines={1}
+          leading={<ClientLogo logo={m.logo} name={m.client} size={36} />}
+          value={pct(m.change)}
+          onPress={() => router.push({ pathname: "/team-client/[id]", params: { id: m.clientId } })}
+        />
       );
     }
     if (row.kind === "edit") {
@@ -169,12 +220,35 @@ export default function TodayScreen() {
     );
   };
 
+  const today = view === "today";
+  const p = perf.data;
+  const socials = data?.socials;
+  const tasks = [...open, ...done];
+  // Only what holds something is shown; the checklist line stays as the way into the checklist.
+  const todaySections = data
+    ? [
+        ...(socials
+          ? [{ key: "socials", title: "Socials vandaag", data: [{ kind: "progress", item: { id: "week", done: socials.done, planned: socials.planned } } as Row, ...socials.posts.map((item): Row => ({ kind: "post", item: { ...item, id: `${item.clientId}:${item.date}` } }))] }]
+          : []),
+        ...(tasks.length ? [{ key: "tasks", title: "Mijn taken", data: tasks.map((item): Row => ({ kind: "task", item })) }] : []),
+        ...(data.edits.length ? [{ key: "edits", title: "Mijn edits", data: data.edits.map((item): Row => ({ kind: "edit", item })) }] : []),
+        ...(data.nextMoment ? [{ key: "moment", title: "Eerstvolgend contentmoment", data: [{ kind: "moment", item: data.nextMoment } as Row] }] : []),
+      ]
+    : [];
+  const perfSections =
+    p?.allowed
+      ? [
+          ...(p.videos.length ? [{ key: "videos", title: "Best bekeken video's", data: p.videos.map((item, i): Row => ({ kind: "video", item: { ...item, rank: i + 1 } })) }] : []),
+          ...(p.rising.length ? [{ key: "rising", title: "Stijgers", data: p.rising.map((item): Row => ({ kind: "mover", item: { ...item, id: `up:${item.clientId}` } })) }] : []),
+          ...(p.falling.length ? [{ key: "falling", title: "Dalers", data: p.falling.map((item): Row => ({ kind: "mover", item: { ...item, id: `down:${item.clientId}` } })) }] : []),
+        ]
+      : [];
+  const days = PERIODS.find((x) => x.value === period)!.days;
+
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScreenList<Row>
         tab
-        keyboard
-        title={name ? `Hoi ${name}` : "Mijn dag"}
+        title={name ? `Hoi ${name}` : "Home"}
         titleAction={
           <View className="flex-row gap-stack">
             <Pressable accessibilityRole="button" accessibilityLabel="Zoeken" onPress={() => router.push("/team-search")} className={headerButton}>
@@ -200,18 +274,29 @@ export default function TodayScreen() {
           </Pressable>
           </View>
         }
-        refresh={refresh}
-        refreshing={refreshing}
+        refresh={today ? refresh : perf.refresh}
+        refreshing={today ? refreshing : perf.refreshing}
         keyExtractor={(r) => `${r.kind}:${r.item.id}`}
         renderItem={render}
         header={
           <View>
             {data ? (
-              <View className="gap-inline px-margin">
+              <View className="px-margin">
                 <Text className="text-muted-foreground">{data.dayLabel}</Text>
               </View>
             ) : null}
-            {tiles.length ? (
+            <View className="px-margin pt-inset">
+              <Segmented
+                label="Weergave van Home"
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "today", label: "Vandaag" },
+                  { value: "performance", label: "Prestaties" },
+                ]}
+              />
+            </View>
+            {today && tiles.length ? (
               <View className="flex-row flex-wrap gap-stack px-margin pt-group">
                 {tiles.map((t) => (
                   <Pressable
@@ -232,48 +317,67 @@ export default function TodayScreen() {
                 ))}
               </View>
             ) : null}
-            <View className="pt-item">
-              <LoadState load={load} retry={retry} label="Je dag laden" rows={5} />
-            </View>
-            {data ? (
-              <View className="flex-row items-center gap-stack px-margin pt-group">
-                <Input
-                  accessibilityLabel="Nieuwe taak voor vandaag"
-                  placeholder="Nieuwe taak voor vandaag"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={title}
-                  onChangeText={setTitle}
-                  onSubmitEditing={() => void add()}
-                  returnKeyType="done"
-                  maxLength={200}
-                  className="flex-1 bg-card font-body"
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Taak toevoegen"
-                  accessibilityState={{ disabled: !title.trim() || adding }}
-                  disabled={!title.trim() || adding}
-                  onPress={() => void add()}
-                  className={cn("h-[44px] w-[44px] items-center justify-center rounded-control bg-primary active:opacity-70", (!title.trim() || adding) && "opacity-40")}
-                >
-                  <SymbolView {...symbolProps("plus")} size={20} tintColor={colors.primaryForeground} />
-                </Pressable>
+            {today ? (
+              <View className="pt-item">
+                <LoadState load={load} retry={retry} label="Je dag laden" rows={5} />
               </View>
-            ) : null}
+            ) : (
+              <View className="gap-inset pt-inset">
+                <View className="flex-row gap-stack px-margin">
+                  {PERIODS.map((o) => {
+                    const on = o.value === period;
+                    return (
+                      <Pressable
+                        key={o.value}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: on }}
+                        aria-pressed={on}
+                        accessibilityLabel={`Periode ${o.label}`}
+                        onPress={() => setPeriod(o.value)}
+                        className={cn("min-h-[44px] items-center justify-center rounded-[12px] border-hairline px-inset active:opacity-70", on ? "border-accent bg-accent/30" : "border-border bg-card")}
+                      >
+                        <Text className="font-strong text-[14px]">{o.label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                {!p ? (
+                  <LoadState load={perf.load.state === "ready" ? { state: "loading" } : perf.load} retry={perf.retry} label="Prestaties laden" rows={4} />
+                ) : !p.allowed ? (
+                  <View className="px-margin">
+                    <Text className="text-muted-foreground">De prestatiecijfers zijn beschikbaar voor beheerders.</Text>
+                  </View>
+                ) : (
+                  <View className="px-margin" accessible accessibilityLabel={`${fmtCount(p.views)} weergaven van alle klanten samen${p.change != null ? `, ${pct(p.change)} ten opzichte van de vorige ${days}` : ""}`}>
+                    <Text variant="caption" className="font-strong">
+                      Weergaven, alle klanten samen
+                    </Text>
+                    <Text className="font-display text-[44px] leading-[52px]" style={{ fontVariant: ["tabular-nums"] }}>
+                      {fmtCount(p.views)}
+                    </Text>
+                    {p.change != null ? (
+                      <View className="flex-row items-center gap-inline">
+                        <SymbolView {...symbolProps(p.change < 0 ? "arrow.down.right" : "arrow.up.right", { android: p.change < 0 ? "trending_down" : "trending_up" })} size={16} tintColor={colors.foreground} />
+                        <Text className="flex-1 font-strong">
+                          {pct(p.change)} t.o.v. de vorige {days}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text className="text-muted-foreground">Geen vergelijking met de vorige periode.</Text>
+                    )}
+                    {p.from && p.to ? (
+                      <Text variant="caption" className="pt-inline">
+                        {fmtDay(p.from)} t/m {fmtDay(p.to)}
+                      </Text>
+                    ) : null}
+                    {perfSections.length === 0 ? <Text className="pt-inset text-muted-foreground">Geen cijfers in deze periode.</Text> : null}
+                  </View>
+                )}
+              </View>
+            )}
           </View>
         }
-        sections={
-          data
-            ? [
-                { key: "tasks", title: "Taken", data: open.map((item): Row => ({ kind: "task", item })), empty: "Geen open taken." },
-                ...(data.toPost ? [{ key: "post", title: "Vandaag nog te posten", data: data.toPost.map((item): Row => ({ kind: "post", item })), empty: "Niets meer te posten vandaag." }] : []),
-                { key: "agenda", title: "Vandaag in de agenda", data: data.agenda.map((item): Row => ({ kind: "agenda", item })), empty: "Niets gepland vandaag." },
-                { key: "edits", title: "Mijn edits", data: data.edits.map((item): Row => ({ kind: "edit", item })), empty: "Geen open edits." },
-                ...(done.length > 0 ? [{ key: "done", title: "Vandaag afgerond", data: done.map((item): Row => ({ kind: "task", item })) }] : []),
-              ]
-            : []
-        }
+        sections={today ? todaySections : perfSections}
       />
-    </KeyboardAvoidingView>
   );
 }

@@ -89,7 +89,7 @@ export default function TeamPushSettingsScreen() {
           <View className="gap-item pt-item">
             {!pushSupported ? (
               <Text className="text-muted-foreground">
-                Pushmeldingen werken nu alleen op iPhone. Het belletje op Mijn dag werkt op elk toestel.
+                Pushmeldingen werken nu alleen op iPhone. Het belletje op Home werkt op elk toestel.
               </Text>
             ) : permission.state === "undetermined" ? (
               <>
@@ -130,7 +130,7 @@ export default function TeamPushSettingsScreen() {
                 ) : null}
               </Section>
               <Text variant="caption" className="pt-item">
-                Wat binnenkomt tijdens stille uren wordt niet later nagestuurd; je vindt het bij het belletje op Mijn dag.
+                Wat binnenkomt tijdens stille uren wordt niet later nagestuurd; je vindt het bij het belletje op Home.
               </Text>
             </>
           ) : null}

@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { amsterdamDay, dayLabel, dueLabel, eventKind, shortTime, TeamDay } from "@/lib/api-schemas/team";
+import { amsterdamDay, dayLabel, dueLabel, eventKind, shortTime, TeamDay, teamMoment } from "@/lib/api-schemas/team";
+import { isOpenStatus, socialsToday, socialsWeek } from "@/lib/api-schemas/team-socials";
+import { loadSocialsWeek } from "@/lib/team-socials.server";
 import { sortTasks } from "@/lib/tasks";
-import { toPostToday } from "@/lib/api-schemas/team-work";
-import type { Post, SClient, SocialEdit } from "@/lib/socials";
-import { callTeamFunction, requireTeam } from "@/lib/team.server";
+import { requireTeam } from "@/lib/team.server";
 
 // Mijn dag for a HIBE colleague on the phone: today's agenda, their own tasks and open edits.
 export const Route = createFileRoute("/api/public/team-day")({
@@ -56,32 +56,27 @@ export const Route = createFileRoute("/api/public/team-day")({
           ]);
           for (const r of [tasks, invited, events, shoots, edits, review, clients]) if (r.error) throw r.error;
           const count = (status: string) => supabase.from("video_items").select("id", { count: "exact", head: true }).eq("status", status).is("trashed_at", null).is("archived_at", null);
-          const [atClient, feedback, unassigned] = await Promise.all([
+          const [atClient, feedback, unassigned, upcoming] = await Promise.all([
             count("client_review"),
             count("feedback"),
             supabase.from("edits").select("id", { count: "exact", head: true }).is("editor_id", null).neq("status", "delivered"),
+            supabase
+              .from("content_moments")
+              .select("id, title, client_id, date, start_time, location, status")
+              .gte("date", today)
+              .not("status", "in", "(geannuleerd,afgerond)")
+              .order("date")
+              .order("start_time", { nullsFirst: true })
+              .order("id")
+              .limit(20),
           ]);
-          for (const r of [atClient, feedback, unassigned]) if (r.error) throw r.error;
+          for (const r of [atClient, feedback, unassigned, upcoming]) if (r.error) throw r.error;
           // The checklist lives in the Review Hub: when it cannot be reached, the rest of the day still loads.
-          const toPost = await (async () => {
-            try {
-              const [hub, links] = await Promise.all([
-                callTeamFunction<{ clients: SClient[]; posts: Post[] }>(supabase, "socials-proxy", { action: "load", from: today, to: today, weekFrom: today }),
-                supabase.from("social_post_video_links").select("id, social_client_id, post_date, video_item_id, edit_id").eq("post_date", today).limit(500),
-              ]);
-              if (links.error) throw links.error;
-              const editIds = links.data.map((l) => l.edit_id).filter((id): id is string => !!id);
-              const linkedEdits = editIds.length ? await supabase.from("edits").select("id, client_id, title, status, video_item_id").in("id", editIds) : { data: [] as SocialEdit[], error: null };
-              if (linkedEdits.error) throw linkedEdits.error;
-              const videoIds = [...links.data.map((l) => l.video_item_id), ...(linkedEdits.data ?? []).map((e) => e.video_item_id)].filter((id): id is string => !!id);
-              const videos = videoIds.length ? await supabase.from("video_items").select("id, status, title").in("id", videoIds).is("trashed_at", null) : { data: [], error: null };
-              if (videos.error) throw videos.error;
-              return toPostToday({ today, clients: hub.clients ?? [], posts: hub.posts ?? [], links: links.data, videos: videos.data ?? [], edits: linkedEdits.data ?? [] });
-            } catch (error) {
-              console.error("team-day socials:", error);
-              return null;
-            }
-          })();
+          const socials = await loadSocialsWeek(supabase, today, today)
+            .then((week) => socialsToday(socialsWeek(week)))
+            .catch((error) => (console.error("team-day socials:", error), null));
+          const clock = new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Amsterdam", hour12: false });
+          const next = (upcoming.data ?? []).find((m) => m.date! > today || !m.start_time || m.start_time >= clock) ?? null;
           const names = new Map((clients.data ?? []).map((c) => [c.id, c.name]));
           const mine = new Set((invited.data ?? []).map((a) => a.event_id));
           const agenda = [
@@ -117,7 +112,10 @@ export const Route = createFileRoute("/api/public/team-day")({
             })),
             toReview: review.count ?? 0,
             counters: { toReview: review.count ?? 0, atClient: atClient.count ?? 0, feedback: feedback.count ?? 0, unassignedEdits: unassigned.count ?? 0 },
-            toPost,
+            // Older versions of the app read this list: today's posts that are not planned yet.
+            toPost: socials ? socials.posts.filter((p) => isOpenStatus(p.status)).map((p) => ({ id: p.clientId, client: p.client, title: p.title, status: p.statusLabel })) : null,
+            socials,
+            nextMoment: next ? teamMoment(next, names, today) : null,
           };
         },
       }),

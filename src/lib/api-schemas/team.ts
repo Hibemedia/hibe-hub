@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 import { safeFileName } from "@/lib/api-schemas/client-chat";
+import { SocialsToday } from "@/lib/api-schemas/team-socials";
+import { momentStatus } from "@/lib/content-moment-list";
 
 // What the HIBE team sees in the phone app: the same tasks, agenda and client conversations as on the website.
 
@@ -25,6 +27,30 @@ export const TeamAgendaItem = z.object({
 
 export const TeamEdit = z.object({ id: z.uuid(), title: z.string(), client: z.string().nullable(), deadline: z.string().nullable(), late: z.boolean() });
 
+export const TeamMoment = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  client: z.string(),
+  date: z.string().nullable(),
+  day: z.string(),
+  time: z.string().nullable(),
+  location: z.string().nullable(),
+  status: z.string(),
+});
+const MOMENT_LABEL: Record<string, string> = { bevestigd: "Bevestigd", aangevraagd: "In optie", geannuleerd: "Geannuleerd", afgerond: "Afgerond" };
+type MomentRow = { id: string; title: string; client_id: string; date: string | null; start_time: string | null; location: string | null; status: string };
+/** A content moment as the phone lists it: the day in words and the status as the website names it. */
+export const teamMoment = (m: MomentRow, names: Map<string, string>, today: string): z.infer<typeof TeamMoment> => ({
+  id: m.id,
+  title: m.title,
+  client: names.get(m.client_id) ?? "Klant",
+  date: m.date,
+  day: m.date ? dayLabel(m.date) : "Datum volgt",
+  time: shortTime(m.start_time),
+  location: m.location?.trim() || null,
+  status: MOMENT_LABEL[momentStatus(m, today)] ?? "In optie",
+});
+
 export const TeamDay = z.object({
   dayLabel: z.string(),
   agenda: z.array(TeamAgendaItem),
@@ -36,6 +62,10 @@ export const TeamDay = z.object({
   counters: z.object({ toReview: z.number(), atClient: z.number(), feedback: z.number(), unassignedEdits: z.number() }).optional(),
   // Today's posts from the Socials checklist that are not planned yet; null when the checklist cannot be reached.
   toPost: z.array(z.object({ id: z.string(), client: z.string(), title: z.string().nullable(), status: z.string() })).nullable().optional(),
+  // Today's posts per client with the week's progress; null when the checklist cannot be reached.
+  socials: SocialsToday.nullable().optional(),
+  // The first content moment that is still to come.
+  nextMoment: TeamMoment.nullable().optional(),
 });
 
 export const TeamChatThread = z.object({

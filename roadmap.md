@@ -59,3 +59,9 @@
 - [x] Eén gedeeld invoerveld voor Klantchat, teamchat en de chat aan de klantkant: balk van 48 px, plus en versturen in de balk, groeit tot 5 regels, meerdere foto's als voorbeeld in de balk. Nagelopen met voorbeeldgegevens in licht en donker.
 - [ ] Invoerveld met het toetsenbord op een echte telefoon bekijken: wacht op een toestel en een nieuwe versie van de app.
 - [x] Taak voor een collega vanuit de app verstuurt nu dezelfde mail als de website (uit de codecontrole). Niet met een echte taak getest.
+
+## Home en Socials-checklist (HIBE-app)
+- [x] Mijn dag is Home met Vandaag / Prestaties: tellers, Socials vandaag met weekvoortgang, mijn taken en edits, eerstvolgend contentmoment; lege blokken verborgen. Echte cijfers gelezen; scherm nagelopen met voorbeeldgegevens.
+- [x] Prestaties: weergaven van alle klanten met verschil, best bekeken video's, stijgers en dalers (alleen beheerders, zoals op de website).
+- [x] Socials-checklist in de app: weekstrook, per klant post en status, filter Alleen open, post wijzigen of video koppelen, kopje Afleveren; te openen vanaf Home en bovenaan Meer. Lezen met echte gegevens getest; wijzigen alleen met voorbeeldgegevens, niets in de echte checklist aangepast.
+- Geschrapt door de gebruiker: melding om 10:00 op werkdagen.

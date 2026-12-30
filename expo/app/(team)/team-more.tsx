@@ -6,9 +6,10 @@ import { ListRow, ScreenList } from "@/components/ClientScreen";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-type Item = { title: string; caption: string; symbol: Parameters<typeof symbolProps>[0]; href: "/team-search" | "/team-clients" | "/team-edits" | "/team-moments" | "/team-scripts" | "/team-requests" | "/team-account" };
+type Item = { title: string; caption: string; symbol: Parameters<typeof symbolProps>[0]; href: "/team-socials" | "/team-search" | "/team-clients" | "/team-edits" | "/team-moments" | "/team-scripts" | "/team-requests" | "/team-account" };
 
 const ITEMS: Item[] = [
+  { title: "Socials-checklist", caption: "Wat gaat er deze week uit", symbol: "checklist", href: "/team-socials" },
   { title: "Zoeken", caption: "Klanten en video's", symbol: "magnifyingglass", href: "/team-search" },
   { title: "Klanten", caption: "Wat wacht er per klant", symbol: "person.2", href: "/team-clients" },
   { title: "Edits", caption: "Montageplanning, editor en status", symbol: "scissors", href: "/team-edits" },

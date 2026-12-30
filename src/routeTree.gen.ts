@@ -70,12 +70,14 @@ import { Route as ApiPublicTeamEventsRouteImport } from './routes/api/public/tea
 import { Route as ApiPublicTeamLookupsRouteImport } from './routes/api/public/team-lookups'
 import { Route as ApiPublicTeamMomentsRouteImport } from './routes/api/public/team-moments'
 import { Route as ApiPublicTeamNotificationsRouteImport } from './routes/api/public/team-notifications'
+import { Route as ApiPublicTeamPerformanceRouteImport } from './routes/api/public/team-performance'
 import { Route as ApiPublicTeamPushSettingsRouteImport } from './routes/api/public/team-push-settings'
 import { Route as ApiPublicTeamRequestsRouteImport } from './routes/api/public/team-requests'
 import { Route as ApiPublicTeamRoomFileRouteImport } from './routes/api/public/team-room-file'
 import { Route as ApiPublicTeamRoomsRouteImport } from './routes/api/public/team-rooms'
 import { Route as ApiPublicTeamScriptsRouteImport } from './routes/api/public/team-scripts'
 import { Route as ApiPublicTeamSearchRouteImport } from './routes/api/public/team-search'
+import { Route as ApiPublicTeamSocialsRouteImport } from './routes/api/public/team-socials'
 import { Route as ApiPublicTeamTasksRouteImport } from './routes/api/public/team-tasks'
 import { Route as ApiPublicTeamUploadRouteImport } from './routes/api/public/team-upload'
 import { Route as ApiPublicTeamVideosRouteImport } from './routes/api/public/team-videos'
@@ -100,6 +102,7 @@ import { Route as ApiPublicTeamEditsIdRouteImport } from './routes/api/public/te
 import { Route as ApiPublicTeamNotificationsReadRouteImport } from './routes/api/public/team-notifications.read'
 import { Route as ApiPublicTeamRoomsRoomIdRouteImport } from './routes/api/public/team-rooms.$roomId'
 import { Route as ApiPublicTeamScriptsIdRouteImport } from './routes/api/public/team-scripts.$id'
+import { Route as ApiPublicTeamSocialsLinkRouteImport } from './routes/api/public/team-socials.link'
 import { Route as ApiPublicTeamTasksIdRouteImport } from './routes/api/public/team-tasks.$id'
 import { Route as ApiPublicTeamUploadFinishRouteImport } from './routes/api/public/team-upload.finish'
 import { Route as ApiPublicTeamVideosIdRouteImport } from './routes/api/public/team-videos.$id'
@@ -441,6 +444,12 @@ const ApiPublicTeamNotificationsRoute =
     path: '/api/public/team-notifications',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTeamPerformanceRoute =
+  ApiPublicTeamPerformanceRouteImport.update({
+    id: '/api/public/team-performance',
+    path: '/api/public/team-performance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTeamPushSettingsRoute =
   ApiPublicTeamPushSettingsRouteImport.update({
     id: '/api/public/team-push-settings',
@@ -470,6 +479,11 @@ const ApiPublicTeamScriptsRoute = ApiPublicTeamScriptsRouteImport.update({
 const ApiPublicTeamSearchRoute = ApiPublicTeamSearchRouteImport.update({
   id: '/api/public/team-search',
   path: '/api/public/team-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTeamSocialsRoute = ApiPublicTeamSocialsRouteImport.update({
+  id: '/api/public/team-socials',
+  path: '/api/public/team-socials',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTeamTasksRoute = ApiPublicTeamTasksRouteImport.update({
@@ -600,6 +614,12 @@ const ApiPublicTeamScriptsIdRoute = ApiPublicTeamScriptsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicTeamScriptsRoute,
 } as any)
+const ApiPublicTeamSocialsLinkRoute =
+  ApiPublicTeamSocialsLinkRouteImport.update({
+    id: '/link',
+    path: '/link',
+    getParentRoute: () => ApiPublicTeamSocialsRoute,
+  } as any)
 const ApiPublicTeamTasksIdRoute = ApiPublicTeamTasksIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -843,12 +863,14 @@ export interface FileRoutesByFullPath {
   '/api/public/team-lookups': typeof ApiPublicTeamLookupsRoute
   '/api/public/team-moments': typeof ApiPublicTeamMomentsRoute
   '/api/public/team-notifications': typeof ApiPublicTeamNotificationsRouteWithChildren
+  '/api/public/team-performance': typeof ApiPublicTeamPerformanceRoute
   '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-requests': typeof ApiPublicTeamRequestsRoute
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-scripts': typeof ApiPublicTeamScriptsRouteWithChildren
   '/api/public/team-search': typeof ApiPublicTeamSearchRoute
+  '/api/public/team-socials': typeof ApiPublicTeamSocialsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
   '/api/public/team-upload': typeof ApiPublicTeamUploadRouteWithChildren
   '/api/public/team-videos': typeof ApiPublicTeamVideosRouteWithChildren
@@ -874,6 +896,7 @@ export interface FileRoutesByFullPath {
   '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-scripts/$id': typeof ApiPublicTeamScriptsIdRoute
+  '/api/public/team-socials/link': typeof ApiPublicTeamSocialsLinkRoute
   '/api/public/team-tasks/$id': typeof ApiPublicTeamTasksIdRoute
   '/api/public/team-upload/finish': typeof ApiPublicTeamUploadFinishRoute
   '/api/public/team-videos/$id': typeof ApiPublicTeamVideosIdRouteWithChildren
@@ -968,12 +991,14 @@ export interface FileRoutesByTo {
   '/api/public/team-lookups': typeof ApiPublicTeamLookupsRoute
   '/api/public/team-moments': typeof ApiPublicTeamMomentsRoute
   '/api/public/team-notifications': typeof ApiPublicTeamNotificationsRouteWithChildren
+  '/api/public/team-performance': typeof ApiPublicTeamPerformanceRoute
   '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-requests': typeof ApiPublicTeamRequestsRoute
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-scripts': typeof ApiPublicTeamScriptsRouteWithChildren
   '/api/public/team-search': typeof ApiPublicTeamSearchRoute
+  '/api/public/team-socials': typeof ApiPublicTeamSocialsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
   '/api/public/team-upload': typeof ApiPublicTeamUploadRouteWithChildren
   '/api/public/team-videos': typeof ApiPublicTeamVideosRouteWithChildren
@@ -997,6 +1022,7 @@ export interface FileRoutesByTo {
   '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-scripts/$id': typeof ApiPublicTeamScriptsIdRoute
+  '/api/public/team-socials/link': typeof ApiPublicTeamSocialsLinkRoute
   '/api/public/team-tasks/$id': typeof ApiPublicTeamTasksIdRoute
   '/api/public/team-upload/finish': typeof ApiPublicTeamUploadFinishRoute
   '/api/public/team-videos/$id': typeof ApiPublicTeamVideosIdRouteWithChildren
@@ -1094,12 +1120,14 @@ export interface FileRoutesById {
   '/api/public/team-lookups': typeof ApiPublicTeamLookupsRoute
   '/api/public/team-moments': typeof ApiPublicTeamMomentsRoute
   '/api/public/team-notifications': typeof ApiPublicTeamNotificationsRouteWithChildren
+  '/api/public/team-performance': typeof ApiPublicTeamPerformanceRoute
   '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-requests': typeof ApiPublicTeamRequestsRoute
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-scripts': typeof ApiPublicTeamScriptsRouteWithChildren
   '/api/public/team-search': typeof ApiPublicTeamSearchRoute
+  '/api/public/team-socials': typeof ApiPublicTeamSocialsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
   '/api/public/team-upload': typeof ApiPublicTeamUploadRouteWithChildren
   '/api/public/team-videos': typeof ApiPublicTeamVideosRouteWithChildren
@@ -1125,6 +1153,7 @@ export interface FileRoutesById {
   '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-scripts/$id': typeof ApiPublicTeamScriptsIdRoute
+  '/api/public/team-socials/link': typeof ApiPublicTeamSocialsLinkRoute
   '/api/public/team-tasks/$id': typeof ApiPublicTeamTasksIdRoute
   '/api/public/team-upload/finish': typeof ApiPublicTeamUploadFinishRoute
   '/api/public/team-videos/$id': typeof ApiPublicTeamVideosIdRouteWithChildren
@@ -1222,12 +1251,14 @@ export interface FileRouteTypes {
     | '/api/public/team-lookups'
     | '/api/public/team-moments'
     | '/api/public/team-notifications'
+    | '/api/public/team-performance'
     | '/api/public/team-push-settings'
     | '/api/public/team-requests'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-scripts'
     | '/api/public/team-search'
+    | '/api/public/team-socials'
     | '/api/public/team-tasks'
     | '/api/public/team-upload'
     | '/api/public/team-videos'
@@ -1253,6 +1284,7 @@ export interface FileRouteTypes {
     | '/api/public/team-notifications/read'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-scripts/$id'
+    | '/api/public/team-socials/link'
     | '/api/public/team-tasks/$id'
     | '/api/public/team-upload/finish'
     | '/api/public/team-videos/$id'
@@ -1347,12 +1379,14 @@ export interface FileRouteTypes {
     | '/api/public/team-lookups'
     | '/api/public/team-moments'
     | '/api/public/team-notifications'
+    | '/api/public/team-performance'
     | '/api/public/team-push-settings'
     | '/api/public/team-requests'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-scripts'
     | '/api/public/team-search'
+    | '/api/public/team-socials'
     | '/api/public/team-tasks'
     | '/api/public/team-upload'
     | '/api/public/team-videos'
@@ -1376,6 +1410,7 @@ export interface FileRouteTypes {
     | '/api/public/team-notifications/read'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-scripts/$id'
+    | '/api/public/team-socials/link'
     | '/api/public/team-tasks/$id'
     | '/api/public/team-upload/finish'
     | '/api/public/team-videos/$id'
@@ -1472,12 +1507,14 @@ export interface FileRouteTypes {
     | '/api/public/team-lookups'
     | '/api/public/team-moments'
     | '/api/public/team-notifications'
+    | '/api/public/team-performance'
     | '/api/public/team-push-settings'
     | '/api/public/team-requests'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-scripts'
     | '/api/public/team-search'
+    | '/api/public/team-socials'
     | '/api/public/team-tasks'
     | '/api/public/team-upload'
     | '/api/public/team-videos'
@@ -1503,6 +1540,7 @@ export interface FileRouteTypes {
     | '/api/public/team-notifications/read'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-scripts/$id'
+    | '/api/public/team-socials/link'
     | '/api/public/team-tasks/$id'
     | '/api/public/team-upload/finish'
     | '/api/public/team-videos/$id'
@@ -1573,12 +1611,14 @@ export interface RootRouteChildren {
   ApiPublicTeamLookupsRoute: typeof ApiPublicTeamLookupsRoute
   ApiPublicTeamMomentsRoute: typeof ApiPublicTeamMomentsRoute
   ApiPublicTeamNotificationsRoute: typeof ApiPublicTeamNotificationsRouteWithChildren
+  ApiPublicTeamPerformanceRoute: typeof ApiPublicTeamPerformanceRoute
   ApiPublicTeamPushSettingsRoute: typeof ApiPublicTeamPushSettingsRoute
   ApiPublicTeamRequestsRoute: typeof ApiPublicTeamRequestsRoute
   ApiPublicTeamRoomFileRoute: typeof ApiPublicTeamRoomFileRoute
   ApiPublicTeamRoomsRoute: typeof ApiPublicTeamRoomsRouteWithChildren
   ApiPublicTeamScriptsRoute: typeof ApiPublicTeamScriptsRouteWithChildren
   ApiPublicTeamSearchRoute: typeof ApiPublicTeamSearchRoute
+  ApiPublicTeamSocialsRoute: typeof ApiPublicTeamSocialsRouteWithChildren
   ApiPublicTeamTasksRoute: typeof ApiPublicTeamTasksRouteWithChildren
   ApiPublicTeamUploadRoute: typeof ApiPublicTeamUploadRouteWithChildren
   ApiPublicTeamVideosRoute: typeof ApiPublicTeamVideosRouteWithChildren
@@ -2020,6 +2060,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTeamNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/team-performance': {
+      id: '/api/public/team-performance'
+      path: '/api/public/team-performance'
+      fullPath: '/api/public/team-performance'
+      preLoaderRoute: typeof ApiPublicTeamPerformanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/team-push-settings': {
       id: '/api/public/team-push-settings'
       path: '/api/public/team-push-settings'
@@ -2060,6 +2107,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/team-search'
       fullPath: '/api/public/team-search'
       preLoaderRoute: typeof ApiPublicTeamSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/team-socials': {
+      id: '/api/public/team-socials'
+      path: '/api/public/team-socials'
+      fullPath: '/api/public/team-socials'
+      preLoaderRoute: typeof ApiPublicTeamSocialsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/team-tasks': {
@@ -2229,6 +2283,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/team-scripts/$id'
       preLoaderRoute: typeof ApiPublicTeamScriptsIdRouteImport
       parentRoute: typeof ApiPublicTeamScriptsRoute
+    }
+    '/api/public/team-socials/link': {
+      id: '/api/public/team-socials/link'
+      path: '/link'
+      fullPath: '/api/public/team-socials/link'
+      preLoaderRoute: typeof ApiPublicTeamSocialsLinkRouteImport
+      parentRoute: typeof ApiPublicTeamSocialsRoute
     }
     '/api/public/team-tasks/$id': {
       id: '/api/public/team-tasks/$id'
@@ -2735,6 +2796,17 @@ const ApiPublicTeamScriptsRouteChildren: ApiPublicTeamScriptsRouteChildren = {
 const ApiPublicTeamScriptsRouteWithChildren =
   ApiPublicTeamScriptsRoute._addFileChildren(ApiPublicTeamScriptsRouteChildren)
 
+interface ApiPublicTeamSocialsRouteChildren {
+  ApiPublicTeamSocialsLinkRoute: typeof ApiPublicTeamSocialsLinkRoute
+}
+
+const ApiPublicTeamSocialsRouteChildren: ApiPublicTeamSocialsRouteChildren = {
+  ApiPublicTeamSocialsLinkRoute: ApiPublicTeamSocialsLinkRoute,
+}
+
+const ApiPublicTeamSocialsRouteWithChildren =
+  ApiPublicTeamSocialsRoute._addFileChildren(ApiPublicTeamSocialsRouteChildren)
+
 interface ApiPublicTeamTasksRouteChildren {
   ApiPublicTeamTasksIdRoute: typeof ApiPublicTeamTasksIdRoute
 }
@@ -2849,12 +2921,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTeamLookupsRoute: ApiPublicTeamLookupsRoute,
   ApiPublicTeamMomentsRoute: ApiPublicTeamMomentsRoute,
   ApiPublicTeamNotificationsRoute: ApiPublicTeamNotificationsRouteWithChildren,
+  ApiPublicTeamPerformanceRoute: ApiPublicTeamPerformanceRoute,
   ApiPublicTeamPushSettingsRoute: ApiPublicTeamPushSettingsRoute,
   ApiPublicTeamRequestsRoute: ApiPublicTeamRequestsRoute,
   ApiPublicTeamRoomFileRoute: ApiPublicTeamRoomFileRoute,
   ApiPublicTeamRoomsRoute: ApiPublicTeamRoomsRouteWithChildren,
   ApiPublicTeamScriptsRoute: ApiPublicTeamScriptsRouteWithChildren,
   ApiPublicTeamSearchRoute: ApiPublicTeamSearchRoute,
+  ApiPublicTeamSocialsRoute: ApiPublicTeamSocialsRouteWithChildren,
   ApiPublicTeamTasksRoute: ApiPublicTeamTasksRouteWithChildren,
   ApiPublicTeamUploadRoute: ApiPublicTeamUploadRouteWithChildren,
   ApiPublicTeamVideosRoute: ApiPublicTeamVideosRouteWithChildren,
