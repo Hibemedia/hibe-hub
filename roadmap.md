@@ -36,7 +36,8 @@
 - [x] App: mijlpalen (melding + feestelijk scherm + kaart op Home) en deelbare kaart (mijlpaal en best bekeken video). Niet getest: een echte mijlpaal uit de sync, de melding zelf, het deelvenster op een echte telefoon. iOS-app moet opnieuw worden opgebouwd voor delen.
 
 ## HIBE-team in de app
-- [ ] Inloggen als HIBE met eigen tabbladen; Mijn dag met taken afvinken; Klantchat lezen en beantwoorden.
-- [ ] Video's controleren in de app: per stap bekijken, opmerkingen plaatsen, doorzetten naar de klant.
-- [ ] HIBE-agenda en teamchat in de app.
+- [x] Inloggen als HIBE met eigen tabbladen; Mijn dag met taken afvinken en toevoegen; Klantchat lezen en beantwoorden. Lezen met echte gegevens getest; afvinken en versturen alleen met voorbeeldgegevens.
+- [x] Video's controleren in de app: per stap bekijken, interne opmerking plaatsen, goedkeuren naar de volgende stap. Lijst en detail echt gelezen; plaatsen en goedkeuren alleen met voorbeeldgegevens.
+- [x] HIBE-agenda per week (alleen lezen) en teamchat (lezen en schrijven) in de app.
+- [ ] HIBE-app: meldingen op de telefoon voor het team (klantbericht, teamchat, taak), bijlagen in de chats, agenda bewerken, uploaden en inplannen; wacht op wens van de gebruiker.
 - [ ] Overige HIBE-onderdelen van de website (klanten, edits, productieboard, socials, aanvragen, team): wacht op wens van de gebruiker.

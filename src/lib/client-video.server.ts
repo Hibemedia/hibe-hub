@@ -39,7 +39,7 @@ export async function loadClientVideo(supabase: SupabaseClient<Database>, userId
 }
 
 /** Asks the existing video service for a short-lived watch link, as the caller, so its own access rules apply. */
-async function playUrl(request: Request, versionId: string, download = false): Promise<string | null> {
+export async function playUrl(request: Request, versionId: string, download = false): Promise<string | null> {
   const base = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   const auth = request.headers.get("Authorization");

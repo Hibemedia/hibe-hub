@@ -73,6 +73,30 @@ export function addClientVideoComment(input: AddClientVideoCommentInput): Promis
   return api.post<AddClientVideoCommentOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/comments`, rest).then((data) => _knownEnums(data, {"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}) as AddClientVideoCommentOutput);
 }
 
+export interface AddTeamVideoCommentInput {
+  id: string;
+  text: string;
+  timeSeconds: number;
+}
+export interface AddTeamVideoCommentOutput {
+  comment: {
+    id: string;
+    number: number;
+    timeSeconds: number;
+    text: string;
+    internal: boolean;
+    resolved: boolean;
+    author: string;
+    earlier: boolean;
+    createdAt: string;
+  };
+  moved: boolean;
+}
+export function addTeamVideoComment(input: AddTeamVideoCommentInput): Promise<AddTeamVideoCommentOutput> {
+  const { id, ...rest } = input;
+  return api.post<AddTeamVideoCommentOutput>(`/api/public/team-videos/${encodeURIComponent(String(id))}/comments`, rest);
+}
+
 export interface ApproveClientVideosInput {
   /**
    * @minItems 1
@@ -86,6 +110,19 @@ export interface ApproveClientVideosOutput {
 }
 export function approveClientVideos(input: ApproveClientVideosInput): Promise<ApproveClientVideosOutput> {
   return api.post<ApproveClientVideosOutput>(`/api/public/client-videos/approve`, input);
+}
+
+export interface ApproveTeamVideoInput {
+  id: string;
+  from: string;
+}
+export interface ApproveTeamVideoOutput {
+  step: string;
+  stepLabel: string;
+}
+export function approveTeamVideo(input: ApproveTeamVideoInput): Promise<ApproveTeamVideoOutput> {
+  const { id, ...rest } = input;
+  return api.post<ApproveTeamVideoOutput>(`/api/public/team-videos/${encodeURIComponent(String(id))}/approve`, rest);
 }
 
 export interface CancelAccountDeletionOutput {
@@ -538,6 +575,40 @@ export function getTeamRoom(input: GetTeamRoomInput): Promise<GetTeamRoomOutput>
   return api.get<GetTeamRoomOutput>(`/api/public/team-rooms/${encodeURIComponent(String(roomId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetTeamVideoInput {
+  id: string;
+}
+export interface GetTeamVideoOutput {
+  id: string;
+  title: string;
+  client: string;
+  step: string;
+  stepLabel: string;
+  round: string;
+  version: number;
+  playUrl: string | null;
+  comments: {
+    id: string;
+    number: number;
+    timeSeconds: number;
+    text: string;
+    internal: boolean;
+    resolved: boolean;
+    author: string;
+    earlier: boolean;
+    createdAt: string;
+  }[];
+  approve: {
+    label: string;
+    confirm: string | null;
+  } | null;
+  commentMoves: boolean;
+}
+export function getTeamVideo(input: GetTeamVideoInput): Promise<GetTeamVideoOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetTeamVideoOutput>(`/api/public/team-videos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ListClientMilestonesOutput {
   milestones: {
     id: string;
@@ -654,6 +725,27 @@ export interface ListTeamRoomsOutput {
 }
 export function listTeamRooms(): Promise<ListTeamRoomsOutput> {
   return api.get<ListTeamRoomsOutput>(`/api/public/team-rooms`);
+}
+
+export interface ListTeamVideosOutput {
+  steps: {
+    key: string;
+    label: string;
+    count: number;
+  }[];
+  videos: {
+    id: string;
+    title: string;
+    client: string;
+    step: string;
+    round: string;
+    waiting: string;
+    late: boolean;
+    openComments: number;
+  }[];
+}
+export function listTeamVideos(): Promise<ListTeamVideosOutput> {
+  return api.get<ListTeamVideosOutput>(`/api/public/team-videos`);
 }
 
 export interface RegisterPushDeviceInput {

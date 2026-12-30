@@ -53,3 +53,4 @@
 - has_role/is_beheerder/is_chat_member: no anon; last two answer only about the caller; a creator reaches a memberless room only via chat_room_claimable().
 - Stack: TanStack Start (src/routes); routing, styles and test rules in src/AGENTS.md.
 - Mobile app in expo/ shares the web app's Lovable Cloud accounts and data via expo-backend-api operations — one source for both.
+- HIBE staff use the same phone app: role admin lands on the (team) tabs (route names differ from the client tabs), every team operation lives under /api/public/team-* and starts with requireTeam(); status moves are computed server-side from the website's own rules (approveAction → hibeNext), never taken from the phone.

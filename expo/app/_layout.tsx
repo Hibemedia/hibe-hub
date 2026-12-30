@@ -163,6 +163,19 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="review/[id]"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Video's",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="teamchat/[id]"
                         options={{
                           headerShown: true,
