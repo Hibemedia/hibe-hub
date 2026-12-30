@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -17,8 +18,10 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { addClientVideoComment, ApiError, decideClientVideo, getClientVideo, type GetClientVideoOutput } from "@/lib/api.gen";
+import { addClientVideoComment, ApiError, decideClientVideo, getClientVideo, getClientVideoDownload, type GetClientVideoOutput } from "@/lib/api.gen";
 import { fmtDay, fmtTime } from "@/lib/format";
+import { saveMessage, saveVideo } from "@/lib/save-video";
+import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 type Comment = GetClientVideoOutput["comments"][number];
@@ -67,6 +70,27 @@ export default function VideoScreen() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // null: not downloading; a number: how far the download is, 0 to 1.
+  const [saving, setSaving] = useState<number | null>(null);
+  const stop = useRef<AbortController | null>(null);
+  useEffect(() => () => stop.current?.abort(), []);
+
+  const download = async () => {
+    if (!video || saving !== null) return;
+    const abort = new AbortController();
+    stop.current = abort;
+    setSaving(0);
+    try {
+      const { url, fileName } = await getClientVideoDownload({ id: video.id });
+      const result = await saveVideo(url, fileName, { signal: abort.signal, onProgress: setSaving });
+      toast.show({ message: saveMessage(result), symbol: result === "denied" ? "exclamationmark.triangle" : "checkmark" });
+    } catch {
+      // Leaving the screen stops the download; nobody is there to read a message then.
+      if (!abort.signal.aborted) toast.show({ message: "Downloaden is niet gelukt. Probeer het opnieuw.", symbol: "exclamationmark.triangle" });
+    } finally {
+      if (!abort.signal.aborted) setSaving(null);
+    }
+  };
 
   const fetchVideo = useCallback(async () => {
     setLoad({ state: "loading" });
@@ -199,6 +223,22 @@ export default function VideoScreen() {
             ) : null}
 
             {problem ? <Text className="text-destructive">{problem}</Text> : null}
+
+            {video.playUrl ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={saving === null ? "Video downloaden" : "Video wordt gedownload"}
+                accessibilityState={{ busy: saving !== null, disabled: saving !== null }}
+                disabled={saving !== null}
+                onPress={() => void download()}
+                className="min-h-[44px] flex-row items-center justify-center gap-stack rounded-control bg-primary/15 px-inset active:bg-primary/20"
+              >
+                <SymbolView {...symbolProps("square.and.arrow.down")} size={18} tintColor={colors.primary} />
+                <Text className="font-strong text-primary">
+                  {saving === null ? "Downloaden" : saving > 0 ? `Downloaden… ${Math.round(saving * 100)}%` : "Downloaden…"}
+                </Text>
+              </Pressable>
+            ) : null}
 
             {composing ? (
               <View className="gap-item rounded-card bg-card p-inset">

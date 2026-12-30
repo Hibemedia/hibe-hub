@@ -52,3 +52,17 @@ export const toComment = (c: CommentRow) => ({
   resolved: c.resolved,
   createdAt: new Date(c.created_at).toISOString(),
 });
+
+type BatchRow = Row & { id: string; archived_at: string | null; trashed_at: string | null };
+/** Which of the chosen videos may be approved together: only those waiting for the client's review, each once. */
+export function approvable(rows: BatchRow[], ids: readonly string[]): string[] {
+  const ok = new Set(rows.filter((r) => clientState(r) === "review" && !r.archived_at && !r.trashed_at && r.current_version > 0).map((r) => r.id));
+  return [...new Set(ids)].filter((id) => ok.has(id));
+}
+
+/** The name a downloaded video gets on the phone: the title the client knows, never the internal file name. */
+export function downloadName(title: string, fileName: string | null): string {
+  const ext = /\.(mp4|mov|m4v)$/i.exec(fileName ?? "")?.[1]?.toLowerCase() ?? "mp4";
+  const base = title.normalize("NFKD").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, " ").slice(0, 80);
+  return `${base || "video"}.${ext}`;
+}

@@ -73,6 +73,21 @@ export function addClientVideoComment(input: AddClientVideoCommentInput): Promis
   return api.post<AddClientVideoCommentOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/comments`, rest).then((data) => _knownEnums(data, {"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}) as AddClientVideoCommentOutput);
 }
 
+export interface ApproveClientVideosInput {
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  ids: string[];
+}
+export interface ApproveClientVideosOutput {
+  approved: string[];
+  failed: string[];
+}
+export function approveClientVideos(input: ApproveClientVideosInput): Promise<ApproveClientVideosOutput> {
+  return api.post<ApproveClientVideosOutput>(`/api/public/client-videos/approve`, input);
+}
+
 export interface DecideClientVideoInput {
   id: string;
   action: "approve" | "feedback";
@@ -291,6 +306,18 @@ export interface GetClientVideoOutput {
 export function getClientVideo(input: GetClientVideoInput): Promise<GetClientVideoOutput> {
   const { id, ...rest } = input;
   return api.get<GetClientVideoOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"state":{"enum":["review","waiting","approved"]},"comments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}},"earlierComments":{"items":{"props":{"kind":{"anyOf":{"string":{"enum":["edit","subtitle"]}}}}}}}}) as GetClientVideoOutput);
+}
+
+export interface GetClientVideoDownloadInput {
+  id: string;
+}
+export interface GetClientVideoDownloadOutput {
+  url: string;
+  fileName: string;
+}
+export function getClientVideoDownload(input: GetClientVideoDownloadInput): Promise<GetClientVideoDownloadOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetClientVideoDownloadOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/download` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetClientVideoFrameInput {

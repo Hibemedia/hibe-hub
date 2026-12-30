@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 import { apiError } from "@/lib/api-route";
-import { clientState, clientVersionNo, toComment } from "@/lib/api-schemas/client-video";
+import { approvable, clientState, clientVersionNo, downloadName, toComment } from "@/lib/api-schemas/client-video";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -39,7 +39,7 @@ export async function loadClientVideo(supabase: SupabaseClient<Database>, userId
 }
 
 /** Asks the existing video service for a short-lived watch link, as the caller, so its own access rules apply. */
-async function playUrl(request: Request, versionId: string): Promise<string | null> {
+async function playUrl(request: Request, versionId: string, download = false): Promise<string | null> {
   const base = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   const auth = request.headers.get("Authorization");
@@ -47,7 +47,7 @@ async function playUrl(request: Request, versionId: string): Promise<string | nu
   const res = await fetch(`${base}/functions/v1/r2-video`, {
     method: "POST",
     headers: { Authorization: auth, apikey: key, "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "play_url", version_id: versionId }),
+    body: JSON.stringify({ action: "play_url", version_id: versionId, ...(download ? { download: true } : {}) }),
   });
   if (!res.ok) {
     console.error(`r2-video play_url failed [${res.status}]`);
@@ -102,4 +102,47 @@ export async function clientVideoDetail(supabase: SupabaseClient<Database>, user
         : [],
     },
   };
+}
+
+/**
+ * A short-lived link that saves the version the client may see, as the Download button on the website does.
+ * The existing video service signs it as the caller, so its own access rules decide.
+ */
+export async function clientVideoDownload(supabase: SupabaseClient<Database>, userId: string, id: string, request: Request) {
+  const { item } = await loadClientVideo(supabase, userId, id);
+  const { data, error } = await supabase
+    .from("video_versions")
+    .select("id, version, file_name")
+    .eq("item_id", item.id)
+    .eq("upload_status", "ready")
+    .order("version");
+  if (error) throw error;
+  const list = data ?? [];
+  const version = list.find((v) => v.version === clientVersionNo(item)) ?? list[list.length - 1];
+  const url = version ? await playUrl(request, version.id, true) : null;
+  if (!version || !url) throw apiError(404, "Er is nog geen downloadbare versie van deze video");
+  return { url, fileName: downloadName(item.title, version.file_name) };
+}
+
+/**
+ * Approves several videos at once. Only the caller's own videos that wait for review count (the website's
+ * clientApprovalBatch rule); each one goes through the same database rule as a single approval.
+ */
+export async function approveClientVideos(supabase: SupabaseClient<Database>, userId: string, ids: string[]) {
+  const wanted = [...new Set(ids)];
+  const clientId = await callerClientId(supabase, userId);
+  if (!clientId) return { approved: [], failed: wanted };
+  const { data, error } = await supabase
+    .from("video_items")
+    .select("id, status, current_version, client_feedback_version, archived_at, trashed_at")
+    .eq("client_id", clientId)
+    .in("id", wanted);
+  if (error) throw error;
+  const approved: string[] = [];
+  for (const id of approvable(data ?? [], wanted)) {
+    const done = await supabase.rpc("video_client_action", { _item_id: id, _action: "approve" });
+    if (done.error) console.error(`video_client_action approve failed for ${id}: ${done.error.message}`);
+    else approved.push(id);
+  }
+  return { approved, failed: wanted.filter((id) => !approved.includes(id)) };
 }

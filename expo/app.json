@@ -31,10 +31,23 @@
       "expo-font",
       "expo-secure-store",
       "expo-video",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "HIBE Hub bewaart een video in je foto's wanneer je bij een video op Downloaden tikt.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": []
+        }
+      ]
     ],
     "android": {
-      "package": "app.p1094f6b71b74424e946e2a00ae7157d1"
+      "package": "app.p1094f6b71b74424e946e2a00ae7157d1",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ]
     }
   }
 }

@@ -161,6 +161,59 @@
       }
     },
     {
+      "name": "approveClientVideos",
+      "method": "POST",
+      "path": "/api/public/client-videos/approve",
+      "file": "src/routes/api/public/client-videos.approve.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "approved",
+          "failed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "decideClientVideo",
       "method": "POST",
       "path": "/api/public/client-videos/$id/decision",
@@ -1171,6 +1224,42 @@
       }
     },
     {
+      "name": "getClientVideoDownload",
+      "method": "GET",
+      "path": "/api/public/client-videos/$id/download",
+      "file": "src/routes/api/public/client-videos.$id.download.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "fileName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getClientVideoFrame",
       "method": "GET",
       "path": "/api/public/client-videos/$id/frame",
@@ -2076,15 +2165,15 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
-    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
-    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
+    "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/client-app.ts": "sha256:c2601d0797a377cc5bb18ef3706e3a009e86db198773c5d55de14c144cc95bff",
     "src/lib/api-schemas/client-chat.ts": "sha256:03f51481483d91ddd0f81bc1eab12a774ed06b41e9d7d2e5a598e2b9c5d4b822",
     "src/lib/api-schemas/client-results.ts": "sha256:d9a09c2a0595f628f2b2515630f63fad73b6733df88ed752d171203e9b95ab8a",
-    "src/lib/api-schemas/client-video.ts": "sha256:c80e85122a19f2091df90886345b49e7797db98da1d26836696a25f70e08cf0b",
+    "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-video-push.server.ts": "sha256:cb7bed0716fae6aed01baf9088fa948560bccbcf2c96d51b023e5234cac05314",
-    "src/lib/client-video.server.ts": "sha256:780bedb8bf1c2601b0c23d707caa03a68099f2c88b1f167f06cefc77ca8f68fe",
+    "src/lib/client-video.server.ts": "sha256:effcbd22be1b103d16fc1e47197c1bc2659bdd1d64739e922dba4783f56be8b1",
     "src/lib/content-moment-list.ts": "sha256:2d3b873c2aed0db8a0392ded2fd02764d94c911b11f888ab1882fc8c6ff075ef",
     "src/lib/medal-celebrations.ts": "sha256:8e3ee26ba4009be410e416c190e09d46faadcbd03a44b7656d64962db3a31d8d",
     "src/lib/medals.ts": "sha256:634651c95f011918fb897c6d102699c88a72960fbe99fbaea001839532106506",
@@ -2106,14 +2195,17 @@
     "src/routes/api/public/client-thumb.ts": "sha256:17303868f19559f806d5d31ce1e619000ab09f4bd9ee97de4ed27a5a393edb09",
     "src/routes/api/public/client-videos.$id.comments.ts": "sha256:fa584536364ace626757fc3138a63ceac9009a0086093328e5662c45e59d09c0",
     "src/routes/api/public/client-videos.$id.decision.ts": "sha256:72e71a23f3dae28cdc5520b939443565bb96dcd0c5e2e18748136e83972b43bc",
+    "src/routes/api/public/client-videos.$id.download.ts": "sha256:9395db04476439e5d0e4d1bd016780c3545a18ee303d94cbde30352e743283de",
     "src/routes/api/public/client-videos.$id.frame.ts": "sha256:879b825c0bb05dd9256b419c69fd33ba7e5f2d93315f3e807807d6d194c1e3fd",
     "src/routes/api/public/client-videos.$id.ts": "sha256:7bf425124e6a19d5620e76f8aeef94a076e02d26cb14d53800fc836182cc483d",
+    "src/routes/api/public/client-videos.approve.ts": "sha256:f65d2d493dbd9607a86ceba24dcc75a0fd3577d7a7bb123a6973c91c0414ae2b",
     "src/routes/api/public/client-videos.ts": "sha256:825dc8e9a69502c4736e1ae683dd5044254395121ede623c9e8d9b4c38b3d63d",
     "src/routes/api/public/client-wrapped.ts": "sha256:22c21638b3609c9653193949cb3696e2d080f78226100021626cca6532ae8310",
     "src/routes/api/public/hooks/client-video-ready.ts": "sha256:4f8693168cfc91a50d514ad3c00c6de85b3ef30b0580ad87b1c41a7f050d8958",
     "src/routes/api/public/links.ts": "sha256:62f06492fb2eb63a8e11fe3747a6df99c0ed1982824ccd757d6ce8131a7137ef",
     "src/routes/api/public/me.ts": "sha256:9b6a91902d1820f7f129cd76410dc14a2911921e7f30f15b50206b5d2da69db9",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/start.ts": "sha256:f3679c32558fb8ae503ed1d14393d10d7b8f13124769fe6cd00a862a18414679"
   }
 }
