@@ -11,12 +11,12 @@ const cors = {
 const fail = (status: number, error: string) => Response.json({ error }, { status, headers: cors });
 
 async function signedIn(request: Request) {
-  const { getDataAccessToken } = await authenticateApiRequest(request);
+  const { getDataAccessToken, userId } = await authenticateApiRequest(request);
   const token = await getDataAccessToken();
   const base = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!token || !base || !key) return null;
-  return { base, headers: { Authorization: `Bearer ${token}`, apikey: key } };
+  if (!token || !userId || !base || !key) return null;
+  return { base, userId, headers: { Authorization: `Bearer ${token}`, apikey: key } };
 }
 
 // Photos and files in the client's chat with HIBE, for the phone app. It carries the file itself, so it is not a JSON
@@ -63,13 +63,25 @@ export const Route = createFileRoute("/api/public/client-chat-file")({
           if (!auth) return fail(401, "Sign in required");
           const size = Number(request.headers.get("Content-Length") ?? "0");
           if (size > CHAT_FILE_MAX) return fail(413, "Bestand is groter dan 25 MB");
-          const who = await fetch(`${auth.base}/rest/v1/rpc/current_client_id`, {
-            method: "POST",
-            headers: { ...auth.headers, "Content-Type": "application/json" },
-            body: "{}",
-            signal: AbortSignal.timeout(10_000),
-          });
-          const clientId: unknown = who.ok ? await who.json() : null;
+          const rpc = (fn: string, args: Record<string, string>) =>
+            fetch(`${auth.base}/rest/v1/rpc/${fn}`, {
+              method: "POST",
+              headers: { ...auth.headers, "Content-Type": "application/json" },
+              body: JSON.stringify(args),
+              signal: AbortSignal.timeout(10_000),
+            });
+          // ?client= is HIBE answering in that client's chat: only staff may name a client, everyone else gets their own.
+          const named = new URL(request.url).searchParams.get("client");
+          let clientId: unknown = null;
+          if (named) {
+            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(named)) return fail(400, "Onbekende klant");
+            const staff = await rpc("has_role", { _user_id: auth.userId, _role: "admin" });
+            if (!staff.ok || (await staff.json()) !== true) return fail(403, "Alleen voor het HIBE-team");
+            clientId = named.toLowerCase();
+          } else {
+            const who = await rpc("current_client_id", {});
+            clientId = who.ok ? await who.json() : null;
+          }
           if (typeof clientId !== "string" || !clientId) return fail(403, "Je account is niet aan een klant gekoppeld");
           const bytes = await request.arrayBuffer();
           if (bytes.byteLength === 0) return fail(400, "Leeg bestand");

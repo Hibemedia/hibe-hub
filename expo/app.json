@@ -45,7 +45,7 @@
         "expo-image-picker",
         {
           "photosPermission": false,
-          "cameraPermission": false,
+          "cameraPermission": "HIBE gebruikt de camera alleen wanneer je in de chat op Camera tikt om een foto te maken en te sturen.",
           "microphonePermission": "HIBE gebruikt de microfoon alleen wanneer je een spraakbericht opneemt om een idee naar HIBE te sturen."
         }
       ],

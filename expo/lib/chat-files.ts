@@ -6,8 +6,8 @@ import { apiBaseUrl, apiFetch } from "@/lib/lovable-api";
 
 /** A photo or file chosen on this phone, before it is sent. */
 export type PickedFile = { uri: string; name: string; type: string; size: number | null; image: boolean };
-/** `null`: closed without choosing. `unavailable`: this installed version has no picker yet. */
-export type Picked = PickedFile | null | "unavailable";
+/** `null`: closed without choosing. `unavailable`: this installed version has no picker yet. `denied`: no camera access. */
+export type Picked = PickedFile | null | "unavailable" | "denied";
 export const CHAT_FILE_MAX = 25 * 1024 * 1024;
 
 // Both pickers are native code: an installed app from before they were added has none.
@@ -19,6 +19,18 @@ export async function pickPhoto(): Promise<Picked> {
   if (!photos) return "unavailable";
   // The system's own picker: the app sees only the photo that is chosen, so it asks for no access to the library.
   const result = await photos.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.8, allowsMultipleSelection: false });
+  const asset = result.canceled ? null : result.assets[0];
+  if (!asset) return null;
+  const type = asset.mimeType ?? "image/jpeg";
+  return { uri: asset.uri, name: asset.fileName ?? `foto.${type.split("/")[1] ?? "jpg"}`, type, size: asset.fileSize ?? null, image: true };
+}
+
+/** Opens the phone's camera for one photo. Asks for camera access the first time. */
+export async function takePhoto(): Promise<Picked> {
+  if (!photos) return "unavailable";
+  const access = await photos.requestCameraPermissionsAsync();
+  if (!access.granted) return "denied";
+  const result = await photos.launchCameraAsync({ mediaTypes: ["images"], quality: 0.8 });
   const asset = result.canceled ? null : result.assets[0];
   if (!asset) return null;
   const type = asset.mimeType ?? "image/jpeg";
@@ -40,11 +52,11 @@ export function fileSize(bytes: number | null | undefined): string {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
 }
 
-/** Sends the file to the client's own chat folder; the answer goes along with the message. */
-export async function uploadChatFile(file: PickedFile): Promise<{ path: string; name: string }> {
+/** Sends the file to the client's own chat folder; the answer goes along with the message. HIBE names the client it answers. */
+export async function uploadChatFile(file: PickedFile, clientId?: string): Promise<{ path: string; name: string }> {
   const bytes = await new File(file.uri).bytes();
   if (bytes.byteLength > CHAT_FILE_MAX) throw new Error("too large");
-  const res = await apiFetch(`/api/public/client-chat-file?name=${encodeURIComponent(file.name)}`, {
+  const res = await apiFetch(`/api/public/client-chat-file?name=${encodeURIComponent(file.name)}${clientId ? `&client=${encodeURIComponent(clientId)}` : ""}`, {
     method: "POST",
     headers: { "Content-Type": file.type },
     body: bytes as unknown as NonNullable<RequestInit["body"]>,

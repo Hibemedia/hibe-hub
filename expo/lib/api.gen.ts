@@ -831,7 +831,11 @@ export function sendClientChatMessage(input: SendClientChatMessageInput = {}): P
 
 export interface SendTeamChatMessageInput {
   clientId: string;
-  text: string;
+  text?: string;
+  attachment?: {
+    path: string;
+    name: string;
+  };
 }
 export interface SendTeamChatMessageOutput {
   id: string;

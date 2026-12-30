@@ -16,8 +16,9 @@ export default function TeamChatScreen() {
         setTitle(chat.clientName);
         return { messages: chat.messages };
       },
-      send: (message) => sendTeamChatMessage({ clientId: id, text: message.text ?? "" }),
-      files: false,
+      send: (message) => sendTeamChatMessage({ clientId: id, ...message }),
+      files: true,
+      clientId: id,
       tab: false,
       placeholder: "Antwoord namens HIBE",
       empty: { title: "Nog geen berichten", text: "Schrijf het eerste bericht. De klant krijgt er een melding van in de app." },

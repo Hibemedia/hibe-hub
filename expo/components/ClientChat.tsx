@@ -12,7 +12,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useCover } from "@/components/VideoStill";
 import { getClientChat, sendClientChatMessage, type GetClientChatOutput } from "@/lib/api.gen";
-import { CHAT_FILE_MAX, fileSize, openChatFile, type Picked, type PickedFile, pickDocument, pickPhoto, uploadChatFile } from "@/lib/chat-files";
+import { CHAT_FILE_MAX, fileSize, openChatFile, type Picked, type PickedFile, pickDocument, pickPhoto, takePhoto, uploadChatFile } from "@/lib/chat-files";
 import { setChatUnread } from "@/lib/chat-unread";
 import { fmtDay } from "@/lib/format";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -33,6 +33,8 @@ export type ChatSource = {
   send: (message: { text?: string; attachment?: { path: string; name: string } }) => Promise<Message>;
   /** Photos and files can be added. */
   files: boolean;
+  /** HIBE answering: the client whose chat folder a file goes to. */
+  clientId?: string;
   /** A pushed screen has the system header above it; a tab draws its own title. */
   tab: boolean;
   placeholder: string;
@@ -263,7 +265,7 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
     setDrafts((list) => list.map((d) => (d.key === draft.key ? { ...d, failed: false } : d)));
     try {
       // A file that already went up is not sent again on a retry.
-      const uploaded = draft.uploaded ?? (draft.file ? await uploadChatFile(draft.file) : undefined);
+      const uploaded = draft.uploaded ?? (draft.file ? await uploadChatFile(draft.file, source.clientId) : undefined);
       if (uploaded && !draft.uploaded) setDrafts((list) => list.map((d) => (d.key === draft.key ? { ...d, uploaded } : d)));
       const sent = await source.send({ ...(draft.text ? { text: draft.text } : {}), ...(uploaded ? { attachment: uploaded } : {}) });
       setMessages((list) => (list.some((m) => m.id === sent.id) ? list : [...list, { ...sent, mine: true }]));
@@ -288,6 +290,7 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
     try {
       const picked = await pick();
       if (picked === "unavailable") toast.show({ message: "Bijlagen werken pas na een update van de app." });
+      else if (picked === "denied") toast.show({ message: "Geef HIBE toegang tot de camera in de instellingen van je telefoon.", symbol: "exclamationmark.triangle" });
       else if (picked && picked.size != null && picked.size > CHAT_FILE_MAX) toast.show({ message: "Dit bestand is groter dan 25 MB.", symbol: "exclamationmark.triangle" });
       else if (picked) setFile(picked);
     } catch {
@@ -306,6 +309,15 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
     <View className="gap-stack px-margin pb-stack pt-stack">
       {choosing ? (
         <View className="flex-row gap-stack">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Foto maken"
+            onPress={() => void choose(takePhoto)}
+            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-muted px-inset active:opacity-70"
+          >
+            <SymbolView {...symbolProps("camera")} size={18} tintColor={colors.foreground} />
+            <Text className="font-strong">Camera</Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Foto kiezen"

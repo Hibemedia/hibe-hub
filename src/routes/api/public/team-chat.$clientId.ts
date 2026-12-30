@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { ClientChatMessage, toChatMessage } from "@/lib/api-schemas/client-chat";
+import { CHAT_BUCKET, ClientChatMessage, ownChatPath, toChatMessage } from "@/lib/api-schemas/client-chat";
 import { notifyClientOfReply } from "@/lib/client-chat.server";
 import { requireTeam } from "@/lib/team.server";
 
@@ -35,20 +35,39 @@ export const Route = createFileRoute("/api/public/team-chat/$clientId")({
       }),
       apiPost({
         name: "sendTeamChatMessage",
-        input: z.object({ clientId: z.uuid(), text: z.string().trim().min(1).max(4000) }),
+        // `attachment`: a file this caller uploaded first through /api/public/client-chat-file?client=.
+        input: z.object({
+          clientId: z.uuid(),
+          text: z.string().trim().max(4000).optional(),
+          attachment: z.object({ path: z.string().max(400), name: z.string().trim().min(1).max(200) }).optional(),
+        }),
         output: ClientChatMessage,
         handler: async ({ input, supabase, userId }) => {
           await requireTeam(supabase, userId);
+          const text = input.text ?? "";
+          if (!text && !input.attachment) throw apiError(400, "Een bericht heeft tekst of een bijlage nodig");
+          let file: { attachment_path: string; attachment_name: string; attachment_type: string; attachment_size: number | null } | null = null;
+          if (input.attachment) {
+            const path = input.attachment.path;
+            if (!ownChatPath(path, input.clientId)) throw apiError(403, "Deze bijlage hoort niet bij deze klant");
+            // Size and kind come from the stored file itself, never from the phone.
+            const [, folder, fileName] = path.split("/");
+            const found = await supabase.storage.from(CHAT_BUCKET).list(`${input.clientId}/${folder}`, { limit: 10 });
+            const stored = found.data?.find((f) => f.name === fileName);
+            if (found.error || !stored) throw apiError(404, "De bijlage is niet gevonden");
+            const meta = (stored.metadata ?? {}) as { size?: number; mimetype?: string };
+            file = { attachment_path: path, attachment_name: input.attachment.name, attachment_type: meta.mimetype ?? "application/octet-stream", attachment_size: meta.size ?? null };
+          }
           const { data, error } = await supabase
             .from("client_chat_messages")
-            .insert({ client_id: input.clientId, sender_id: userId, from_hibe: true, body: input.text })
+            .insert({ client_id: input.clientId, sender_id: userId, from_hibe: true, body: text, ...file })
             .select(COLUMNS)
             .single();
           if (error) throw error;
           const mark = await supabase.from("client_chat_reads").upsert({ client_id: input.clientId, side: "hibe", last_read_at: new Date().toISOString() });
           if (mark.error) console.error("Marking the client chat as read failed", mark.error);
           // Best effort: the client's phones hear about the answer, as when HIBE answers on the website.
-          await notifyClientOfReply(input.clientId, input.text);
+          await notifyClientOfReply(input.clientId, text || `Bijlage: ${input.attachment?.name ?? "bestand"}`);
           return toChatMessage(data, userId, new Map());
         },
       }),

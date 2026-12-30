@@ -57,7 +57,7 @@ export default function IdeaScreen() {
     try {
       const picked = await pickPhoto();
       if (picked === "unavailable") setProblem("Een foto meesturen werkt pas na een update van de app.");
-      else if (picked) {
+      else if (picked && picked !== "denied") {
         done.current = { ...done.current, photo: undefined } as typeof done.current;
         setPhoto(picked);
       }

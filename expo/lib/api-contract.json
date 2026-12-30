@@ -3544,13 +3544,29 @@
           },
           "text": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 4000
+          },
+          "attachment": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "path",
+              "name"
+            ]
           }
         },
         "required": [
-          "clientId",
-          "text"
+          "clientId"
         ]
       },
       "output": {
@@ -4013,7 +4029,7 @@
     "src/lib/wrapped.ts": "sha256:cb8863e2d69b059c11ff0eaead70b0dd5dc0ef517ab846922b3c027338fe7f89",
     "src/routes/api/public/client-account.deletion.ts": "sha256:be3947dbcb0f35e32dd41948489d8bea83aa7d99e2405461972503d2198c20e0",
     "src/routes/api/public/client-account.ts": "sha256:4792d01dd0e4dae7a1dfbc27f347240557ee2863f738c01157073ee0451160c1",
-    "src/routes/api/public/client-chat-file.ts": "sha256:29eda47095a7ae40807990f06e7b67de008e40334e5a67a8a2a727d37c0a8f4b",
+    "src/routes/api/public/client-chat-file.ts": "sha256:de0c5b5035cd36abb8f79f3302d2b7a91a679d4aa477eb6076a585e78ed664c6",
     "src/routes/api/public/client-chat.ts": "sha256:38f405ddbcbdbd8c74e0878acc25afbd42d5f107d5311b1602969c8049415b16",
     "src/routes/api/public/client-library.$id.link.ts": "sha256:2d6a2e3d1e56659eef8599509dc7de0ff55812472302ce165446870880a327a7",
     "src/routes/api/public/client-library.ts": "sha256:2c27158842f3d21d9f26381920403335eaba2cbac63f1c56b6541e2eaf312f27",
@@ -4041,7 +4057,7 @@
     "src/routes/api/public/me.ts": "sha256:ae92d148f3a7a62e5abaab71f11336e83aae88cda89a8584b86a60291b8d3203",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",
     "src/routes/api/public/team-agenda.ts": "sha256:8e0e8da5d354590baae70faaad4c8a2a51b3fbd0f99002623de49706ddfd32d5",
-    "src/routes/api/public/team-chat.$clientId.ts": "sha256:4ee79c616401443dcea04566d5d163bccf701f563437acfe09ca305957cdf860",
+    "src/routes/api/public/team-chat.$clientId.ts": "sha256:5ea40c2e3c85e5d98370032a70bfa3463c4280b76336af79991d07f25fa86cbb",
     "src/routes/api/public/team-chat.ts": "sha256:d5209586233f90bea3f3510acaca392537bfc7af10642e0727da8952c28d173c",
     "src/routes/api/public/team-day.ts": "sha256:691016719e4e99b915a6e2aaba27be863c396be2128a7f84eb3aab8cd2044879",
     "src/routes/api/public/team-rooms.$roomId.ts": "sha256:0ff740590272874be809b229b27f95d5006e18a983519623d172f1712ee32b65",
