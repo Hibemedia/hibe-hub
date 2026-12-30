@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, FileText, Loader2, Paperclip, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/PageHeader";
@@ -10,12 +10,46 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useClient } from "@/context/ClientContext";
 import { markClientChatRead, useClientChatMessages, useClientChatThreads } from "@/hooks/useClientChat";
+import { savePrivateFile, useStorageBlobUrl } from "@/hooks/useStorageBlobUrl";
+import { supabase } from "@/integrations/supabase/client";
+import { CHAT_BUCKET, CHAT_FILE_MAX, isInlineImage, safeFileName } from "@/lib/api-schemas/client-chat";
+import { chatPreview, type ChatLine } from "@/lib/clientChat";
 import { replyToClientChat } from "@/lib/client-chat.functions";
 import { useSearchParams } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
 const day = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+
+const fileSize = (n: number | null | undefined) => (n == null ? "" : n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} kB`);
+
+/** A photo is shown in the conversation; any other file is a row that saves it. Both are fetched with the signed-in session. */
+function Attachment({ line }: { line: ChatLine }) {
+  const path = line.attachment_path ?? null;
+  const name = line.attachment_name || "bestand";
+  const image = isInlineImage(line.attachment_type);
+  const src = useStorageBlobUrl(CHAT_BUCKET, path, image);
+  if (!path) return null;
+  const save = async () => {
+    if (!(await savePrivateFile(CHAT_BUCKET, path, name))) toast.error("Het bestand kon niet worden opgehaald.");
+  };
+  if (image) {
+    return (
+      <button type="button" onClick={() => void save()} aria-label={`Foto ${name} downloaden`} className="mb-1 block overflow-hidden rounded-md">
+        {src ? <img src={src} alt={name} className="max-h-64 max-w-full object-contain" /> : <span className="block h-32 w-48 animate-pulse bg-background/20" />}
+      </button>
+    );
+  }
+  return (
+    <button type="button" onClick={() => void save()} aria-label={`Bestand ${name} downloaden`} className="mb-1 flex min-h-10 w-full items-center gap-2 rounded-md border border-current/20 px-2.5 py-1.5 text-left">
+      <FileText className="h-4 w-4 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{name}</span>
+        <span className="block text-[11px] opacity-60">{fileSize(line.attachment_size)}</span>
+      </span>
+    </button>
+  );
+}
 
 /** HIBE answers clients here; clients write from the phone app. One conversation per client, shared by the team. */
 export default function HibeKlantchat() {
@@ -28,6 +62,8 @@ export default function HibeKlantchat() {
   const reply = useServerFn(replyToClientChat);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const name = (id: string) => clients.find((c) => c.id === id)?.name ?? "Klant";
   const withThread = new Set(threads.map((t) => t.clientId));
@@ -43,17 +79,30 @@ export default function HibeKlantchat() {
 
   const open = (id: string | null) => {
     setText("");
+    setFile(null);
     setParams(id ? { klant: id } : {});
   };
 
   const send = async () => {
     const body = text.trim();
-    if (!body || !clientId || sending) return;
+    if ((!body && !file) || !clientId || sending) return;
+    if (file && file.size > CHAT_FILE_MAX) {
+      toast.error("Het bestand is groter dan 25 MB.");
+      return;
+    }
     setSending(true);
     try {
-      const res = await reply({ data: { clientId, text: body } });
+      let attachment: { path: string; name: string } | undefined;
+      if (file) {
+        const path = `${clientId}/${crypto.randomUUID()}/${safeFileName(file.name)}`;
+        const up = await supabase.storage.from(CHAT_BUCKET).upload(path, file, { contentType: file.type || "application/octet-stream" });
+        if (up.error) throw up.error;
+        attachment = { path, name: file.name.slice(0, 200) || "bestand" };
+      }
+      const res = await reply({ data: { clientId, text: body, ...(attachment ? { attachment } : {}) } });
       if (!res.ok) throw new Error("not saved");
       setText("");
+      setFile(null);
       await Promise.all([qc.invalidateQueries({ queryKey: ["client-chat", clientId] }), qc.invalidateQueries({ queryKey: ["client-chat-threads"] })]);
     } catch {
       toast.error("Je bericht is niet verstuurd. Probeer het opnieuw.");
@@ -75,7 +124,7 @@ export default function HibeKlantchat() {
             <button key={t.clientId} onClick={() => open(t.clientId)} className={cn("flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left", t.clientId === clientId ? "bg-foreground text-background" : "hover:bg-muted")}>
               <span className="min-w-0 flex-1">
                 <span className={cn("block truncate text-sm", t.unread > 0 ? "font-bold" : "font-semibold")}>{name(t.clientId)}</span>
-                <span className="block truncate text-xs opacity-70">{t.last.from_hibe ? "HIBE: " : ""}{t.last.body}</span>
+                <span className="block truncate text-xs opacity-70">{t.last.from_hibe ? "HIBE: " : ""}{chatPreview(t.last)}</span>
               </span>
               {t.unread > 0 && t.clientId !== clientId && <span className="min-w-5 rounded-full bg-lime px-1.5 text-center text-[11px] font-bold leading-5 text-lime-foreground tabular" aria-label={`${t.unread} ongelezen`}>{t.unread}</span>}
             </button>
@@ -105,7 +154,8 @@ export default function HibeKlantchat() {
                     <div className={cn("flex gap-2 py-1", m.from_hibe ? "justify-end" : "justify-start")}>
                       {!m.from_hibe && <UserAvatar userId={m.sender_id} size={28} />}
                       <div className={cn("max-w-[75%] rounded-lg px-3 py-2", m.from_hibe ? "bg-foreground text-background" : "bg-muted")}>
-                        <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>
+                        <Attachment line={m} />
+                        {m.body.trim() && <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>}
                         <p className="mt-1 text-right text-[11px] opacity-60">{time(m.created_at)}</p>
                       </div>
                       {m.from_hibe && <UserAvatar userId={m.sender_id} size={28} />}
@@ -116,7 +166,17 @@ export default function HibeKlantchat() {
               <div ref={endRef} />
             </div>
             <div className="shrink-0 border-t border-border p-3">
+              {file && (
+                <div className="mb-2 flex items-center gap-2 rounded-md bg-muted px-2.5 py-1.5 text-sm">
+                  <FileText className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{file.name}</span>
+                  <span className="text-xs text-muted-foreground">{fileSize(file.size)}</span>
+                  <button type="button" onClick={() => setFile(null)} aria-label="Bijlage weghalen" className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-background"><X className="h-4 w-4" /></button>
+                </div>
+              )}
               <div className="flex items-end gap-2">
+                <input ref={fileRef} type="file" className="hidden" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+                <Button type="button" size="icon" variant="outline" aria-label="Foto of bestand toevoegen" disabled={sending} onClick={() => fileRef.current?.click()}><Paperclip className="h-4 w-4" /></Button>
                 <Textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -127,7 +187,7 @@ export default function HibeKlantchat() {
                   placeholder={`Bericht aan ${name(clientId)}`}
                   className="max-h-40 min-h-10 resize-none"
                 />
-                <Button size="icon" aria-label="Versturen" disabled={!text.trim() || sending} onClick={() => void send()}><Send className="h-4 w-4" /></Button>
+                <Button size="icon" aria-label="Versturen" disabled={(!text.trim() && !file) || sending} onClick={() => void send()}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</Button>
               </div>
             </div>
           </section>

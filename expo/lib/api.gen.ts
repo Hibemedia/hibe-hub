@@ -138,9 +138,20 @@ export interface GetClientChatOutput {
     senderName: string;
     mine: boolean;
     text: string;
+    attachment?: {
+      name: string;
+      type: string;
+      size: number | null;
+      url: string;
+      image: boolean;
+    } | null;
     createdAt: string;
   }[];
   unread: number;
+  team?: {
+    name: string;
+    avatar: string | null;
+  }[];
 }
 export function getClientChat(input: GetClientChatInput = {}): Promise<GetClientChatOutput> {
   return api.get<GetClientChatOutput>(`/api/public/client-chat` + "?input=" + encodeURIComponent(JSON.stringify(input)));
@@ -537,7 +548,11 @@ export function requestClientMoment(input: RequestClientMomentInput): Promise<Re
 }
 
 export interface SendClientChatMessageInput {
-  text: string;
+  text?: string;
+  attachment?: {
+    path: string;
+    name: string;
+  };
 }
 export interface SendClientChatMessageOutput {
   id: string;
@@ -545,9 +560,16 @@ export interface SendClientChatMessageOutput {
   senderName: string;
   mine: boolean;
   text: string;
+  attachment?: {
+    name: string;
+    type: string;
+    size: number | null;
+    url: string;
+    image: boolean;
+  } | null;
   createdAt: string;
 }
-export function sendClientChatMessage(input: SendClientChatMessageInput): Promise<SendClientChatMessageOutput> {
+export function sendClientChatMessage(input: SendClientChatMessageInput = {}): Promise<SendClientChatMessageOutput> {
   return api.post<SendClientChatMessageOutput>(`/api/public/client-chat`, input);
 }
 

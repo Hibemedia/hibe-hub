@@ -46,6 +46,7 @@ import { Route as ClientVideosIndexRouteImport } from './routes/_client.videos.i
 import { Route as ClientVideosVideoIdRouteImport } from './routes/_client.videos.$videoId'
 import { Route as ApiPublicClientAccountRouteImport } from './routes/api/public/client-account'
 import { Route as ApiPublicClientChatRouteImport } from './routes/api/public/client-chat'
+import { Route as ApiPublicClientChatFileRouteImport } from './routes/api/public/client-chat-file'
 import { Route as ApiPublicClientLibraryRouteImport } from './routes/api/public/client-library'
 import { Route as ApiPublicClientMedalsRouteImport } from './routes/api/public/client-medals'
 import { Route as ApiPublicClientMilestonesRouteImport } from './routes/api/public/client-milestones'
@@ -285,6 +286,11 @@ const ApiPublicClientAccountRoute = ApiPublicClientAccountRouteImport.update({
 const ApiPublicClientChatRoute = ApiPublicClientChatRouteImport.update({
   id: '/api/public/client-chat',
   path: '/api/public/client-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClientChatFileRoute = ApiPublicClientChatFileRouteImport.update({
+  id: '/api/public/client-chat-file',
+  path: '/api/public/client-chat-file',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicClientLibraryRoute = ApiPublicClientLibraryRouteImport.update({
@@ -619,6 +625,7 @@ export interface FileRoutesByFullPath {
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
   '/api/public/client-account': typeof ApiPublicClientAccountRouteWithChildren
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
+  '/api/public/client-chat-file': typeof ApiPublicClientChatFileRoute
   '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
   '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
   '/api/public/client-milestones': typeof ApiPublicClientMilestonesRoute
@@ -712,6 +719,7 @@ export interface FileRoutesByTo {
   '/videos/$videoId': typeof ClientVideosVideoIdRoute
   '/api/public/client-account': typeof ApiPublicClientAccountRouteWithChildren
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
+  '/api/public/client-chat-file': typeof ApiPublicClientChatFileRoute
   '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
   '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
   '/api/public/client-milestones': typeof ApiPublicClientMilestonesRoute
@@ -806,6 +814,7 @@ export interface FileRoutesById {
   '/_client/videos/$videoId': typeof ClientVideosVideoIdRoute
   '/api/public/client-account': typeof ApiPublicClientAccountRouteWithChildren
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
+  '/api/public/client-chat-file': typeof ApiPublicClientChatFileRoute
   '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
   '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
   '/api/public/client-milestones': typeof ApiPublicClientMilestonesRoute
@@ -902,6 +911,7 @@ export interface FileRouteTypes {
     | '/videos/$videoId'
     | '/api/public/client-account'
     | '/api/public/client-chat'
+    | '/api/public/client-chat-file'
     | '/api/public/client-library'
     | '/api/public/client-medals'
     | '/api/public/client-milestones'
@@ -995,6 +1005,7 @@ export interface FileRouteTypes {
     | '/videos/$videoId'
     | '/api/public/client-account'
     | '/api/public/client-chat'
+    | '/api/public/client-chat-file'
     | '/api/public/client-library'
     | '/api/public/client-medals'
     | '/api/public/client-milestones'
@@ -1088,6 +1099,7 @@ export interface FileRouteTypes {
     | '/_client/videos/$videoId'
     | '/api/public/client-account'
     | '/api/public/client-chat'
+    | '/api/public/client-chat-file'
     | '/api/public/client-library'
     | '/api/public/client-medals'
     | '/api/public/client-milestones'
@@ -1157,6 +1169,7 @@ export interface RootRouteChildren {
   UitnodigingTokenRoute: typeof UitnodigingTokenRoute
   ApiPublicClientAccountRoute: typeof ApiPublicClientAccountRouteWithChildren
   ApiPublicClientChatRoute: typeof ApiPublicClientChatRoute
+  ApiPublicClientChatFileRoute: typeof ApiPublicClientChatFileRoute
   ApiPublicClientLibraryRoute: typeof ApiPublicClientLibraryRouteWithChildren
   ApiPublicClientMedalsRoute: typeof ApiPublicClientMedalsRoute
   ApiPublicClientMilestonesRoute: typeof ApiPublicClientMilestonesRoute
@@ -1437,6 +1450,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/client-chat'
       fullPath: '/api/public/client-chat'
       preLoaderRoute: typeof ApiPublicClientChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-chat-file': {
+      id: '/api/public/client-chat-file'
+      path: '/api/public/client-chat-file'
+      fullPath: '/api/public/client-chat-file'
+      preLoaderRoute: typeof ApiPublicClientChatFileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/client-library': {
@@ -2071,6 +2091,7 @@ const rootRouteChildren: RootRouteChildren = {
   UitnodigingTokenRoute: UitnodigingTokenRoute,
   ApiPublicClientAccountRoute: ApiPublicClientAccountRouteWithChildren,
   ApiPublicClientChatRoute: ApiPublicClientChatRoute,
+  ApiPublicClientChatFileRoute: ApiPublicClientChatFileRoute,
   ApiPublicClientLibraryRoute: ApiPublicClientLibraryRouteWithChildren,
   ApiPublicClientMedalsRoute: ApiPublicClientMedalsRoute,
   ApiPublicClientMilestonesRoute: ApiPublicClientMilestonesRoute,

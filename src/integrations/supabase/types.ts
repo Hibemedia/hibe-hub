@@ -309,6 +309,10 @@ export type Database = {
       }
       client_chat_messages: {
         Row: {
+          attachment_name: string | null
+          attachment_path: string | null
+          attachment_size: number | null
+          attachment_type: string | null
           body: string
           client_id: string
           created_at: string
@@ -318,6 +322,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
           body: string
           client_id: string
           created_at?: string
@@ -326,6 +334,10 @@ export type Database = {
           sender_id?: string
         }
         Update: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
           body?: string
           client_id?: string
           created_at?: string
@@ -2009,6 +2021,14 @@ export type Database = {
         }[]
       }
       claim_invite_link: { Args: { _token: string }; Returns: string }
+      client_chat_team: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          id: string
+          name: string
+        }[]
+      }
       client_moment_crew: {
         Args: Record<PropertyKey, never>
         Returns: {

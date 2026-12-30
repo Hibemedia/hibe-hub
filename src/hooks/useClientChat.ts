@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { chatThreads, type ChatLine } from "@/lib/clientChat";
 
-const COLUMNS = "id, client_id, sender_id, from_hibe, body, created_at";
+const COLUMNS = "id, client_id, sender_id, from_hibe, body, created_at, attachment_path, attachment_name, attachment_type, attachment_size";
 
 /** HIBE's list of client conversations, from the newest messages across all clients. */
 export function useClientChatThreads(enabled = true) {

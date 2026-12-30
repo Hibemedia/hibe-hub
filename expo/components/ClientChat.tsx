@@ -1,4 +1,5 @@
 import { useFocusEffect } from "expo-router";
+import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
@@ -8,7 +9,10 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
+import { useCover } from "@/components/VideoStill";
 import { getClientChat, sendClientChatMessage, type GetClientChatOutput } from "@/lib/api.gen";
+import { CHAT_FILE_MAX, fileSize, openChatFile, type Picked, type PickedFile, pickDocument, pickPhoto, uploadChatFile } from "@/lib/chat-files";
 import { setChatUnread } from "@/lib/chat-unread";
 import { fmtDay } from "@/lib/format";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -18,7 +22,8 @@ import { cn } from "@/lib/utils";
 
 type Message = GetClientChatOutput["messages"][number];
 // A message on its way: shown at once, and kept with a retry when sending fails.
-type Draft = { key: string; text: string; failed: boolean };
+type Draft = { key: string; text: string; failed: boolean; file?: PickedFile; uploaded?: { path: string; name: string } };
+type Member = NonNullable<GetClientChatOutput["team"]>[number];
 type Row = { kind: "sent"; message: Message } | { kind: "draft"; draft: Draft };
 type Load = { state: "loading" } | { state: "ready" } | { state: "failed"; message: string };
 
@@ -29,9 +34,81 @@ function stamp(iso: string): string {
   return d.toDateString() === new Date().toDateString() ? time : `${fmtDay(iso)} ${time}`;
 }
 
+/** A photo in the conversation, or a row for any other file. A sent one opens on tap; one on its way shows from this phone. */
+function Attachment({
+  name,
+  size,
+  image,
+  remote,
+  local,
+  light,
+}: {
+  name: string;
+  size: number | null;
+  image: boolean;
+  remote?: string;
+  local?: string;
+  light: boolean;
+}) {
+  const colors = useThemeColors();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const fetched = useCover(image ? remote : null);
+  const source = local ? { uri: local } : fetched;
+  const open = async () => {
+    if (!remote || busy) return;
+    setBusy(true);
+    try {
+      if ((await openChatFile(remote, name)) === "unavailable") toast.show({ message: "Openen werkt pas na een update van de app." });
+    } catch {
+      toast.show({ message: "Het bestand kon niet worden geopend. Probeer het opnieuw.", symbol: "exclamationmark.triangle" });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const tint = light ? colors.primaryForeground : colors.foreground;
+  const body = image ? (
+    <Image
+      source={source}
+      contentFit="cover"
+      transition={150}
+      accessibilityIgnoresInvertColors
+      style={{ width: 220, height: 165, borderRadius: 8, backgroundColor: colors.muted }}
+    />
+  ) : (
+    <View className="min-h-[44px] flex-row items-center gap-stack">
+      <SymbolView {...symbolProps("doc")} size={22} tintColor={tint} />
+      <View className="flex-1">
+        <Text className={cn("font-strong", light && "text-primary-foreground")} numberOfLines={1}>
+          {name}
+        </Text>
+        {size != null ? (
+          <Text variant="caption" className={light ? "text-primary-foreground opacity-70" : ""}>
+            {fileSize(size)}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+  if (!remote) return body;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${image ? "Foto" : "Bestand"} ${name} openen`}
+      accessibilityState={{ busy }}
+      onPress={() => void open()}
+      className={cn("active:opacity-70", busy && "opacity-60")}
+    >
+      {body}
+    </Pressable>
+  );
+}
+
 function Bubble({ row, onRetry }: { row: Row; onRetry: (draft: Draft) => void }) {
   const fromHibe = row.kind === "sent" && row.message.fromHibe;
   const text = row.kind === "sent" ? row.message.text : row.draft.text;
+  const sentFile = row.kind === "sent" ? row.message.attachment : null;
+  const draftFile = row.kind === "draft" ? row.draft.file : undefined;
   const note =
     row.kind === "draft"
       ? row.draft.failed
@@ -43,8 +120,13 @@ function Bubble({ row, onRetry }: { row: Row; onRetry: (draft: Draft) => void })
   const failed = row.kind === "draft" && row.draft.failed;
   const bubble = (
     <View className={cn("max-w-[82%] gap-inline", fromHibe ? "self-start" : "self-end")}>
-      <View className={cn("rounded-card px-inset py-item", fromHibe ? "bg-card" : "bg-primary")}>
-        <Text className={fromHibe ? "" : "text-primary-foreground"}>{text}</Text>
+      <View className={cn("gap-stack rounded-card px-inset py-item", fromHibe ? "bg-card" : "bg-primary")}>
+        {sentFile ? (
+          <Attachment name={sentFile.name} size={sentFile.size} image={sentFile.image} remote={sentFile.url} light={!fromHibe} />
+        ) : draftFile ? (
+          <Attachment name={draftFile.name} size={draftFile.size} image={draftFile.image} local={draftFile.uri} light />
+        ) : null}
+        {text ? <Text className={fromHibe ? "" : "text-primary-foreground"}>{text}</Text> : null}
       </View>
       <Text variant="caption" className={cn(fromHibe ? "" : "text-right", failed && "text-destructive")}>
         {note}
@@ -56,12 +138,33 @@ function Bubble({ row, onRetry }: { row: Row; onRetry: (draft: Draft) => void })
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Niet verstuurd: ${draft.text}. Opnieuw proberen`}
+      accessibilityLabel={`Niet verstuurd: ${draft.text || draft.file?.name || "bericht"}. Opnieuw proberen`}
       onPress={() => onRetry(draft)}
       className="min-h-[44px] px-margin py-inline active:opacity-60"
     >
       {bubble}
     </Pressable>
+  );
+}
+
+/** "Bram, Jeroen en Lisa" — at most three names, then how many more. */
+export function teamNames(names: string[]): string {
+  const shown = names.slice(0, 3);
+  const rest = names.length - shown.length;
+  if (rest > 0) return `${shown.join(", ")} en ${rest} ${rest === 1 ? "ander" : "anderen"}`;
+  if (shown.length <= 1) return shown[0] ?? "";
+  return `${shown.slice(0, -1).join(", ")} en ${shown[shown.length - 1]}`;
+}
+
+function Face({ member }: { member: Member }) {
+  const colors = useThemeColors();
+  const photo = useCover(member.avatar);
+  return photo ? (
+    <Image source={photo} contentFit="cover" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.muted }} />
+  ) : (
+    <View className="h-[36px] w-[36px] items-center justify-center rounded-full bg-muted">
+      <Text className="font-strong text-[15px]">{member.name.charAt(0).toLocaleUpperCase("nl-NL")}</Text>
+    </View>
   );
 }
 
@@ -73,12 +176,17 @@ export function ClientChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [text, setText] = useState("");
+  const [team, setTeam] = useState<Member[]>([]);
+  const [file, setFile] = useState<PickedFile | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const toast = useToast();
   const counter = useRef(0);
 
   const fetchChat = useCallback(async () => {
     try {
       const chat = await getClientChat();
       setMessages(chat.messages);
+      if (chat.team) setTeam(chat.team);
       setChatUnread(0);
       setLoad({ state: "ready" });
     } catch (error) {
@@ -109,7 +217,10 @@ export function ClientChat() {
   const deliver = async (draft: Draft) => {
     setDrafts((list) => list.map((d) => (d.key === draft.key ? { ...d, failed: false } : d)));
     try {
-      const sent = await sendClientChatMessage({ text: draft.text });
+      // A file that already went up is not sent again on a retry.
+      const uploaded = draft.uploaded ?? (draft.file ? await uploadChatFile(draft.file) : undefined);
+      if (uploaded && !draft.uploaded) setDrafts((list) => list.map((d) => (d.key === draft.key ? { ...d, uploaded } : d)));
+      const sent = await sendClientChatMessage({ ...(draft.text ? { text: draft.text } : {}), ...(uploaded ? { attachment: uploaded } : {}) });
       setMessages((list) => (list.some((m) => m.id === sent.id) ? list : [...list, { ...sent, mine: true }]));
       setDrafts((list) => list.filter((d) => d.key !== draft.key));
     } catch {
@@ -119,12 +230,26 @@ export function ClientChat() {
 
   const send = () => {
     const body = text.trim();
-    if (!body) return;
-    const draft: Draft = { key: `draft-${++counter.current}`, text: body, failed: false };
+    if (!body && !file) return;
+    const draft: Draft = { key: `draft-${++counter.current}`, text: body, failed: false, ...(file ? { file } : {}) };
     setDrafts((list) => [...list, draft]);
     setText("");
+    setFile(null);
     void deliver(draft);
   };
+
+  const choose = async (pick: () => Promise<Picked>) => {
+    setChoosing(false);
+    try {
+      const picked = await pick();
+      if (picked === "unavailable") toast.show({ message: "Bijlagen werken pas na een update van de app." });
+      else if (picked && picked.size != null && picked.size > CHAT_FILE_MAX) toast.show({ message: "Dit bestand is groter dan 25 MB.", symbol: "exclamationmark.triangle" });
+      else if (picked) setFile(picked);
+    } catch {
+      toast.show({ message: "Het bestand kon niet worden gekozen.", symbol: "exclamationmark.triangle" });
+    }
+  };
+  const canSend = !!text.trim() || !!file;
 
   // Newest first: the list is drawn from the bottom up, so the latest message sits above the field.
   const rows: Row[] = [
@@ -133,27 +258,81 @@ export function ClientChat() {
   ];
 
   const composer = (
-    <View className="flex-row items-end gap-stack px-margin pb-stack pt-stack">
-      <Input
-        accessibilityLabel="Bericht"
-        placeholder="Bericht aan HIBE"
-        placeholderTextColor={colors.mutedForeground}
-        value={text}
-        onChangeText={setText}
-        multiline
-        maxLength={4000}
-        className="max-h-[120px] flex-1 bg-card font-body"
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Versturen"
-        accessibilityState={{ disabled: !text.trim() }}
-        disabled={!text.trim()}
-        onPress={send}
-        className={cn("h-[44px] w-[44px] items-center justify-center rounded-control bg-primary active:opacity-70", !text.trim() && "opacity-40")}
-      >
-        <SymbolView {...symbolProps("arrow.up")} size={20} tintColor={colors.primaryForeground} />
-      </Pressable>
+    <View className="gap-stack px-margin pb-stack pt-stack">
+      {choosing ? (
+        <View className="flex-row gap-stack">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Foto kiezen"
+            onPress={() => void choose(pickPhoto)}
+            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-muted px-inset active:opacity-70"
+          >
+            <SymbolView {...symbolProps("photo")} size={18} tintColor={colors.foreground} />
+            <Text className="font-strong">Foto</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Bestand kiezen"
+            onPress={() => void choose(pickDocument)}
+            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-muted px-inset active:opacity-70"
+          >
+            <SymbolView {...symbolProps("doc")} size={18} tintColor={colors.foreground} />
+            <Text className="font-strong">Bestand</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {file ? (
+        <View className="min-h-[44px] flex-row items-center gap-stack rounded-control bg-muted pl-inset">
+          {file.image ? (
+            <Image source={{ uri: file.uri }} contentFit="cover" style={{ width: 32, height: 32, borderRadius: 6 }} />
+          ) : (
+            <SymbolView {...symbolProps("doc")} size={20} tintColor={colors.foreground} />
+          )}
+          <Text className="flex-1 font-strong" numberOfLines={1}>
+            {file.name}
+          </Text>
+          {file.size != null ? <Text variant="caption">{fileSize(file.size)}</Text> : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Bijlage weghalen"
+            onPress={() => setFile(null)}
+            className="h-[44px] w-[44px] items-center justify-center active:opacity-60"
+          >
+            <SymbolView {...symbolProps("xmark")} size={16} tintColor={colors.mutedForeground} />
+          </Pressable>
+        </View>
+      ) : null}
+      <View className="flex-row items-end gap-stack">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Foto of bestand toevoegen"
+          accessibilityState={{ expanded: choosing }}
+          onPress={() => setChoosing((open) => !open)}
+          className="h-[44px] w-[44px] items-center justify-center rounded-control bg-muted active:opacity-70"
+        >
+          <SymbolView {...symbolProps(choosing ? "xmark" : "plus")} size={20} tintColor={colors.foreground} />
+        </Pressable>
+        <Input
+          accessibilityLabel="Bericht"
+          placeholder="Bericht aan HIBE"
+          placeholderTextColor={colors.mutedForeground}
+          value={text}
+          onChangeText={setText}
+          multiline
+          maxLength={4000}
+          className="max-h-[120px] flex-1 bg-card font-body"
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Versturen"
+          accessibilityState={{ disabled: !canSend }}
+          disabled={!canSend}
+          onPress={send}
+          className={cn("h-[44px] w-[44px] items-center justify-center rounded-control bg-primary active:opacity-70", !canSend && "opacity-40")}
+        >
+          <SymbolView {...symbolProps("arrow.up")} size={20} tintColor={colors.primaryForeground} />
+        </Pressable>
+      </View>
     </View>
   );
 
@@ -162,7 +341,29 @@ export function ClientChat() {
       <View className="flex-1 bg-background">
         <View className="px-margin pb-item" style={{ paddingTop: insets.top + 16 }}>
           <Text className="font-display text-[34px] leading-[40px]">Chat</Text>
-          <Text className="text-muted-foreground">Met het team van HIBE</Text>
+          {team.length > 0 ? (
+            <View
+              className="mt-stack flex-row items-center gap-item"
+              accessible
+              accessibilityLabel={`Je praat met ${teamNames(team.map((m) => m.name))} van HIBE`}
+            >
+              <View className="flex-row">
+                {team.slice(0, 3).map((m, i) => (
+                  <View key={`${m.name}-${i}`} style={{ marginLeft: i === 0 ? 0 : -10 }} className="rounded-full border-2 border-background">
+                    <Face member={m} />
+                  </View>
+                ))}
+              </View>
+              <View className="flex-1">
+                <Text className="font-strong" numberOfLines={2}>
+                  {teamNames(team.map((m) => m.name))}
+                </Text>
+                <Text variant="caption">Het team van HIBE</Text>
+              </View>
+            </View>
+          ) : (
+            <Text className="text-muted-foreground">Met het team van HIBE</Text>
+          )}
         </View>
 
         {load.state === "loading" ? (

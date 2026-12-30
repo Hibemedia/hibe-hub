@@ -5,7 +5,15 @@ export interface ChatLine {
   from_hibe: boolean;
   body: string;
   created_at: string;
+  attachment_path?: string | null;
+  attachment_name?: string | null;
+  attachment_type?: string | null;
+  attachment_size?: number | null;
 }
+
+/** What a list shows of a message: its text, or the name of the file when it has no text. */
+export const chatPreview = (line: Pick<ChatLine, "body" | "attachment_name" | "attachment_path">) =>
+  line.body.trim() || (line.attachment_path ? `Bijlage: ${line.attachment_name || "bestand"}` : "");
 
 export interface ChatThread {
   clientId: string;

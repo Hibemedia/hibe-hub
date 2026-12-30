@@ -21,3 +21,37 @@ describe("client chat", () => {
     expect(toChatMessage({ id: m.id, from_hibe: false, sender_id: "b", body: "x", created_at: "2026-12-01T10:00:00Z" }, "b", names)).toMatchObject({ mine: true, senderName: "" });
   });
 });
+
+import { chatPreview } from "@/lib/clientChat";
+
+import { isInlineImage, ownChatPath, safeFileName } from "./client-chat";
+
+describe("chat attachments", () => {
+  const client = "11111111-1111-4111-8111-111111111111";
+
+  it("only accepts a file directly in the client's own chat folder", () => {
+    expect(ownChatPath(`${client}/abc/foto.jpg`, client)).toBe(true);
+    expect(ownChatPath(`22222222-2222-4222-8222-222222222222/abc/foto.jpg`, client)).toBe(false);
+    expect(ownChatPath(`${client}/../foto.jpg`, client)).toBe(false);
+    expect(ownChatPath(`${client}/abc/x/foto.jpg`, client)).toBe(false);
+    expect(ownChatPath(`${client}/abc/fo%2Fto.jpg`, client)).toBe(false);
+  });
+
+  it("keeps a file name readable and safe as a path part", () => {
+    expect(safeFileName("Offerte maart (1).pdf")).toBe("Offerte-maart-1.pdf");
+    expect(safeFileName("../../etc/passwd")).toBe("etcpasswd");
+    expect(safeFileName("///")).toBe("bestand");
+  });
+
+  it("shows plain pictures in the conversation and hands everything else over as a file", () => {
+    expect(isInlineImage("image/jpeg")).toBe(true);
+    expect(isInlineImage("image/svg+xml")).toBe(false);
+    expect(isInlineImage("text/html")).toBe(false);
+    expect(isInlineImage(null)).toBe(false);
+  });
+
+  it("previews a message without text by the name of its file", () => {
+    expect(chatPreview({ body: "", attachment_path: "x/y/z.pdf", attachment_name: "Offerte.pdf" })).toBe("Bijlage: Offerte.pdf");
+    expect(chatPreview({ body: "Hoi", attachment_path: "x/y/z.pdf", attachment_name: "Offerte.pdf" })).toBe("Hoi");
+  });
+});

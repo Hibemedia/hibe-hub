@@ -24,8 +24,9 @@ export const Route = createFileRoute("/api/public/client-thumb")({
           if (!token || parts.length < 2 || path.length > 500 || parts.some((s) => !s || s === "." || s === ".." || /[\\?#%]/.test(s))) {
             return fail(404, "Not found");
           }
-          // Covers by default; b=logo reads the client's logo. Both buckets only answer the caller's own client folder.
-          const bucket = new URL(request.url).searchParams.get("b") === "logo" ? "client-logos" : "thumbnails";
+          // Covers by default; b=logo reads the client's logo, b=avatar a profile photo. Storage rules decide per bucket what this caller may read.
+          const b = new URL(request.url).searchParams.get("b");
+          const bucket = b === "logo" ? "client-logos" : b === "avatar" ? "avatars" : "thumbnails";
           const base = process.env["SUPABASE_URL"];
           const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
           if (!base || !key) return fail(500, "Internal error");
