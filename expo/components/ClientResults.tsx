@@ -241,7 +241,7 @@ export function ClientResults() {
   );
 }
 
-type TopVideo = Extract<ClientResultsValue, { topVideos: unknown }>["topVideos"][number];
+type TopVideo = GetClientResultsOutput["topVideos"][number];
 
 /** The three most watched videos of a period, numbered, each with its cover. Shared by Resultaten and Home. */
 export function TopVideos({ videos }: { videos: TopVideo[] }) {

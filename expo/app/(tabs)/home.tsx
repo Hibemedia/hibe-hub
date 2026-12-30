@@ -1,10 +1,9 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import * as WebBrowser from "expo-web-browser";
 import { Pressable, View } from "react-native";
 
-import { fmtCount } from "@/components/ClientResults";
+import { fmtCount, TopVideos } from "@/components/ClientResults";
 import { ListRow, LoadState, Notice, ScreenList, useLoad } from "@/components/ClientScreen";
 import { Text } from "@/components/ui/Text";
 import { getClientResults, listClientVideos } from "@/lib/api.gen";
@@ -96,20 +95,12 @@ export default function HomeScreen() {
                     </View>
                   </View>
                   <ListRow title="Alle resultaten" onPress={() => router.navigate("/results")} />
-                  {best ? (
-                    <View className="pt-group">
-                      <View className="px-margin pb-stack">
-                        <Text variant="caption" className="font-strong">
-                          Best bekeken video
-                        </Text>
-                      </View>
-                      <ListRow
-                        title={best.title}
-                        caption={best.label}
-                        value={`${fmtCount(best.views)} weergaven`}
-                        label={`${best.title}, openen op ${best.label}`}
-                        onPress={bestUrl ? () => void WebBrowser.openBrowserAsync(bestUrl) : undefined}
-                      />
+                  {results.topVideos.length > 0 ? (
+                    <View className="px-margin pt-group">
+                      <Text variant="caption" className="pb-stack font-strong">
+                        Best bekeken, afgelopen 30 dagen
+                      </Text>
+                      <TopVideos videos={results.topVideos} />
                     </View>
                   ) : null}
                 </>
