@@ -1420,6 +1420,116 @@ export type Database = {
           },
         ]
       }
+      team_push_prefs: {
+        Row: {
+          assigned: boolean
+          client_chat: boolean
+          client_video: boolean
+          internal_review: boolean
+          quiet: boolean
+          quiet_from: string
+          quiet_to: string
+          quiet_weekend: boolean
+          request: boolean
+          shoot_change: boolean
+          shoot_reminder: boolean
+          team_chat: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned?: boolean
+          client_chat?: boolean
+          client_video?: boolean
+          internal_review?: boolean
+          quiet?: boolean
+          quiet_from?: string
+          quiet_to?: string
+          quiet_weekend?: boolean
+          request?: boolean
+          shoot_change?: boolean
+          shoot_reminder?: boolean
+          team_chat?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assigned?: boolean
+          client_chat?: boolean
+          client_video?: boolean
+          internal_review?: boolean
+          quiet?: boolean
+          quiet_from?: string
+          quiet_to?: string
+          quiet_weekend?: boolean
+          request?: boolean
+          shoot_change?: boolean
+          shoot_reminder?: boolean
+          team_chat?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_push_prefs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_push_state: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      team_push_tickets: {
+        Row: {
+          actor_id: string | null
+          bundle_key: string | null
+          claimed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          source_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          bundle_key?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          source_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          bundle_key?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          source_id?: string
+        }
+        Relationships: []
+      }
       team_roles: {
         Row: {
           role: string
@@ -2135,6 +2245,10 @@ export type Database = {
       }
       send_client_push_ticket: {
         Args: { _client: string; _detail: string; _kind: string }
+        Returns: undefined
+      }
+      send_team_push_ticket: {
+        Args: { _actor: string; _kind: string; _source: string }
         Returns: undefined
       }
       set_video_feedback_editor: {

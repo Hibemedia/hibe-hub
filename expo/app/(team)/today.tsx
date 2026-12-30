@@ -1,14 +1,17 @@
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 
 import { LoadState, ScreenList, Tag, useLoad } from "@/components/ClientScreen";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { createTeamTask, getTeamDay, setTeamTaskDone, type GetTeamDayOutput } from "@/lib/api.gen";
+import { createTeamTask, getTeamDay, listTeamNotifications, setTeamTaskDone, type GetTeamDayOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { useMe } from "@/lib/me";
+import { useNotificationPermission } from "@/lib/os/notifications";
+import { pushSupported, registerThisPhone } from "@/lib/push";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -28,6 +31,15 @@ export default function TodayScreen() {
   const { load, data, setData, retry, refresh, refreshing } = useLoad(() => getTeamDay(), "Je dag kon niet worden opgehaald.");
   const [title, setTitle] = useState("");
   const [adding, setAdding] = useState(false);
+  const router = useRouter();
+  // The bell: read again each time this screen comes forward, so it matches the website.
+  const bell = useLoad(() => listTeamNotifications(), "");
+  const unread = bell.data?.unread ?? 0;
+  const { allowed } = useNotificationPermission();
+  // Notifications already allowed: keep this phone on the list without asking anything.
+  useEffect(() => {
+    if (pushSupported && allowed) registerThisPhone().catch((error) => console.warn("push:", error));
+  }, [allowed]);
 
   // The tick shows at once; the server is told afterwards and a failure puts it back.
   const toggle = async (id: string, done: boolean) => {
@@ -132,6 +144,23 @@ export default function TodayScreen() {
         tab
         keyboard
         title={name ? `Hoi ${name}` : "Mijn dag"}
+        titleAction={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={unread > 0 ? `Meldingen, ${unread} nieuw` : "Meldingen"}
+            onPress={() => router.push("/team-notifications")}
+            className="h-[44px] w-[44px] items-center justify-center rounded-control border-hairline border-border bg-card active:bg-secondary"
+          >
+            <SymbolView {...symbolProps("bell")} size={20} tintColor={colors.foreground} />
+            {unread > 0 ? (
+              <View className="absolute -right-[6px] -top-[6px] min-w-[20px] items-center rounded-full bg-accent px-[5px] py-[1px]">
+                <Text className="font-strong text-[12px] leading-[16px] text-accent-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                  {unread > 99 ? "99+" : unread}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        }
         refresh={refresh}
         refreshing={refreshing}
         keyExtractor={(r) => `${r.kind}:${r.item.id}`}

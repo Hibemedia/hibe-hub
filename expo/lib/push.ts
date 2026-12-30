@@ -55,10 +55,14 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 /** What a tapped push points at: one video, or the list (id null). Null for anything that is not ours. */
-export function reviewTarget(notification: Notifications.Notification): { id: string | null; chat?: boolean; to?: "/agenda" | "/results"; milestone?: string } | null {
+export type PushTarget = { id: string | null; chat?: boolean; to?: "/agenda" | "/results"; milestone?: string; team?: string };
+
+export function reviewTarget(notification: Notifications.Notification): PushTarget | null {
   const data = asRecord(notification.request.content.data);
   const payload = asRecord((notification.request.trigger as { payload?: unknown } | null)?.payload);
   for (const candidate of [data, asRecord(data?.["body"]), payload, asRecord(payload?.["body"])]) {
+    // A push for the HIBE team names its own destination; lib/team-target.ts opens it.
+    if (candidate?.["kind"] === "team" && typeof candidate["to"] === "string") return { id: typeof candidate["id"] === "string" ? candidate["id"] : null, team: candidate["to"] };
     if (candidate?.["kind"] === "chat") return { id: null, chat: true };
     if (candidate?.["kind"] === "moment") return { id: null, to: "/agenda" };
     if (candidate?.["kind"] === "post" || candidate?.["kind"] === "results") return { id: null, to: "/results" };

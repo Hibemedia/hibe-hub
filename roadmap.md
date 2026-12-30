@@ -42,3 +42,9 @@
 - [x] Foto maken, foto of bestand sturen in Klantchat en teamchat (app). Alleen met voorbeeldgegevens getest; geen echte upload gedaan.
 - [ ] HIBE-app: meldingen op de telefoon voor het team (klantbericht, teamchat, taak), agenda bewerken, uploaden en inplannen; wacht op wens van de gebruiker.
 - [ ] Overige HIBE-onderdelen van de website (klanten, edits, productieboard, socials, aanvragen, team): wacht op wens van de gebruiker.
+
+## Teammeldingen in de app
+- [x] Belletje met teller op Mijn dag (zelfde meldingen en gelezen-status als de website), meldingenscherm, instellingen per soort en stille uren. Nagelopen met voorbeeldgegevens in licht en donker.
+- [x] Pushmeldingen voor het team via database-signalen en een uurlijkse controle (aanvragen, draaidagherinnering). Verzendroute doorlopen met bestaande gegevens tot aan "geen toestel"; echte bezorging niet getest.
+- [ ] Teammeldingen echt laten aankomen: wacht op publiceren en een nieuwe iPhone-versie van de app.
+- [ ] Push op Android: wacht op een Firebase-project van de gebruiker (koppeling Firebase Cloud Messaging) en het bestand google-services.json voor com.hibemedia.hibe.

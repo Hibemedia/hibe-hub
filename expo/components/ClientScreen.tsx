@@ -175,6 +175,7 @@ export type ScreenSection<T> = { key: string; title?: string; data: T[]; empty?:
 export function ScreenList<T>({
   tab,
   title,
+  titleAction,
   header,
   footer,
   sections,
@@ -187,6 +188,8 @@ export function ScreenList<T>({
 }: {
   tab?: boolean;
   title?: string;
+  /** A small control on the title's line, such as a bell. */
+  titleAction?: ReactNode;
   header?: ReactNode;
   footer?: ReactNode;
   sections: ScreenSection<T>[];
@@ -228,8 +231,9 @@ export function ScreenList<T>({
       ListHeaderComponent={
         <View>
           {title ? (
-            <View className="px-margin">
-              <Text className="font-display text-[34px] leading-[40px]">{title}</Text>
+            <View className="flex-row items-center gap-item px-margin">
+              <Text className="flex-1 font-display text-[34px] leading-[40px]">{title}</Text>
+              {titleAction}
             </View>
           ) : null}
           {header}

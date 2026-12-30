@@ -1,6 +1,7 @@
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
-import { ScreenList } from "@/components/ClientScreen";
+import { ListRow, ScreenList } from "@/components/ClientScreen";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +20,7 @@ export default function TeamMoreScreen() {
   const { load } = useMe();
   const me = load.state === "ready" ? load.me : null;
   const appearance = useAppearance();
+  const router = useRouter();
   return (
     <ScreenList
       tab
@@ -38,6 +40,11 @@ export default function TeamMoreScreen() {
                 <Text className="text-muted-foreground">{me.email}</Text>
               </>
             ) : null}
+          </View>
+          <View className="-mx-margin">
+            <View className="mx-margin h-hairline bg-border" />
+            <ListRow title="Meldingen" caption="Per soort aan of uit, en stille uren" lines={1} onPress={() => router.push("/team-push-settings")} />
+            <View className="mx-margin h-hairline bg-border" />
           </View>
           <View className="gap-stack">
             <Text variant="caption" className="font-strong">

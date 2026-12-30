@@ -2,18 +2,20 @@ import * as Notifications from "expo-notifications";
 import { router, useRootNavigationState } from "expo-router";
 import { useEffect, useRef } from "react";
 
-import { pushSupported, reviewTarget } from "@/lib/push";
+import { pushSupported, type PushTarget, reviewTarget } from "@/lib/push";
+import { openTeamTarget } from "@/lib/team-target";
 
 /** Mounted once in the root layout: a tap on a "video ready" push opens that video, or the list when several wait. */
 export function PushBridge() {
   const ready = useRootNavigationState()?.key != null;
-  const waiting = useRef<{ id: string | null; chat?: boolean; to?: "/agenda" | "/results"; milestone?: string } | null>(null);
+  const waiting = useRef<PushTarget | null>(null);
   const handled = useRef(new Set<string>());
   const readyRef = useRef(ready);
   readyRef.current = ready;
 
-  const open = (target: { id: string | null; chat?: boolean; to?: "/agenda" | "/results"; milestone?: string }) => {
-    if (target.chat) router.navigate("/chat");
+  const open = (target: PushTarget) => {
+    if (target.team) openTeamTarget(target.team, target.id);
+    else if (target.chat) router.navigate("/chat");
     else if (target.milestone) router.push({ pathname: "/milestone/[id]", params: { id: target.milestone } });
     else if (target.to) router.navigate(target.to);
     else if (target.id) router.push({ pathname: "/video/[id]", params: { id: target.id } });

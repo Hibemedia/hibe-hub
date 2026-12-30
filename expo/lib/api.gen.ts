@@ -166,6 +166,7 @@ export interface GetAppLinksOutput {
   privacyUrl: string;
   supportEmail?: string | null;
   supportPhone?: string | null;
+  requestsUrl?: string;
 }
 export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
@@ -548,6 +549,28 @@ export function getTeamDay(): Promise<GetTeamDayOutput> {
   return api.get<GetTeamDayOutput>(`/api/public/team-day`);
 }
 
+export interface GetTeamPushSettingsOutput {
+  kinds: {
+    clientChat: boolean;
+    teamChat: boolean;
+    clientVideo: boolean;
+    assigned: boolean;
+    internalReview: boolean;
+    request: boolean;
+    shootChange: boolean;
+    shootReminder: boolean;
+  };
+  quiet: {
+    on: boolean;
+    from: string;
+    to: string;
+    weekend: boolean;
+  };
+}
+export function getTeamPushSettings(): Promise<GetTeamPushSettingsOutput> {
+  return api.get<GetTeamPushSettingsOutput>(`/api/public/team-push-settings`);
+}
+
 export interface GetTeamRoomInput {
   roomId: string;
 }
@@ -713,6 +736,23 @@ export function listTeamChats(): Promise<ListTeamChatsOutput> {
   return api.get<ListTeamChatsOutput>(`/api/public/team-chat`);
 }
 
+export interface ListTeamNotificationsOutput {
+  unread: number;
+  items: {
+    id: string;
+    text: string;
+    detail: string | null;
+    at: string;
+    read: boolean;
+    avatar: string | null;
+    to: string;
+    targetId: string | null;
+  }[];
+}
+export function listTeamNotifications(): Promise<ListTeamNotificationsOutput> {
+  return api.get<ListTeamNotificationsOutput>(`/api/public/team-notifications`);
+}
+
 export interface ListTeamRoomsOutput {
   rooms: {
     id: string;
@@ -746,6 +786,19 @@ export interface ListTeamVideosOutput {
 }
 export function listTeamVideos(): Promise<ListTeamVideosOutput> {
   return api.get<ListTeamVideosOutput>(`/api/public/team-videos`);
+}
+
+export interface MarkTeamNotificationsReadInput {
+  /**
+   * @maxItems 100
+   */
+  ids?: string[];
+}
+export interface MarkTeamNotificationsReadOutput {
+  ok: boolean;
+}
+export function markTeamNotificationsRead(input: MarkTeamNotificationsReadInput = {}): Promise<MarkTeamNotificationsReadOutput> {
+  return api.post<MarkTeamNotificationsReadOutput>(`/api/public/team-notifications/read`, input);
 }
 
 export interface RegisterPushDeviceInput {
@@ -950,4 +1003,44 @@ export interface UpdateClientSettingsOutput {
 }
 export function updateClientSettings(input: UpdateClientSettingsInput): Promise<UpdateClientSettingsOutput> {
   return api.patch<UpdateClientSettingsOutput>(`/api/public/client-settings`, input);
+}
+
+export interface UpdateTeamPushSettingsInput {
+  kinds?: {
+    clientChat?: boolean;
+    teamChat?: boolean;
+    clientVideo?: boolean;
+    assigned?: boolean;
+    internalReview?: boolean;
+    request?: boolean;
+    shootChange?: boolean;
+    shootReminder?: boolean;
+  };
+  quiet?: {
+    on?: boolean;
+    from?: string;
+    to?: string;
+    weekend?: boolean;
+  };
+}
+export interface UpdateTeamPushSettingsOutput {
+  kinds: {
+    clientChat: boolean;
+    teamChat: boolean;
+    clientVideo: boolean;
+    assigned: boolean;
+    internalReview: boolean;
+    request: boolean;
+    shootChange: boolean;
+    shootReminder: boolean;
+  };
+  quiet: {
+    on: boolean;
+    from: string;
+    to: string;
+    weekend: boolean;
+  };
+}
+export function updateTeamPushSettings(input: UpdateTeamPushSettingsInput = {}): Promise<UpdateTeamPushSettingsOutput> {
+  return api.patch<UpdateTeamPushSettingsOutput>(`/api/public/team-push-settings`, input);
 }

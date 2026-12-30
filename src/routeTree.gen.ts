@@ -64,6 +64,8 @@ import { Route as ApiPublicPushDevicesRouteImport } from './routes/api/public/pu
 import { Route as ApiPublicTeamAgendaRouteImport } from './routes/api/public/team-agenda'
 import { Route as ApiPublicTeamChatRouteImport } from './routes/api/public/team-chat'
 import { Route as ApiPublicTeamDayRouteImport } from './routes/api/public/team-day'
+import { Route as ApiPublicTeamNotificationsRouteImport } from './routes/api/public/team-notifications'
+import { Route as ApiPublicTeamPushSettingsRouteImport } from './routes/api/public/team-push-settings'
 import { Route as ApiPublicTeamRoomFileRouteImport } from './routes/api/public/team-room-file'
 import { Route as ApiPublicTeamRoomsRouteImport } from './routes/api/public/team-rooms'
 import { Route as ApiPublicTeamTasksRouteImport } from './routes/api/public/team-tasks'
@@ -80,8 +82,11 @@ import { Route as ApiPublicClientVideosIdRouteImport } from './routes/api/public
 import { Route as ApiPublicClientVideosApproveRouteImport } from './routes/api/public/client-videos.approve'
 import { Route as ApiPublicHooksClientPushRouteImport } from './routes/api/public/hooks/client-push'
 import { Route as ApiPublicHooksClientVideoReadyRouteImport } from './routes/api/public/hooks/client-video-ready'
+import { Route as ApiPublicHooksTeamPushRouteImport } from './routes/api/public/hooks/team-push'
 import { Route as ApiPublicJobsMonthlyResultsRouteImport } from './routes/api/public/jobs/monthly-results'
+import { Route as ApiPublicJobsTeamHourlyRouteImport } from './routes/api/public/jobs/team-hourly'
 import { Route as ApiPublicTeamChatClientIdRouteImport } from './routes/api/public/team-chat.$clientId'
+import { Route as ApiPublicTeamNotificationsReadRouteImport } from './routes/api/public/team-notifications.read'
 import { Route as ApiPublicTeamRoomsRoomIdRouteImport } from './routes/api/public/team-rooms.$roomId'
 import { Route as ApiPublicTeamTasksIdRouteImport } from './routes/api/public/team-tasks.$id'
 import { Route as ApiPublicTeamVideosIdRouteImport } from './routes/api/public/team-videos.$id'
@@ -392,6 +397,18 @@ const ApiPublicTeamDayRoute = ApiPublicTeamDayRouteImport.update({
   path: '/api/public/team-day',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTeamNotificationsRoute =
+  ApiPublicTeamNotificationsRouteImport.update({
+    id: '/api/public/team-notifications',
+    path: '/api/public/team-notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicTeamPushSettingsRoute =
+  ApiPublicTeamPushSettingsRouteImport.update({
+    id: '/api/public/team-push-settings',
+    path: '/api/public/team-push-settings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTeamRoomFileRoute = ApiPublicTeamRoomFileRouteImport.update({
   id: '/api/public/team-room-file',
   path: '/api/public/team-room-file',
@@ -476,17 +493,33 @@ const ApiPublicHooksClientVideoReadyRoute =
     path: '/api/public/hooks/client-video-ready',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTeamPushRoute = ApiPublicHooksTeamPushRouteImport.update({
+  id: '/api/public/hooks/team-push',
+  path: '/api/public/hooks/team-push',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsMonthlyResultsRoute =
   ApiPublicJobsMonthlyResultsRouteImport.update({
     id: '/api/public/jobs/monthly-results',
     path: '/api/public/jobs/monthly-results',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsTeamHourlyRoute = ApiPublicJobsTeamHourlyRouteImport.update({
+  id: '/api/public/jobs/team-hourly',
+  path: '/api/public/jobs/team-hourly',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTeamChatClientIdRoute =
   ApiPublicTeamChatClientIdRouteImport.update({
     id: '/$clientId',
     path: '/$clientId',
     getParentRoute: () => ApiPublicTeamChatRoute,
+  } as any)
+const ApiPublicTeamNotificationsReadRoute =
+  ApiPublicTeamNotificationsReadRouteImport.update({
+    id: '/read',
+    path: '/read',
+    getParentRoute: () => ApiPublicTeamNotificationsRoute,
   } as any)
 const ApiPublicTeamRoomsRoomIdRoute =
   ApiPublicTeamRoomsRoomIdRouteImport.update({
@@ -725,6 +758,8 @@ export interface FileRoutesByFullPath {
   '/api/public/team-agenda': typeof ApiPublicTeamAgendaRoute
   '/api/public/team-chat': typeof ApiPublicTeamChatRouteWithChildren
   '/api/public/team-day': typeof ApiPublicTeamDayRoute
+  '/api/public/team-notifications': typeof ApiPublicTeamNotificationsRouteWithChildren
+  '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
@@ -742,8 +777,11 @@ export interface FileRoutesByFullPath {
   '/api/public/client-videos/approve': typeof ApiPublicClientVideosApproveRoute
   '/api/public/hooks/client-push': typeof ApiPublicHooksClientPushRoute
   '/api/public/hooks/client-video-ready': typeof ApiPublicHooksClientVideoReadyRoute
+  '/api/public/hooks/team-push': typeof ApiPublicHooksTeamPushRoute
   '/api/public/jobs/monthly-results': typeof ApiPublicJobsMonthlyResultsRoute
+  '/api/public/jobs/team-hourly': typeof ApiPublicJobsTeamHourlyRoute
   '/api/public/team-chat/$clientId': typeof ApiPublicTeamChatClientIdRoute
+  '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-tasks/$id': typeof ApiPublicTeamTasksIdRoute
   '/api/public/team-videos/$id': typeof ApiPublicTeamVideosIdRouteWithChildren
@@ -832,6 +870,8 @@ export interface FileRoutesByTo {
   '/api/public/team-agenda': typeof ApiPublicTeamAgendaRoute
   '/api/public/team-chat': typeof ApiPublicTeamChatRouteWithChildren
   '/api/public/team-day': typeof ApiPublicTeamDayRoute
+  '/api/public/team-notifications': typeof ApiPublicTeamNotificationsRouteWithChildren
+  '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
@@ -847,8 +887,11 @@ export interface FileRoutesByTo {
   '/api/public/client-videos/approve': typeof ApiPublicClientVideosApproveRoute
   '/api/public/hooks/client-push': typeof ApiPublicHooksClientPushRoute
   '/api/public/hooks/client-video-ready': typeof ApiPublicHooksClientVideoReadyRoute
+  '/api/public/hooks/team-push': typeof ApiPublicHooksTeamPushRoute
   '/api/public/jobs/monthly-results': typeof ApiPublicJobsMonthlyResultsRoute
+  '/api/public/jobs/team-hourly': typeof ApiPublicJobsTeamHourlyRoute
   '/api/public/team-chat/$clientId': typeof ApiPublicTeamChatClientIdRoute
+  '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-tasks/$id': typeof ApiPublicTeamTasksIdRoute
   '/api/public/team-videos/$id': typeof ApiPublicTeamVideosIdRouteWithChildren
@@ -940,6 +983,8 @@ export interface FileRoutesById {
   '/api/public/team-agenda': typeof ApiPublicTeamAgendaRoute
   '/api/public/team-chat': typeof ApiPublicTeamChatRouteWithChildren
   '/api/public/team-day': typeof ApiPublicTeamDayRoute
+  '/api/public/team-notifications': typeof ApiPublicTeamNotificationsRouteWithChildren
+  '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
@@ -957,8 +1002,11 @@ export interface FileRoutesById {
   '/api/public/client-videos/approve': typeof ApiPublicClientVideosApproveRoute
   '/api/public/hooks/client-push': typeof ApiPublicHooksClientPushRoute
   '/api/public/hooks/client-video-ready': typeof ApiPublicHooksClientVideoReadyRoute
+  '/api/public/hooks/team-push': typeof ApiPublicHooksTeamPushRoute
   '/api/public/jobs/monthly-results': typeof ApiPublicJobsMonthlyResultsRoute
+  '/api/public/jobs/team-hourly': typeof ApiPublicJobsTeamHourlyRoute
   '/api/public/team-chat/$clientId': typeof ApiPublicTeamChatClientIdRoute
+  '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-tasks/$id': typeof ApiPublicTeamTasksIdRoute
   '/api/public/team-videos/$id': typeof ApiPublicTeamVideosIdRouteWithChildren
@@ -1050,6 +1098,8 @@ export interface FileRouteTypes {
     | '/api/public/team-agenda'
     | '/api/public/team-chat'
     | '/api/public/team-day'
+    | '/api/public/team-notifications'
+    | '/api/public/team-push-settings'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-tasks'
@@ -1067,8 +1117,11 @@ export interface FileRouteTypes {
     | '/api/public/client-videos/approve'
     | '/api/public/hooks/client-push'
     | '/api/public/hooks/client-video-ready'
+    | '/api/public/hooks/team-push'
     | '/api/public/jobs/monthly-results'
+    | '/api/public/jobs/team-hourly'
     | '/api/public/team-chat/$clientId'
+    | '/api/public/team-notifications/read'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-tasks/$id'
     | '/api/public/team-videos/$id'
@@ -1157,6 +1210,8 @@ export interface FileRouteTypes {
     | '/api/public/team-agenda'
     | '/api/public/team-chat'
     | '/api/public/team-day'
+    | '/api/public/team-notifications'
+    | '/api/public/team-push-settings'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-tasks'
@@ -1172,8 +1227,11 @@ export interface FileRouteTypes {
     | '/api/public/client-videos/approve'
     | '/api/public/hooks/client-push'
     | '/api/public/hooks/client-video-ready'
+    | '/api/public/hooks/team-push'
     | '/api/public/jobs/monthly-results'
+    | '/api/public/jobs/team-hourly'
     | '/api/public/team-chat/$clientId'
+    | '/api/public/team-notifications/read'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-tasks/$id'
     | '/api/public/team-videos/$id'
@@ -1264,6 +1322,8 @@ export interface FileRouteTypes {
     | '/api/public/team-agenda'
     | '/api/public/team-chat'
     | '/api/public/team-day'
+    | '/api/public/team-notifications'
+    | '/api/public/team-push-settings'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-tasks'
@@ -1281,8 +1341,11 @@ export interface FileRouteTypes {
     | '/api/public/client-videos/approve'
     | '/api/public/hooks/client-push'
     | '/api/public/hooks/client-video-ready'
+    | '/api/public/hooks/team-push'
     | '/api/public/jobs/monthly-results'
+    | '/api/public/jobs/team-hourly'
     | '/api/public/team-chat/$clientId'
+    | '/api/public/team-notifications/read'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-tasks/$id'
     | '/api/public/team-videos/$id'
@@ -1347,6 +1410,8 @@ export interface RootRouteChildren {
   ApiPublicTeamAgendaRoute: typeof ApiPublicTeamAgendaRoute
   ApiPublicTeamChatRoute: typeof ApiPublicTeamChatRouteWithChildren
   ApiPublicTeamDayRoute: typeof ApiPublicTeamDayRoute
+  ApiPublicTeamNotificationsRoute: typeof ApiPublicTeamNotificationsRouteWithChildren
+  ApiPublicTeamPushSettingsRoute: typeof ApiPublicTeamPushSettingsRoute
   ApiPublicTeamRoomFileRoute: typeof ApiPublicTeamRoomFileRoute
   ApiPublicTeamRoomsRoute: typeof ApiPublicTeamRoomsRouteWithChildren
   ApiPublicTeamTasksRoute: typeof ApiPublicTeamTasksRouteWithChildren
@@ -1355,7 +1420,9 @@ export interface RootRouteChildren {
   HibeAlsIdRoute: typeof HibeAlsIdRouteWithChildren
   ApiPublicHooksClientPushRoute: typeof ApiPublicHooksClientPushRoute
   ApiPublicHooksClientVideoReadyRoute: typeof ApiPublicHooksClientVideoReadyRoute
+  ApiPublicHooksTeamPushRoute: typeof ApiPublicHooksTeamPushRoute
   ApiPublicJobsMonthlyResultsRoute: typeof ApiPublicJobsMonthlyResultsRoute
+  ApiPublicJobsTeamHourlyRoute: typeof ApiPublicJobsTeamHourlyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1745,6 +1812,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTeamDayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/team-notifications': {
+      id: '/api/public/team-notifications'
+      path: '/api/public/team-notifications'
+      fullPath: '/api/public/team-notifications'
+      preLoaderRoute: typeof ApiPublicTeamNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/team-push-settings': {
+      id: '/api/public/team-push-settings'
+      path: '/api/public/team-push-settings'
+      fullPath: '/api/public/team-push-settings'
+      preLoaderRoute: typeof ApiPublicTeamPushSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/team-room-file': {
       id: '/api/public/team-room-file'
       path: '/api/public/team-room-file'
@@ -1857,11 +1938,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksClientVideoReadyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/team-push': {
+      id: '/api/public/hooks/team-push'
+      path: '/api/public/hooks/team-push'
+      fullPath: '/api/public/hooks/team-push'
+      preLoaderRoute: typeof ApiPublicHooksTeamPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/monthly-results': {
       id: '/api/public/jobs/monthly-results'
       path: '/api/public/jobs/monthly-results'
       fullPath: '/api/public/jobs/monthly-results'
       preLoaderRoute: typeof ApiPublicJobsMonthlyResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/team-hourly': {
+      id: '/api/public/jobs/team-hourly'
+      path: '/api/public/jobs/team-hourly'
+      fullPath: '/api/public/jobs/team-hourly'
+      preLoaderRoute: typeof ApiPublicJobsTeamHourlyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/team-chat/$clientId': {
@@ -1870,6 +1965,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/team-chat/$clientId'
       preLoaderRoute: typeof ApiPublicTeamChatClientIdRouteImport
       parentRoute: typeof ApiPublicTeamChatRoute
+    }
+    '/api/public/team-notifications/read': {
+      id: '/api/public/team-notifications/read'
+      path: '/read'
+      fullPath: '/api/public/team-notifications/read'
+      preLoaderRoute: typeof ApiPublicTeamNotificationsReadRouteImport
+      parentRoute: typeof ApiPublicTeamNotificationsRoute
     }
     '/api/public/team-rooms/$roomId': {
       id: '/api/public/team-rooms/$roomId'
@@ -2318,6 +2420,20 @@ const ApiPublicTeamChatRouteChildren: ApiPublicTeamChatRouteChildren = {
 const ApiPublicTeamChatRouteWithChildren =
   ApiPublicTeamChatRoute._addFileChildren(ApiPublicTeamChatRouteChildren)
 
+interface ApiPublicTeamNotificationsRouteChildren {
+  ApiPublicTeamNotificationsReadRoute: typeof ApiPublicTeamNotificationsReadRoute
+}
+
+const ApiPublicTeamNotificationsRouteChildren: ApiPublicTeamNotificationsRouteChildren =
+  {
+    ApiPublicTeamNotificationsReadRoute: ApiPublicTeamNotificationsReadRoute,
+  }
+
+const ApiPublicTeamNotificationsRouteWithChildren =
+  ApiPublicTeamNotificationsRoute._addFileChildren(
+    ApiPublicTeamNotificationsRouteChildren,
+  )
+
 interface ApiPublicTeamRoomsRouteChildren {
   ApiPublicTeamRoomsRoomIdRoute: typeof ApiPublicTeamRoomsRoomIdRoute
 }
@@ -2426,6 +2542,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTeamAgendaRoute: ApiPublicTeamAgendaRoute,
   ApiPublicTeamChatRoute: ApiPublicTeamChatRouteWithChildren,
   ApiPublicTeamDayRoute: ApiPublicTeamDayRoute,
+  ApiPublicTeamNotificationsRoute: ApiPublicTeamNotificationsRouteWithChildren,
+  ApiPublicTeamPushSettingsRoute: ApiPublicTeamPushSettingsRoute,
   ApiPublicTeamRoomFileRoute: ApiPublicTeamRoomFileRoute,
   ApiPublicTeamRoomsRoute: ApiPublicTeamRoomsRouteWithChildren,
   ApiPublicTeamTasksRoute: ApiPublicTeamTasksRouteWithChildren,
@@ -2434,7 +2552,9 @@ const rootRouteChildren: RootRouteChildren = {
   HibeAlsIdRoute: HibeAlsIdRouteWithChildren,
   ApiPublicHooksClientPushRoute: ApiPublicHooksClientPushRoute,
   ApiPublicHooksClientVideoReadyRoute: ApiPublicHooksClientVideoReadyRoute,
+  ApiPublicHooksTeamPushRoute: ApiPublicHooksTeamPushRoute,
   ApiPublicJobsMonthlyResultsRoute: ApiPublicJobsMonthlyResultsRoute,
+  ApiPublicJobsTeamHourlyRoute: ApiPublicJobsTeamHourlyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

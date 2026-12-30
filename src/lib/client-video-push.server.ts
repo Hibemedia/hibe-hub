@@ -54,6 +54,12 @@ export async function pushToClient(clientId: string, push: ClientPush, pref: Pus
   if (prefs.error) throw prefs.error;
   const userIds = wantsPush(everyone, prefs.data, pref);
   if (!userIds.length) return { sent: 0, reason: "melding_uitgezet" };
+  return pushToUsers(userIds, push);
+}
+
+/** Sends one notification to every iPhone of these accounts. `silent` replaces an earlier one without a sound. */
+export async function pushToUsers(userIds: string[], push: ClientPush & { silent?: boolean | undefined }): Promise<PushResult> {
+  if (!userIds.length) return { sent: 0, reason: "geen_ontvanger" };
   const devices = await supabaseAdmin.from("push_devices").select("id, token, bundle_id").eq("platform", "ios").in("user_id", userIds);
   if (devices.error) throw devices.error;
   const list: Device[] = devices.data;
@@ -67,7 +73,7 @@ export async function pushToClient(clientId: string, push: ClientPush, pref: Pus
   const bearer = await appleToken(p8, keyId.trim(), teamId.trim());
   // `body` repeats the data: the app's notification library reads the tap payload from there.
   const payload = JSON.stringify({
-    aps: { alert: { title: push.title, body: push.body }, sound: "default", "thread-id": push.threadId },
+    aps: { alert: { title: push.title, body: push.body }, ...(push.silent ? { "interruption-level": "passive" } : { sound: "default" }), "thread-id": push.threadId },
     ...push.data,
     body: push.data,
   });
@@ -79,7 +85,7 @@ export async function pushToClient(clientId: string, push: ClientPush, pref: Pus
         authorization: `bearer ${bearer}`,
         "apns-topic": d.bundle_id,
         "apns-push-type": "alert",
-        "apns-priority": "10",
+        "apns-priority": push.silent ? "5" : "10",
         "apns-collapse-id": push.collapseId,
         "apns-expiration": String(Math.floor(Date.now() / 1000) + 3 * 86_400),
       },

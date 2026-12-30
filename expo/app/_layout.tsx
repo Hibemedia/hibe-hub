@@ -189,6 +189,32 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="team-notifications"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Mijn dag",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-push-settings"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="klantchat/[id]"
                         options={{
                           headerShown: true,
