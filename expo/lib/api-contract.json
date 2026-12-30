@@ -1773,6 +1773,99 @@
       }
     },
     {
+      "name": "getTeamAgenda",
+      "method": "GET",
+      "path": "/api/public/team-agenda",
+      "file": "src/routes/api/public/team-agenda.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "integer",
+            "minimum": -52,
+            "maximum": 52
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "today": {
+                  "type": "boolean"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "time": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "detail": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "title",
+                      "time",
+                      "detail"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "label",
+                "today",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "label",
+          "days"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getTeamChat",
       "method": "GET",
       "path": "/api/public/team-chat/$clientId",
@@ -2040,6 +2133,124 @@
           "tasks",
           "edits",
           "toReview"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTeamRoom",
+      "method": "GET",
+      "path": "/api/public/team-rooms/$roomId",
+      "file": "src/routes/api/public/team-rooms.$roomId.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "roomId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "fromHibe": {
+                  "type": "boolean"
+                },
+                "senderName": {
+                  "type": "string"
+                },
+                "senderAvatar": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "attachment": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "image": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "type",
+                        "size",
+                        "url",
+                        "image"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "fromHibe",
+                "senderName",
+                "mine",
+                "text",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "messages"
         ],
         "additionalProperties": false
       }
@@ -2502,6 +2713,64 @@
         },
         "required": [
           "threads",
+          "unread"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listTeamRooms",
+      "method": "GET",
+      "path": "/api/public/team-rooms",
+      "file": "src/routes/api/public/team-rooms.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "direct": {
+                  "type": "boolean"
+                },
+                "avatar": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unread": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "direct",
+                "avatar",
+                "unread"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unread": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rooms",
           "unread"
         ],
         "additionalProperties": false
@@ -2999,6 +3268,114 @@
       }
     },
     {
+      "name": "sendTeamRoomMessage",
+      "method": "POST",
+      "path": "/api/public/team-rooms/$roomId",
+      "file": "src/routes/api/public/team-rooms.$roomId.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "roomId",
+          "text"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fromHibe": {
+            "type": "boolean"
+          },
+          "senderName": {
+            "type": "string"
+          },
+          "senderAvatar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "attachment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "image": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "size",
+                  "url",
+                  "image"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "fromHibe",
+          "senderName",
+          "mine",
+          "text",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setTeamTaskDone",
       "method": "PATCH",
       "path": "/api/public/team-tasks/$id",
@@ -3244,7 +3621,8 @@
     "src/lib/api-schemas/client-chat.ts": "sha256:f5eba4ae9b680518e72b9090cd1bc595693add6214fdadc2146cb334c288e36b",
     "src/lib/api-schemas/client-results.ts": "sha256:4983a5b059c0d9cad3a0fae506698f492264dd2f828f4e85666a4d73d95f9453",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
-    "src/lib/api-schemas/team.ts": "sha256:579793b3ec3f6343c51d7eae4529063eeb39c7d7156586e87fd1b5c97041dc3c",
+    "src/lib/api-schemas/team.ts": "sha256:bd5876f9ffad07ef8b8c4dde283d5628aaa705918d8090c7c81377bf80776972",
+    "src/lib/chat.ts": "sha256:5b7306af48bd983776989e42ebbdc83b91f0aea636b33e883431f22df881e795",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-chat.server.ts": "sha256:d5cbf5a96857a39b251c27f1e4ad2a79d415513c677ebbe0cebcecf3ae184ef6",
     "src/lib/client-video-push.server.ts": "sha256:6e0421e991f4e29f31e47876779bb7de7f1710238e4c5e03ffdf9ec90183db6c",
@@ -3290,9 +3668,12 @@
     "src/routes/api/public/links.ts": "sha256:35fccafd2b7b38df36d990de652aa8e0c5f81049f5ca6808d3e1a35d462c3bb3",
     "src/routes/api/public/me.ts": "sha256:ae92d148f3a7a62e5abaab71f11336e83aae88cda89a8584b86a60291b8d3203",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",
+    "src/routes/api/public/team-agenda.ts": "sha256:8e0e8da5d354590baae70faaad4c8a2a51b3fbd0f99002623de49706ddfd32d5",
     "src/routes/api/public/team-chat.$clientId.ts": "sha256:4ee79c616401443dcea04566d5d163bccf701f563437acfe09ca305957cdf860",
     "src/routes/api/public/team-chat.ts": "sha256:d5209586233f90bea3f3510acaca392537bfc7af10642e0727da8952c28d173c",
     "src/routes/api/public/team-day.ts": "sha256:691016719e4e99b915a6e2aaba27be863c396be2128a7f84eb3aab8cd2044879",
+    "src/routes/api/public/team-rooms.$roomId.ts": "sha256:0ff740590272874be809b229b27f95d5006e18a983519623d172f1712ee32b65",
+    "src/routes/api/public/team-rooms.ts": "sha256:0105a7d40f6bf1371fe51b35c5d8a9c4d6fb0004ca67ea276ef55d5de8583567",
     "src/routes/api/public/team-tasks.$id.ts": "sha256:13254546172d1189d3e16c03ec73579cc867285a1cecfa8f828d4966312ef65b",
     "src/routes/api/public/team-tasks.ts": "sha256:8123a010fc444c2f49af9393fe9739d48d1cf2e5c797c22defd433f84ca64201",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",

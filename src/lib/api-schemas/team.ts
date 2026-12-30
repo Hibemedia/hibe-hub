@@ -74,3 +74,47 @@ export const shortTime = (time: string | null | undefined) => (time ? time.slice
 
 const EVENT_KINDS: Record<string, string> = { meeting: "Afspraak", vacation: "Vakantie" };
 export const eventKind = (kind: string) => EVENT_KINDS[kind] ?? "Agenda";
+
+// --- Agenda: one week of the whole team's plans, read-only on the phone ---
+
+export const TeamAgendaDay = z.object({ date: z.string(), label: z.string(), today: z.boolean(), items: z.array(TeamAgendaItem) });
+export const TeamAgendaWeek = z.object({ label: z.string(), days: z.array(TeamAgendaDay) });
+
+/** Monday..Sunday of the week `offset` weeks from the one holding `today` (YYYY-MM-DD). */
+export function weekDays(today: string, offset: number): string[] {
+  const d = new Date(`${today}T12:00:00Z`);
+  const monday = shift(today, -((d.getUTCDay() + 6) % 7) + offset * 7);
+  return Array.from({ length: 7 }, (_, i) => shift(monday, i));
+}
+
+const short = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("nl-NL", { timeZone: "UTC", day: "numeric", month: "short" });
+/** "28 dec – 3 jan" */
+export const weekLabel = (days: string[]) => `${short(days[0]!)} – ${short(days[days.length - 1]!)}`;
+
+export type AgendaSpan = { id: string; kind: string; title: string; start: string; end: string; time: string | null; detail: string | null };
+
+const RANK: Record<string, number> = { Draaidag: 0, Afspraak: 1, Edit: 2, Taak: 3, Vakantie: 4 };
+
+/** Puts every plan on each day it covers; within a day shoots first, then by time. */
+export function agendaWeek(days: string[], spans: AgendaSpan[], today: string): z.infer<typeof TeamAgendaDay>[] {
+  return days.map((date) => ({
+    date,
+    label: dayLabel(date),
+    today: date === today,
+    items: spans
+      .filter((s) => s.start <= date && date <= s.end)
+      .sort((a, b) => (RANK[a.kind] ?? 9) - (RANK[b.kind] ?? 9) || (a.time ?? "").localeCompare(b.time ?? ""))
+      .map((s) => ({ id: `${s.id}:${date}`, kind: s.kind, title: s.title, time: s.time, detail: s.detail })),
+  }));
+}
+
+// --- Team chat ---
+
+export const TeamRoom = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  // One colleague (direct message) or a group/channel.
+  direct: z.boolean(),
+  avatar: z.string().nullable(),
+  unread: z.number(),
+});

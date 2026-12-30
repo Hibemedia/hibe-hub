@@ -163,11 +163,24 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="teamchat/[id]"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Chat",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="klantchat/[id]"
                         options={{
                           headerShown: true,
                           title: "",
-                          headerBackTitle: "Klantchat",
+                          headerBackTitle: "Chat",
                           headerShadowVisible: false,
                           headerStyle:
                             Platform.OS === "web"

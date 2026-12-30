@@ -431,6 +431,28 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["admin","client","none"]}}}) as GetMeOutput);
 }
 
+export interface GetTeamAgendaInput {
+  week?: number;
+}
+export interface GetTeamAgendaOutput {
+  label: string;
+  days: {
+    date: string;
+    label: string;
+    today: boolean;
+    items: {
+      id: string;
+      kind: string;
+      title: string;
+      time: string | null;
+      detail: string | null;
+    }[];
+  }[];
+}
+export function getTeamAgenda(input: GetTeamAgendaInput = {}): Promise<GetTeamAgendaOutput> {
+  return api.get<GetTeamAgendaOutput>(`/api/public/team-agenda` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetTeamChatInput {
   clientId: string;
 }
@@ -487,6 +509,33 @@ export interface GetTeamDayOutput {
 }
 export function getTeamDay(): Promise<GetTeamDayOutput> {
   return api.get<GetTeamDayOutput>(`/api/public/team-day`);
+}
+
+export interface GetTeamRoomInput {
+  roomId: string;
+}
+export interface GetTeamRoomOutput {
+  name: string;
+  messages: {
+    id: string;
+    fromHibe: boolean;
+    senderName: string;
+    senderAvatar?: string | null;
+    mine: boolean;
+    text: string;
+    attachment?: {
+      name: string;
+      type: string;
+      size: number | null;
+      url: string;
+      image: boolean;
+    } | null;
+    createdAt: string;
+  }[];
+}
+export function getTeamRoom(input: GetTeamRoomInput): Promise<GetTeamRoomOutput> {
+  const { roomId, ...rest } = input;
+  return api.get<GetTeamRoomOutput>(`/api/public/team-rooms/${encodeURIComponent(String(roomId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ListClientMilestonesOutput {
@@ -593,6 +642,20 @@ export function listTeamChats(): Promise<ListTeamChatsOutput> {
   return api.get<ListTeamChatsOutput>(`/api/public/team-chat`);
 }
 
+export interface ListTeamRoomsOutput {
+  rooms: {
+    id: string;
+    name: string;
+    direct: boolean;
+    avatar: string | null;
+    unread: number;
+  }[];
+  unread: number;
+}
+export function listTeamRooms(): Promise<ListTeamRoomsOutput> {
+  return api.get<ListTeamRoomsOutput>(`/api/public/team-rooms`);
+}
+
 export interface RegisterPushDeviceInput {
   platform: "ios" | "android";
   token: string;
@@ -697,6 +760,31 @@ export interface SendTeamChatMessageOutput {
 export function sendTeamChatMessage(input: SendTeamChatMessageInput): Promise<SendTeamChatMessageOutput> {
   const { clientId, ...rest } = input;
   return api.post<SendTeamChatMessageOutput>(`/api/public/team-chat/${encodeURIComponent(String(clientId))}`, rest);
+}
+
+export interface SendTeamRoomMessageInput {
+  roomId: string;
+  text: string;
+}
+export interface SendTeamRoomMessageOutput {
+  id: string;
+  fromHibe: boolean;
+  senderName: string;
+  senderAvatar?: string | null;
+  mine: boolean;
+  text: string;
+  attachment?: {
+    name: string;
+    type: string;
+    size: number | null;
+    url: string;
+    image: boolean;
+  } | null;
+  createdAt: string;
+}
+export function sendTeamRoomMessage(input: SendTeamRoomMessageInput): Promise<SendTeamRoomMessageOutput> {
+  const { roomId, ...rest } = input;
+  return api.post<SendTeamRoomMessageOutput>(`/api/public/team-rooms/${encodeURIComponent(String(roomId))}`, rest);
 }
 
 export interface SetTeamTaskDoneInput {
