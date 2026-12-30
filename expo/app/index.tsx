@@ -123,9 +123,7 @@ function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
               load.me.firstName.slice(1)}
           </Text>
           <Text className="text-muted-foreground">
-            {load.me.role === "admin"
-              ? "Je bent ingelogd als HIBE-team. Deze app is er voor klanten; als team werk je op hibespace.com."
-              : "Je account heeft nog geen toegang. Neem contact op met HIBE."}
+            Je account heeft nog geen toegang. Neem contact op met HIBE.
           </Text>
           <Text className="text-muted-foreground">{load.me.email}</Text>
         </View>
@@ -158,6 +156,7 @@ function SignedIn() {
     if (seen === null) return <View className="flex-1 bg-background" />;
     return <Redirect href={seen ? "/home" : "/welcome"} />;
   }
+  if (me.load.state === "ready" && me.load.me.role === "admin") return <Redirect href="/today" />;
   return (
     <Frame>
       <Account {...me} />

@@ -95,6 +95,23 @@ export function cancelAccountDeletion(): Promise<CancelAccountDeletionOutput> {
   return api.delete<CancelAccountDeletionOutput>(`/api/public/client-account/deletion`);
 }
 
+export interface CreateTeamTaskInput {
+  title: string;
+  today?: boolean;
+}
+export interface CreateTeamTaskOutput {
+  id: string;
+  title: string;
+  notes: string | null;
+  client: string | null;
+  due: string | null;
+  overdue: boolean;
+  done: boolean;
+}
+export function createTeamTask(input: CreateTeamTaskInput): Promise<CreateTeamTaskOutput> {
+  return api.post<CreateTeamTaskOutput>(`/api/public/team-tasks`, input);
+}
+
 export interface DecideClientVideoInput {
   id: string;
   action: "approve" | "feedback";
@@ -414,6 +431,64 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["admin","client","none"]}}}) as GetMeOutput);
 }
 
+export interface GetTeamChatInput {
+  clientId: string;
+}
+export interface GetTeamChatOutput {
+  clientName: string;
+  messages: {
+    id: string;
+    fromHibe: boolean;
+    senderName: string;
+    senderAvatar?: string | null;
+    mine: boolean;
+    text: string;
+    attachment?: {
+      name: string;
+      type: string;
+      size: number | null;
+      url: string;
+      image: boolean;
+    } | null;
+    createdAt: string;
+  }[];
+}
+export function getTeamChat(input: GetTeamChatInput): Promise<GetTeamChatOutput> {
+  const { clientId, ...rest } = input;
+  return api.get<GetTeamChatOutput>(`/api/public/team-chat/${encodeURIComponent(String(clientId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetTeamDayOutput {
+  dayLabel: string;
+  agenda: {
+    id: string;
+    kind: string;
+    title: string;
+    time: string | null;
+    detail: string | null;
+  }[];
+  tasks: {
+    id: string;
+    title: string;
+    notes: string | null;
+    client: string | null;
+    due: string | null;
+    overdue: boolean;
+    done: boolean;
+  }[];
+  edits: {
+    id: string;
+    title: string;
+    client: string | null;
+    deadline: string | null;
+    late: boolean;
+  }[];
+  toReview: number;
+}
+export function getTeamDay(): Promise<GetTeamDayOutput> {
+  return api.get<GetTeamDayOutput>(`/api/public/team-day`);
+}
+
 export interface ListClientMilestonesOutput {
   milestones: {
     id: string;
@@ -502,6 +577,22 @@ export function listClientVideos(): Promise<ListClientVideosOutput> {
   return api.get<ListClientVideosOutput>(`/api/public/client-videos`).then((data) => _knownEnums(data, {"props":{"videos":{"items":{"props":{"state":{"enum":["review","waiting","approved"]}}}}}}) as ListClientVideosOutput);
 }
 
+export interface ListTeamChatsOutput {
+  threads: {
+    clientId: string;
+    clientName: string;
+    logo: string | null;
+    preview: string;
+    fromHibe: boolean;
+    at: string;
+    unread: number;
+  }[];
+  unread: number;
+}
+export function listTeamChats(): Promise<ListTeamChatsOutput> {
+  return api.get<ListTeamChatsOutput>(`/api/public/team-chat`);
+}
+
 export interface RegisterPushDeviceInput {
   platform: "ios" | "android";
   token: string;
@@ -581,6 +672,44 @@ export interface SendClientChatMessageOutput {
 }
 export function sendClientChatMessage(input: SendClientChatMessageInput = {}): Promise<SendClientChatMessageOutput> {
   return api.post<SendClientChatMessageOutput>(`/api/public/client-chat`, input);
+}
+
+export interface SendTeamChatMessageInput {
+  clientId: string;
+  text: string;
+}
+export interface SendTeamChatMessageOutput {
+  id: string;
+  fromHibe: boolean;
+  senderName: string;
+  senderAvatar?: string | null;
+  mine: boolean;
+  text: string;
+  attachment?: {
+    name: string;
+    type: string;
+    size: number | null;
+    url: string;
+    image: boolean;
+  } | null;
+  createdAt: string;
+}
+export function sendTeamChatMessage(input: SendTeamChatMessageInput): Promise<SendTeamChatMessageOutput> {
+  const { clientId, ...rest } = input;
+  return api.post<SendTeamChatMessageOutput>(`/api/public/team-chat/${encodeURIComponent(String(clientId))}`, rest);
+}
+
+export interface SetTeamTaskDoneInput {
+  id: string;
+  done: boolean;
+}
+export interface SetTeamTaskDoneOutput {
+  id: string;
+  done: boolean;
+}
+export function setTeamTaskDone(input: SetTeamTaskDoneInput): Promise<SetTeamTaskDoneOutput> {
+  const { id, ...rest } = input;
+  return api.patch<SetTeamTaskDoneOutput>(`/api/public/team-tasks/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface UnregisterPushDeviceInput {

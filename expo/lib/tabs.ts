@@ -13,3 +13,10 @@ export const tabs: { name: string; title: string; sf: { default: SFSymbol; selec
 
 export const accent = palette.light.foreground;
 export const accentTint = palette.light.accent;
+
+/** The HIBE team's main sections. Their route names differ from the client's, so both sets live side by side. */
+export const teamTabs: typeof tabs = [
+  { name: "today", title: "Mijn dag", sf: { default: "checklist", selected: "checklist" }, md: "checklist" },
+  { name: "klantchat", title: "Klantchat", sf: { default: "bubble.left.and.bubble.right", selected: "bubble.left.and.bubble.right.fill" }, md: "forum" },
+  { name: "team-more", title: "Meer", sf: { default: "ellipsis.circle", selected: "ellipsis.circle.fill" }, md: "more_horiz" },
+];

@@ -34,3 +34,9 @@
 - [x] Maandelijkse samenvatting als melding: op de 1e van de maand om 08:00 UTC de resultaten van de vorige maand, met eigen schakelaar. Tekst en maandkeuze getest; echte verzending niet (er is nog geen iPhone geregistreerd).
 - [x] App: klantlogo bovenin Home, kaart "Weergaven in <maand>" op Home (in plaats van een iPhone-widget, die Lovable nog niet ondersteunt), animatie en trilling bij goedkeuren. Trilling en logo met echte klantgegevens niet getest.
 - [x] App: mijlpalen (melding + feestelijk scherm + kaart op Home) en deelbare kaart (mijlpaal en best bekeken video). Niet getest: een echte mijlpaal uit de sync, de melding zelf, het deelvenster op een echte telefoon. iOS-app moet opnieuw worden opgebouwd voor delen.
+
+## HIBE-team in de app
+- [ ] Inloggen als HIBE met eigen tabbladen; Mijn dag met taken afvinken; Klantchat lezen en beantwoorden.
+- [ ] Video's controleren in de app: per stap bekijken, opmerkingen plaatsen, doorzetten naar de klant.
+- [ ] HIBE-agenda en teamchat in de app.
+- [ ] Overige HIBE-onderdelen van de website (klanten, edits, productieboard, socials, aanvragen, team): wacht op wens van de gebruiker.

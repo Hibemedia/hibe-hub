@@ -25,6 +25,30 @@ type Message = GetClientChatOutput["messages"][number];
 type Draft = { key: string; text: string; failed: boolean; file?: PickedFile; uploaded?: { path: string; name: string } };
 type Member = NonNullable<GetClientChatOutput["team"]>[number];
 type Row = { kind: "sent"; message: Message } | { kind: "draft"; draft: Draft };
+/** Where a conversation comes from: the client's own, or one client's as HIBE sees it. */
+export type ChatSource = {
+  /** Whose phone this is: their own messages sit on the right. */
+  side: "client" | "hibe";
+  load: () => Promise<{ messages: Message[]; team?: Member[] }>;
+  send: (message: { text?: string; attachment?: { path: string; name: string } }) => Promise<Message>;
+  /** Photos and files can be added. */
+  files: boolean;
+  /** A pushed screen has the system header above it; a tab draws its own title. */
+  tab: boolean;
+  placeholder: string;
+  empty: { title: string; text: string };
+};
+
+const clientSource: ChatSource = {
+  side: "client",
+  load: () => getClientChat(),
+  send: (message) => sendClientChatMessage(message),
+  files: true,
+  tab: true,
+  placeholder: "Bericht aan HIBE",
+  empty: { title: "Stel je vraag aan HIBE", text: "Je bericht komt bij het hele team terecht. Het antwoord lees je hier." },
+};
+
 type Load = { state: "loading" } | { state: "ready" } | { state: "failed"; message: string };
 
 function stamp(iso: string): string {
@@ -105,11 +129,11 @@ function Attachment({
 }
 
 /** Who at HIBE wrote this reply: photo or initial, and the first name. */
-function Sender({ name, avatar }: { name: string; avatar: string | null }) {
+function Sender({ name, avatar, hibe }: { name: string; avatar: string | null; hibe: boolean }) {
   const colors = useThemeColors();
   const photo = useCover(avatar);
   return (
-    <View accessible accessibilityLabel={name ? `${name} van HIBE` : "HIBE"} className="flex-row items-center gap-stack">
+    <View accessible accessibilityLabel={hibe ? (name ? `${name} van HIBE` : "HIBE") : name || "Klant"} className="flex-row items-center gap-stack">
       {photo ? (
         <Image source={photo} contentFit="cover" style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.muted }} />
       ) : (
@@ -117,14 +141,15 @@ function Sender({ name, avatar }: { name: string; avatar: string | null }) {
           <Text className="font-strong text-[12px] leading-[16px]">{(name || "H").charAt(0).toLocaleUpperCase("nl-NL")}</Text>
         </View>
       )}
-      <Text className="font-strong text-[14px]">{name || "HIBE"}</Text>
-      {name ? <Text variant="caption">HIBE</Text> : null}
+      <Text className="font-strong text-[14px]">{name || (hibe ? "HIBE" : "Klant")}</Text>
+      {name && hibe ? <Text variant="caption">HIBE</Text> : null}
     </View>
   );
 }
 
-function Bubble({ row, onRetry }: { row: Row; onRetry: (draft: Draft) => void }) {
-  const fromHibe = row.kind === "sent" && row.message.fromHibe;
+function Bubble({ row, onRetry, side }: { row: Row; onRetry: (draft: Draft) => void; side: ChatSource["side"] }) {
+  // `fromHibe` here means "from the other side": on the left, on a card.
+  const fromHibe = row.kind === "sent" && (side === "client" ? row.message.fromHibe : !row.message.fromHibe);
   const text = row.kind === "sent" ? row.message.text : row.draft.text;
   const sentFile = row.kind === "sent" ? row.message.attachment : null;
   const draftFile = row.kind === "draft" ? row.draft.file : undefined;
@@ -139,7 +164,7 @@ function Bubble({ row, onRetry }: { row: Row; onRetry: (draft: Draft) => void })
   const failed = row.kind === "draft" && row.draft.failed;
   const bubble = (
     <View className={cn("max-w-[82%] gap-inline", fromHibe ? "self-start" : "self-end")}>
-      {row.kind === "sent" && row.message.fromHibe ? <Sender name={row.message.senderName} avatar={row.message.senderAvatar ?? null} /> : null}
+      {row.kind === "sent" && fromHibe ? <Sender name={row.message.senderName} avatar={row.message.senderAvatar ?? null} hibe={side === "client"} /> : null}
       <View className={cn("gap-stack rounded-card px-inset py-item", fromHibe ? "bg-card" : "bg-primary")}>
         {sentFile ? (
           <Attachment name={sentFile.name} size={sentFile.size} image={sentFile.image} remote={sentFile.url} light={!fromHibe} />
@@ -188,7 +213,7 @@ function Face({ member }: { member: Member }) {
   );
 }
 
-export function ClientChat() {
+export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const colors = useThemeColors();
@@ -204,10 +229,10 @@ export function ClientChat() {
 
   const fetchChat = useCallback(async () => {
     try {
-      const chat = await getClientChat();
+      const chat = await source.load();
       setMessages(chat.messages);
       if (chat.team) setTeam(chat.team);
-      setChatUnread(0);
+      if (source.side === "client") setChatUnread(0);
       setLoad({ state: "ready" });
     } catch (error) {
       // A failed refresh keeps the conversation on screen; only an empty screen shows the problem.
@@ -223,7 +248,7 @@ export function ClientChat() {
             },
       );
     }
-  }, []);
+  }, [source]);
 
   // While the chat is open, new answers from HIBE come in by themselves.
   useFocusEffect(
@@ -240,7 +265,7 @@ export function ClientChat() {
       // A file that already went up is not sent again on a retry.
       const uploaded = draft.uploaded ?? (draft.file ? await uploadChatFile(draft.file) : undefined);
       if (uploaded && !draft.uploaded) setDrafts((list) => list.map((d) => (d.key === draft.key ? { ...d, uploaded } : d)));
-      const sent = await sendClientChatMessage({ ...(draft.text ? { text: draft.text } : {}), ...(uploaded ? { attachment: uploaded } : {}) });
+      const sent = await source.send({ ...(draft.text ? { text: draft.text } : {}), ...(uploaded ? { attachment: uploaded } : {}) });
       setMessages((list) => (list.some((m) => m.id === sent.id) ? list : [...list, { ...sent, mine: true }]));
       setDrafts((list) => list.filter((d) => d.key !== draft.key));
     } catch {
@@ -323,6 +348,7 @@ export function ClientChat() {
         </View>
       ) : null}
       <View className="flex-row items-end gap-stack">
+        {source.files ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Foto of bestand toevoegen"
@@ -332,9 +358,10 @@ export function ClientChat() {
         >
           <SymbolView {...symbolProps(choosing ? "xmark" : "plus")} size={20} tintColor={colors.foreground} />
         </Pressable>
+        ) : null}
         <Input
           accessibilityLabel="Bericht"
-          placeholder="Bericht aan HIBE"
+          placeholder={source.placeholder}
           placeholderTextColor={colors.mutedForeground}
           value={text}
           onChangeText={setText}
@@ -359,6 +386,7 @@ export function ClientChat() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <View className="flex-1 bg-background">
+        {source.tab ? (
         <View className="px-margin pb-item" style={{ paddingTop: insets.top + 16 }}>
           <Text className="font-display text-[34px] leading-[40px]">Chat</Text>
           {team.length > 0 ? (
@@ -385,6 +413,7 @@ export function ClientChat() {
             <Text className="text-muted-foreground">Met het team van HIBE</Text>
           )}
         </View>
+        ) : null}
 
         {load.state === "loading" ? (
           <View className="flex-1 gap-item px-margin pt-item" accessibilityLabel="Gesprek laden">
@@ -407,10 +436,8 @@ export function ClientChat() {
           </View>
         ) : rows.length === 0 ? (
           <View className="flex-1 justify-end px-margin pb-group">
-            <Text className="font-display text-[22px] leading-[28px]">Stel je vraag aan HIBE</Text>
-            <Text className="mt-stack text-muted-foreground">
-              Je bericht komt bij het hele team terecht. Het antwoord lees je hier.
-            </Text>
+            <Text className="font-display text-[22px] leading-[28px]">{source.empty.title}</Text>
+            <Text className="mt-stack text-muted-foreground">{source.empty.text}</Text>
           </View>
         ) : (
           <FlatList
@@ -418,13 +445,15 @@ export function ClientChat() {
             inverted
             data={rows}
             keyExtractor={(row) => (row.kind === "sent" ? row.message.id : row.draft.key)}
-            renderItem={({ item }) => <Bubble row={item} onRetry={(draft) => void deliver(draft)} />}
+            renderItem={({ item }) => <Bubble row={item} side={source.side} onRetry={(draft) => void deliver(draft)} />}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingVertical: 8 }}
           />
         )}
 
-        {load.state === "failed" ? null : Platform.OS === "ios" ? (
+        {load.state === "failed" ? null : !source.tab ? (
+          <View style={{ paddingBottom: insets.bottom }}>{composer}</View>
+        ) : Platform.OS === "ios" ? (
           // The iPhone tab bar floats over the screen: the field rests on the screen's own safe area above it.
           <SafeAreaView edges={["bottom"]}>{composer}</SafeAreaView>
         ) : (
