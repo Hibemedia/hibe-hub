@@ -1,66 +1,46 @@
 import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { View } from "react-native";
 
 import { ListRow, ScreenList } from "@/components/ClientScreen";
-import { SegmentedControl } from "@/components/native/SegmentedControl";
-import { PrivacyLink } from "@/components/PrivacyLink";
-import { Button } from "@/components/ui/Button";
-import { Text } from "@/components/ui/Text";
-import { type Appearance, setAppearance, useAppearance } from "@/lib/appearance";
-import { useMe } from "@/lib/me";
-import { signOutThisPhone } from "@/lib/push";
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
 
-const APPEARANCE: { value: Appearance; label: string }[] = [
-  { value: "system", label: "Automatisch" },
-  { value: "light", label: "Licht" },
-  { value: "dark", label: "Donker" },
+type Item = { title: string; caption: string; symbol: Parameters<typeof symbolProps>[0]; href: "/team-search" | "/team-clients" | "/team-edits" | "/team-moments" | "/team-scripts" | "/team-requests" | "/team-account" };
+
+const ITEMS: Item[] = [
+  { title: "Zoeken", caption: "Klanten en video's", symbol: "magnifyingglass", href: "/team-search" },
+  { title: "Klanten", caption: "Wat wacht er per klant", symbol: "person.2", href: "/team-clients" },
+  { title: "Edits", caption: "Montageplanning, editor en status", symbol: "scissors", href: "/team-edits" },
+  { title: "Contentmomenten", caption: "Komende draaidagen", symbol: "calendar", href: "/team-moments" },
+  { title: "Scripts", caption: "Scripts van alle klanten", symbol: "doc.text", href: "/team-scripts" },
+  { title: "Aanvragen", caption: "Via de website van HIBE", symbol: "tray", href: "/team-requests" },
+  { title: "Account en instellingen", caption: "Meldingen, weergave en uitloggen", symbol: "gearshape", href: "/team-account" },
 ];
 
 export default function TeamMoreScreen() {
-  const { load } = useMe();
-  const me = load.state === "ready" ? load.me : null;
-  const appearance = useAppearance();
   const router = useRouter();
+  const colors = useThemeColors();
   return (
-    <ScreenList
+    <ScreenList<Item>
       tab
       title="Meer"
-      sections={[]}
-      keyExtractor={() => ""}
-      renderItem={() => <View />}
-      header={
-        <View className="gap-group px-margin pt-group">
-          <View className="gap-stack">
-            <Text variant="caption" className="font-strong">
-              Account
-            </Text>
-            {me ? (
-              <>
-                <Text className="font-strong">{me.firstName}, HIBE-team</Text>
-                <Text className="text-muted-foreground">{me.email}</Text>
-              </>
-            ) : null}
-          </View>
-          <View className="-mx-margin">
-            <View className="mx-margin h-hairline bg-border" />
-            <ListRow title="Meldingen" caption="Per soort aan of uit, en stille uren" lines={1} onPress={() => router.push("/team-push-settings")} />
-            <View className="mx-margin h-hairline bg-border" />
-          </View>
-          <View className="gap-stack">
-            <Text variant="caption" className="font-strong">
-              Weergave
-            </Text>
-            <SegmentedControl options={APPEARANCE} value={appearance} onChange={setAppearance} />
-          </View>
-          <Text className="text-muted-foreground">
-            Klanten, edits, het productieboard en de overige onderdelen vind je voorlopig op hibespace.com.
-          </Text>
-          <Button variant="tinted" onPress={() => void signOutThisPhone()}>
-            Uitloggen
-          </Button>
-          <PrivacyLink />
-        </View>
-      }
+      sections={[{ key: "menu", data: ITEMS }]}
+      keyExtractor={(i) => i.href}
+      header={<View className="pt-item" />}
+      renderItem={(i) => (
+        <ListRow
+          title={i.title}
+          caption={i.caption}
+          lines={1}
+          onPress={() => router.push(i.href)}
+          leading={
+            <View className="h-[40px] w-[40px] items-center justify-center rounded-control bg-muted">
+              <SymbolView {...symbolProps(i.symbol)} size={20} tintColor={colors.foreground} />
+            </View>
+          }
+        />
+      )}
     />
   );
 }

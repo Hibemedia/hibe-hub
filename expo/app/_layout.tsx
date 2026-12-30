@@ -189,6 +189,136 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="team-new"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-edits"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-clients"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-client/[id]"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-moments"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-scripts"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-script/[id]"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-requests"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-account"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="team-search"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="team-notifications"
                         options={{
                           headerShown: true,

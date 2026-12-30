@@ -48,9 +48,8 @@ async function fromHibe(id: string): Promise<PushResult> {
   if (error) throw error;
   if (!n) return NONE;
   const client = await clientName(n.client_id);
-  if (n.kind === "client_chat") {
-    return deliver(await team(), n.actor_id, "client_chat", teamPush.clientChat({ clientId: n.client_id, client, preview: n.video_title }));
-  }
+  // A client's chat message is announced per message (fromClientChat): the bell keeps one row per client.
+  if (n.kind === "client_chat") return NONE;
   if ((n.kind === "client_feedback" || n.kind === "client_approved") && n.item_id) {
     const item = await supabaseAdmin.from("video_items").select("editor_id, capcut_editor_id, created_by, client_feedback_version").eq("id", n.item_id).maybeSingle();
     if (item.error) throw item.error;
@@ -81,6 +80,14 @@ async function fromHibe(id: string): Promise<PushResult> {
     return deliver([n.recipient_id], n.actor_id, "shoot_change", teamPush.crewAssigned({ momentId: n.moment_id, client, title: n.video_title }));
   }
   return NONE;
+}
+
+async function fromClientChat(id: string): Promise<PushResult> {
+  const { data: m, error } = await supabaseAdmin.from("client_chat_messages").select("client_id, sender_id, from_hibe, body, attachment_name").eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (!m || m.from_hibe) return NONE;
+  const preview = m.body.trim() || `Bijlage: ${m.attachment_name ?? "bestand"}`;
+  return deliver(await team(), m.sender_id, "client_chat", teamPush.clientChat({ clientId: m.client_id, client: await clientName(m.client_id), preview }));
 }
 
 async function fromChat(id: string): Promise<PushResult> {
@@ -148,6 +155,7 @@ export async function pushFromTeamTicket(ticket: string): Promise<PushResult | n
   if (!data) return null;
   if (data.kind === "hibe") return fromHibe(data.source_id);
   if (data.kind === "chat") return fromChat(data.source_id);
+  if (data.kind === "client_chat") return fromClientChat(data.source_id);
   if (data.kind === "task") return fromTask(ticket, data.source_id, data.actor_id);
   if (data.kind === "internal_review") return fromInternalReview(data.source_id, data.actor_id);
   return fromMoment(data.source_id, data.actor_id);

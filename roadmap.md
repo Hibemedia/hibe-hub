@@ -48,3 +48,9 @@
 - [x] Pushmeldingen voor het team via database-signalen en een uurlijkse controle (aanvragen, draaidagherinnering). Verzendroute doorlopen met bestaande gegevens tot aan "geen toestel"; echte bezorging niet getest.
 - [ ] Teammeldingen echt laten aankomen: wacht op publiceren en een nieuwe iPhone-versie van de app.
 - [ ] Push op Android: wacht op een Firebase-project van de gebruiker (koppeling Firebase Cloud Messaging) en het bestand google-services.json voor com.hibemedia.hibe.
+
+## HIBE-kant van de app om in te werken
+- [x] Mijn dag: tellers (Te beoordelen, Wacht op klant, Feedback te verwerken, Edits zonder editor) die de lijst openen, en "Vandaag nog te posten" uit de Socials-checklist. Echte cijfers gelezen; scherm nagelopen met voorbeeldgegevens.
+- [x] Plusknop: video uploaden, nieuwe edit, taak, agenda-item, contentmoment. Formulieren nagelopen met voorbeeldgegevens; niets echt opgeslagen.
+- [x] Edits met filters, editor toewijzen en status wijzigen; Video's opent de eerste stap met inhoud; Meer-menu met Klanten, Edits, Contentmomenten, Scripts, Aanvragen, Account en instellingen; zoeken op klanten en video's. Alle lijsten met echte gegevens gelezen.
+- [ ] Video uploaden vanaf een echte telefoon testen (grote bestanden, verbinding weg): wacht op een toestel en publiceren.

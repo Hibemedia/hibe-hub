@@ -17,7 +17,9 @@ import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 type Day = GetTeamDayOutput;
+type ToPost = NonNullable<Day["toPost"]>[number];
 type Row =
+  | { kind: "post"; item: ToPost }
   | { kind: "agenda"; item: Day["agenda"][number] }
   | { kind: "task"; item: Day["tasks"][number] }
   | { kind: "edit"; item: Day["edits"][number] };
@@ -74,7 +76,36 @@ export default function TodayScreen() {
   const done = data?.tasks.filter((t) => t.done) ?? [];
   const name = who.state === "ready" ? cap(who.me.firstName) : "";
 
+  const counters = data?.counters ?? (data ? { toReview: data.toReview, atClient: 0, feedback: 0, unassignedEdits: 0 } : null);
+  const tiles = counters
+    ? [
+        { label: "Te beoordelen", n: counters.toReview, go: () => router.push({ pathname: "/team-videos", params: { step: "internal_review" } }) },
+        { label: "Wacht op klant", n: counters.atClient, go: () => router.push({ pathname: "/team-videos", params: { step: "client_review" } }) },
+        { label: "Feedback te verwerken", n: counters.feedback, go: () => router.push({ pathname: "/team-videos", params: { step: "feedback" } }) },
+        { label: "Edits zonder editor", n: counters.unassignedEdits, go: () => router.push({ pathname: "/team-edits", params: { editor: "none" } }) },
+      ]
+    : [];
+  const headerButton = "h-[44px] w-[44px] items-center justify-center rounded-control border-hairline border-border bg-card active:bg-secondary";
+
   const render = (row: Row) => {
+    if (row.kind === "post") {
+      const p = row.item;
+      return (
+        <View className="min-h-[56px] flex-row items-center gap-item px-margin py-stack">
+          <View className="flex-1">
+            <Text className="font-strong" numberOfLines={2}>
+              {p.client}
+            </Text>
+            {p.title ? (
+              <Text variant="caption" numberOfLines={2}>
+                {p.title}
+              </Text>
+            ) : null}
+          </View>
+          <Tag>{p.status}</Tag>
+        </View>
+      );
+    }
     if (row.kind === "agenda") {
       const a = row.item;
       return (
@@ -145,11 +176,18 @@ export default function TodayScreen() {
         keyboard
         title={name ? `Hoi ${name}` : "Mijn dag"}
         titleAction={
-          <Pressable
+          <View className="flex-row gap-stack">
+            <Pressable accessibilityRole="button" accessibilityLabel="Zoeken" onPress={() => router.push("/team-search")} className={headerButton}>
+              <SymbolView {...symbolProps("magnifyingglass")} size={20} tintColor={colors.foreground} />
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Nieuw" onPress={() => router.push("/team-new")} className={headerButton}>
+              <SymbolView {...symbolProps("plus")} size={20} tintColor={colors.foreground} />
+            </Pressable>
+            <Pressable
             accessibilityRole="button"
             accessibilityLabel={unread > 0 ? `Meldingen, ${unread} nieuw` : "Meldingen"}
             onPress={() => router.push("/team-notifications")}
-            className="h-[44px] w-[44px] items-center justify-center rounded-control border-hairline border-border bg-card active:bg-secondary"
+            className={headerButton}
           >
             <SymbolView {...symbolProps("bell")} size={20} tintColor={colors.foreground} />
             {unread > 0 ? (
@@ -160,6 +198,7 @@ export default function TodayScreen() {
               </View>
             ) : null}
           </Pressable>
+          </View>
         }
         refresh={refresh}
         refreshing={refreshing}
@@ -170,11 +209,27 @@ export default function TodayScreen() {
             {data ? (
               <View className="gap-inline px-margin">
                 <Text className="text-muted-foreground">{data.dayLabel}</Text>
-                {data.toReview > 0 ? (
-                  <Text className="text-muted-foreground">
-                    {data.toReview} video{data.toReview === 1 ? "" : "'s"} {data.toReview === 1 ? "wacht" : "wachten"} op interne controle.
-                  </Text>
-                ) : null}
+              </View>
+            ) : null}
+            {tiles.length ? (
+              <View className="flex-row flex-wrap gap-stack px-margin pt-group">
+                {tiles.map((t) => (
+                  <Pressable
+                    key={t.label}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t.label}: ${t.n}`}
+                    onPress={t.go}
+                    style={{ width: "48%", flexGrow: 1 }}
+                    className="min-h-[72px] justify-center rounded-card border-hairline border-border bg-card px-inset py-stack active:bg-secondary"
+                  >
+                    <Text className={cn("font-display text-[26px] leading-[30px]", t.n === 0 && "text-muted-foreground")} style={{ fontVariant: ["tabular-nums"] }}>
+                      {t.n}
+                    </Text>
+                    <Text variant="caption" className="font-strong" numberOfLines={2}>
+                      {t.label}
+                    </Text>
+                  </Pressable>
+                ))}
               </View>
             ) : null}
             <View className="pt-item">
@@ -211,6 +266,7 @@ export default function TodayScreen() {
           data
             ? [
                 { key: "tasks", title: "Taken", data: open.map((item): Row => ({ kind: "task", item })), empty: "Geen open taken." },
+                ...(data.toPost ? [{ key: "post", title: "Vandaag nog te posten", data: data.toPost.map((item): Row => ({ kind: "post", item })), empty: "Niets meer te posten vandaag." }] : []),
                 { key: "agenda", title: "Vandaag in de agenda", data: data.agenda.map((item): Row => ({ kind: "agenda", item })), empty: "Niets gepland vandaag." },
                 { key: "edits", title: "Mijn edits", data: data.edits.map((item): Row => ({ kind: "edit", item })), empty: "Geen open edits." },
                 ...(done.length > 0 ? [{ key: "done", title: "Vandaag afgerond", data: done.map((item): Row => ({ kind: "task", item })) }] : []),

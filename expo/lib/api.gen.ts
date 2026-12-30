@@ -132,9 +132,72 @@ export function cancelAccountDeletion(): Promise<CancelAccountDeletionOutput> {
   return api.delete<CancelAccountDeletionOutput>(`/api/public/client-account/deletion`);
 }
 
+export interface CreateTeamEditInput {
+  clientId: string;
+  title: string;
+  editorId?: string;
+  deadline?: string;
+}
+export interface CreateTeamEditOutput {
+  id: string;
+  title: string;
+  clientId: string;
+  client: string;
+  editorId: string | null;
+  editor: string | null;
+  status: string;
+  statusLabel: string;
+  deadline: string | null;
+  late: boolean;
+}
+export function createTeamEdit(input: CreateTeamEditInput): Promise<CreateTeamEditOutput> {
+  return api.post<CreateTeamEditOutput>(`/api/public/team-edits`, input);
+}
+
+export interface CreateTeamEventInput {
+  kind: "meeting" | "vacation";
+  title: string;
+  date: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+  location?: string;
+}
+export interface CreateTeamEventOutput {
+  id: string;
+}
+export function createTeamEvent(input: CreateTeamEventInput): Promise<CreateTeamEventOutput> {
+  return api.post<CreateTeamEventOutput>(`/api/public/team-events`, input);
+}
+
+export interface CreateTeamMomentInput {
+  clientId: string;
+  title: string;
+  date: string;
+  time?: string;
+  location?: string;
+  option?: boolean;
+}
+export interface CreateTeamMomentOutput {
+  id: string;
+  title: string;
+  client: string;
+  date: string | null;
+  day: string;
+  time: string | null;
+  location: string | null;
+  status: string;
+}
+export function createTeamMoment(input: CreateTeamMomentInput): Promise<CreateTeamMomentOutput> {
+  return api.post<CreateTeamMomentOutput>(`/api/public/team-moments`, input);
+}
+
 export interface CreateTeamTaskInput {
   title: string;
   today?: boolean;
+  dueDate?: string;
+  clientId?: string;
+  assigneeId?: string;
 }
 export interface CreateTeamTaskOutput {
   id: string;
@@ -160,6 +223,23 @@ export interface DecideClientVideoOutput {
 export function decideClientVideo(input: DecideClientVideoInput): Promise<DecideClientVideoOutput> {
   const { id, ...rest } = input;
   return api.post<DecideClientVideoOutput>(`/api/public/client-videos/${encodeURIComponent(String(id))}/decision`, rest).then((data) => _knownEnums(data, {"props":{"state":{"anyOf":{"string":{"enum":["review","waiting","approved"]}}}}}) as DecideClientVideoOutput);
+}
+
+export interface FinishTeamUploadInput {
+  versionId: string;
+  /**
+   * @maxItems 10000
+   */
+  parts?: {
+    number: number;
+    etag: string;
+  }[];
+}
+export interface FinishTeamUploadOutput {
+  ok: boolean;
+}
+export function finishTeamUpload(input: FinishTeamUploadInput): Promise<FinishTeamUploadOutput> {
+  return api.post<FinishTeamUploadOutput>(`/api/public/team-upload/finish`, input);
 }
 
 export interface GetAppLinksOutput {
@@ -518,6 +598,30 @@ export function getTeamChat(input: GetTeamChatInput): Promise<GetTeamChatOutput>
   return api.get<GetTeamChatOutput>(`/api/public/team-chat/${encodeURIComponent(String(clientId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetTeamClientInput {
+  id: string;
+}
+export interface GetTeamClientOutput {
+  id: string;
+  name: string;
+  logo: string | null;
+  videoOnly: boolean;
+  toReview: number;
+  atClient: number;
+  brief: string | null;
+  nextMoment: string | null;
+  videos: {
+    id: string;
+    title: string;
+    step: string;
+    waiting: string;
+  }[];
+}
+export function getTeamClient(input: GetTeamClientInput): Promise<GetTeamClientOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetTeamClientOutput>(`/api/public/team-clients/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetTeamDayOutput {
   dayLabel: string;
   agenda: {
@@ -544,9 +648,38 @@ export interface GetTeamDayOutput {
     late: boolean;
   }[];
   toReview: number;
+  counters?: {
+    toReview: number;
+    atClient: number;
+    feedback: number;
+    unassignedEdits: number;
+  };
+  toPost?:
+    | {
+        id: string;
+        client: string;
+        title: string | null;
+        status: string;
+      }[]
+    | null;
 }
 export function getTeamDay(): Promise<GetTeamDayOutput> {
   return api.get<GetTeamDayOutput>(`/api/public/team-day`);
+}
+
+export interface GetTeamLookupsOutput {
+  clients: {
+    id: string;
+    name: string;
+  }[];
+  people: {
+    id: string;
+    name: string;
+  }[];
+  canAssignTasks: boolean;
+}
+export function getTeamLookups(): Promise<GetTeamLookupsOutput> {
+  return api.get<GetTeamLookupsOutput>(`/api/public/team-lookups`);
 }
 
 export interface GetTeamPushSettingsOutput {
@@ -596,6 +729,23 @@ export interface GetTeamRoomOutput {
 export function getTeamRoom(input: GetTeamRoomInput): Promise<GetTeamRoomOutput> {
   const { roomId, ...rest } = input;
   return api.get<GetTeamRoomOutput>(`/api/public/team-rooms/${encodeURIComponent(String(roomId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetTeamScriptInput {
+  id: string;
+}
+export interface GetTeamScriptOutput {
+  id: string;
+  title: string;
+  client: string;
+  updated: string;
+  shared: boolean;
+  body: string;
+  link: string | null;
+}
+export function getTeamScript(input: GetTeamScriptInput): Promise<GetTeamScriptOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetTeamScriptOutput>(`/api/public/team-scripts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetTeamVideoInput {
@@ -736,6 +886,61 @@ export function listTeamChats(): Promise<ListTeamChatsOutput> {
   return api.get<ListTeamChatsOutput>(`/api/public/team-chat`);
 }
 
+export interface ListTeamClientsOutput {
+  clients: {
+    id: string;
+    name: string;
+    logo: string | null;
+    videoOnly: boolean;
+    toReview: number;
+    atClient: number;
+  }[];
+}
+export function listTeamClients(): Promise<ListTeamClientsOutput> {
+  return api.get<ListTeamClientsOutput>(`/api/public/team-clients`);
+}
+
+export interface ListTeamEditsInput {
+  delivered?: boolean;
+}
+export interface ListTeamEditsOutput {
+  edits: {
+    id: string;
+    title: string;
+    clientId: string;
+    client: string;
+    editorId: string | null;
+    editor: string | null;
+    status: string;
+    statusLabel: string;
+    deadline: string | null;
+    late: boolean;
+  }[];
+  statuses: {
+    key: string;
+    label: string;
+  }[];
+}
+export function listTeamEdits(input: ListTeamEditsInput = {}): Promise<ListTeamEditsOutput> {
+  return api.get<ListTeamEditsOutput>(`/api/public/team-edits` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListTeamMomentsOutput {
+  moments: {
+    id: string;
+    title: string;
+    client: string;
+    date: string | null;
+    day: string;
+    time: string | null;
+    location: string | null;
+    status: string;
+  }[];
+}
+export function listTeamMoments(): Promise<ListTeamMomentsOutput> {
+  return api.get<ListTeamMomentsOutput>(`/api/public/team-moments`);
+}
+
 export interface ListTeamNotificationsOutput {
   unread: number;
   items: {
@@ -753,6 +958,28 @@ export function listTeamNotifications(): Promise<ListTeamNotificationsOutput> {
   return api.get<ListTeamNotificationsOutput>(`/api/public/team-notifications`);
 }
 
+export interface ListTeamRequestsInput {
+  before?: string;
+}
+export interface ListTeamRequestsOutput {
+  requests: {
+    id: string;
+    name: string;
+    company: string | null;
+    email: string;
+    phone: string | null;
+    message: string;
+    summary: string | null;
+    at: string;
+    kind: string;
+    kindLabel: string;
+  }[];
+  next: string | null;
+}
+export function listTeamRequests(input: ListTeamRequestsInput = {}): Promise<ListTeamRequestsOutput> {
+  return api.get<ListTeamRequestsOutput>(`/api/public/team-requests` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListTeamRoomsOutput {
   rooms: {
     id: string;
@@ -765,6 +992,19 @@ export interface ListTeamRoomsOutput {
 }
 export function listTeamRooms(): Promise<ListTeamRoomsOutput> {
   return api.get<ListTeamRoomsOutput>(`/api/public/team-rooms`);
+}
+
+export interface ListTeamScriptsOutput {
+  scripts: {
+    id: string;
+    title: string;
+    client: string;
+    updated: string;
+    shared: boolean;
+  }[];
+}
+export function listTeamScripts(): Promise<ListTeamScriptsOutput> {
+  return api.get<ListTeamScriptsOutput>(`/api/public/team-scripts`);
 }
 
 export interface ListTeamVideosOutput {
@@ -853,6 +1093,25 @@ export interface RequestClientMomentOutput {
 }
 export function requestClientMoment(input: RequestClientMomentInput): Promise<RequestClientMomentOutput> {
   return api.post<RequestClientMomentOutput>(`/api/public/client-moments`, input).then((data) => _knownEnums(data, {"props":{"moment":{"props":{"status":{"enum":["bevestigd","aangevraagd","afgerond","geannuleerd"]}}}}}) as RequestClientMomentOutput);
+}
+
+export interface SearchTeamInput {
+  q: string;
+}
+export interface SearchTeamOutput {
+  clients: {
+    id: string;
+    name: string;
+  }[];
+  videos: {
+    id: string;
+    title: string;
+    client: string;
+    step: string;
+  }[];
+}
+export function searchTeam(input: SearchTeamInput): Promise<SearchTeamOutput> {
+  return api.get<SearchTeamOutput>(`/api/public/team-search` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface SendClientChatMessageInput {
@@ -953,6 +1212,23 @@ export function setTeamTaskDone(input: SetTeamTaskDoneInput): Promise<SetTeamTas
   return api.patch<SetTeamTaskDoneOutput>(`/api/public/team-tasks/${encodeURIComponent(String(id))}`, rest);
 }
 
+export interface StartTeamUploadInput {
+  clientId: string;
+  title: string;
+  fileName: string;
+  size: number;
+  mime?: string;
+}
+export interface StartTeamUploadOutput {
+  itemId: string;
+  versionId: string;
+  partSize: number;
+  urls: string[];
+}
+export function startTeamUpload(input: StartTeamUploadInput): Promise<StartTeamUploadOutput> {
+  return api.post<StartTeamUploadOutput>(`/api/public/team-upload`, input);
+}
+
 export interface UnregisterPushDeviceInput {
   token: string;
 }
@@ -1003,6 +1279,28 @@ export interface UpdateClientSettingsOutput {
 }
 export function updateClientSettings(input: UpdateClientSettingsInput): Promise<UpdateClientSettingsOutput> {
   return api.patch<UpdateClientSettingsOutput>(`/api/public/client-settings`, input);
+}
+
+export interface UpdateTeamEditInput {
+  id: string;
+  editorId?: string | null;
+  status?: "assign" | "todo" | "editing" | "on_hold" | "delivered";
+}
+export interface UpdateTeamEditOutput {
+  id: string;
+  title: string;
+  clientId: string;
+  client: string;
+  editorId: string | null;
+  editor: string | null;
+  status: string;
+  statusLabel: string;
+  deadline: string | null;
+  late: boolean;
+}
+export function updateTeamEdit(input: UpdateTeamEditInput): Promise<UpdateTeamEditOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateTeamEditOutput>(`/api/public/team-edits/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface UpdateTeamPushSettingsInput {

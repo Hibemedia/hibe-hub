@@ -3,7 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { amsterdamDay, dayLabel, dueLabel, eventKind, shortTime, TeamDay } from "@/lib/api-schemas/team";
 import { sortTasks } from "@/lib/tasks";
-import { requireTeam } from "@/lib/team.server";
+import { toPostToday } from "@/lib/api-schemas/team-work";
+import type { Post, SClient, SocialEdit } from "@/lib/socials";
+import { callTeamFunction, requireTeam } from "@/lib/team.server";
 
 // Mijn dag for a HIBE colleague on the phone: today's agenda, their own tasks and open edits.
 export const Route = createFileRoute("/api/public/team-day")({
@@ -53,6 +55,33 @@ export const Route = createFileRoute("/api/public/team-day")({
             supabase.from("clients").select("id, name"),
           ]);
           for (const r of [tasks, invited, events, shoots, edits, review, clients]) if (r.error) throw r.error;
+          const count = (status: string) => supabase.from("video_items").select("id", { count: "exact", head: true }).eq("status", status).is("trashed_at", null).is("archived_at", null);
+          const [atClient, feedback, unassigned] = await Promise.all([
+            count("client_review"),
+            count("feedback"),
+            supabase.from("edits").select("id", { count: "exact", head: true }).is("editor_id", null).neq("status", "delivered"),
+          ]);
+          for (const r of [atClient, feedback, unassigned]) if (r.error) throw r.error;
+          // The checklist lives in the Review Hub: when it cannot be reached, the rest of the day still loads.
+          const toPost = await (async () => {
+            try {
+              const [hub, links] = await Promise.all([
+                callTeamFunction<{ clients: SClient[]; posts: Post[] }>(supabase, "socials-proxy", { action: "load", from: today, to: today, weekFrom: today }),
+                supabase.from("social_post_video_links").select("id, social_client_id, post_date, video_item_id, edit_id").eq("post_date", today).limit(500),
+              ]);
+              if (links.error) throw links.error;
+              const editIds = links.data.map((l) => l.edit_id).filter((id): id is string => !!id);
+              const linkedEdits = editIds.length ? await supabase.from("edits").select("id, client_id, title, status, video_item_id").in("id", editIds) : { data: [] as SocialEdit[], error: null };
+              if (linkedEdits.error) throw linkedEdits.error;
+              const videoIds = [...links.data.map((l) => l.video_item_id), ...(linkedEdits.data ?? []).map((e) => e.video_item_id)].filter((id): id is string => !!id);
+              const videos = videoIds.length ? await supabase.from("video_items").select("id, status, title").in("id", videoIds).is("trashed_at", null) : { data: [], error: null };
+              if (videos.error) throw videos.error;
+              return toPostToday({ today, clients: hub.clients ?? [], posts: hub.posts ?? [], links: links.data, videos: videos.data ?? [], edits: linkedEdits.data ?? [] });
+            } catch (error) {
+              console.error("team-day socials:", error);
+              return null;
+            }
+          })();
           const names = new Map((clients.data ?? []).map((c) => [c.id, c.name]));
           const mine = new Set((invited.data ?? []).map((a) => a.event_id));
           const agenda = [
@@ -87,6 +116,8 @@ export const Route = createFileRoute("/api/public/team-day")({
               late: !!e.deadline && e.deadline < today,
             })),
             toReview: review.count ?? 0,
+            counters: { toReview: review.count ?? 0, atClient: atClient.count ?? 0, feedback: feedback.count ?? 0, unassignedEdits: unassigned.count ?? 0 },
+            toPost,
           };
         },
       }),

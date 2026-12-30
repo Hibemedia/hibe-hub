@@ -32,6 +32,10 @@ export const TeamDay = z.object({
   edits: z.array(TeamEdit),
   // Videos waiting for the internal check.
   toReview: z.number(),
+  // What waits where, as on the website's dashboard; a tap opens that list.
+  counters: z.object({ toReview: z.number(), atClient: z.number(), feedback: z.number(), unassignedEdits: z.number() }).optional(),
+  // Today's posts from the Socials checklist that are not planned yet; null when the checklist cannot be reached.
+  toPost: z.array(z.object({ id: z.string(), client: z.string(), title: z.string().nullable(), status: z.string() })).nullable().optional(),
 });
 
 export const TeamChatThread = z.object({

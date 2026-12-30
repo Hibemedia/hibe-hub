@@ -1,5 +1,5 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { ListRow, LoadState, ScreenList, useLoad } from "@/components/ClientScreen";
@@ -12,7 +12,14 @@ type Video = ListTeamVideosOutput["videos"][number];
 export default function TeamVideosScreen() {
   const router = useRouter();
   const { load, data, retry, refresh, refreshing } = useLoad(() => listTeamVideos(), "De video's konden niet worden opgehaald.");
-  const [step, setStep] = useState("internal_review");
+  const params = useLocalSearchParams<{ step?: string }>();
+  // No choice made yet: the first step that holds something. A counter on Mijn dag names its own step.
+  const [chosen, setChosen] = useState<string | null>(params.step ?? null);
+  useEffect(() => {
+    if (params.step) setChosen(params.step);
+  }, [params.step]);
+  const step = chosen ?? data?.steps.find((s) => s.count > 0)?.key ?? "internal_review";
+  const setStep = setChosen;
   const rows = data?.videos.filter((v) => v.step === step) ?? [];
 
   return (
