@@ -6,6 +6,7 @@ import { useClientStats } from "@/hooks/useClientStats";
 import { PeriodKey } from "@/lib/stats";
 import { SyncButtons } from "@/components/SyncButtons";
 import { useViewAs } from "@/context/ViewAs";
+import { MonthNote } from "@/components/MonthNote";
 
 export default function Performance() {
   const [period, setPeriod] = useState<PeriodKey>("30d");
@@ -25,6 +26,7 @@ export default function Performance() {
         <section className="rounded-lg bg-card"><EmptyState text="Nog geen data. Je account is nog niet aan een klant gekoppeld." /></section>
       ) : (
         <>
+          <MonthNote />
           <KpiBand stats={stats} range={range!} loading={isLoading || !range} />
           {range && <DailyChart stats={stats} range={range} />}
           {range && <NetworkBreakdown stats={stats} range={range} />}

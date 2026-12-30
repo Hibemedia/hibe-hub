@@ -278,6 +278,11 @@ export interface GetClientResultsOutput {
     views: number;
     change?: number | null;
   } | null;
+  note?: {
+    month: string;
+    text: string;
+    author: string;
+  } | null;
   series: {
     label: string;
     tick: string;

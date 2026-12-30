@@ -28,7 +28,9 @@ function Attachment({ line }: { line: ChatLine }) {
   const path = line.attachment_path ?? null;
   const name = line.attachment_name || "bestand";
   const image = isInlineImage(line.attachment_type);
-  const src = useStorageBlobUrl(CHAT_BUCKET, path, image);
+  // A voice message from the phone plays here; fetched with the signed-in session like a photo.
+  const audio = !image && (/^audio\//i.test(line.attachment_type ?? "") || /\.(m4a|webm|mp3|wav|ogg)$/i.test(name));
+  const src = useStorageBlobUrl(CHAT_BUCKET, path, image || audio);
   if (!path) return null;
   const save = async () => {
     if (!(await savePrivateFile(CHAT_BUCKET, path, name))) toast.error("Het bestand kon niet worden opgehaald.");
@@ -38,6 +40,14 @@ function Attachment({ line }: { line: ChatLine }) {
       <button type="button" onClick={() => void save()} aria-label={`Foto ${name} downloaden`} className="mb-1 block overflow-hidden rounded-md">
         {src ? <img src={src} alt={name} className="max-h-64 max-w-full object-contain" /> : <span className="block h-32 w-48 animate-pulse bg-background/20" />}
       </button>
+    );
+  }
+  if (audio) {
+    return (
+      <div className="mb-1 space-y-1">
+        {src ? <audio controls preload="metadata" src={src} aria-label={`Spraakbericht ${name}`} className="h-10 w-64 max-w-full" /> : <span className="block h-10 w-64 max-w-full animate-pulse rounded-md bg-background/20" />}
+        <button type="button" onClick={() => void save()} className="text-[11px] underline opacity-70">Spraakbericht downloaden</button>
+      </div>
     );
   }
   return (

@@ -427,6 +427,45 @@ export type Database = {
           },
         ]
       }
+      client_month_notes: {
+        Row: {
+          author_id: string
+          body: string
+          client_id: string
+          created_at: string
+          id: string
+          month: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body: string
+          client_id: string
+          created_at?: string
+          id?: string
+          month: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          month?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_month_notes_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_push_tickets: {
         Row: {
           claimed_at: string | null

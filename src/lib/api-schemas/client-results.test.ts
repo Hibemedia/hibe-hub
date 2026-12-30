@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DailyStat } from "@/lib/stats";
 
-import { buildResults, viewSeries } from "./client-results";
+import { buildResults, viewSeries, noteSince, pickMonthNote } from "./client-results";
 
 const row = (network: string, date: string, views: number | null, followers: number | null = null): DailyStat => ({
   network, date, views, followers, interactions: views == null ? null : views / 10, posts: 1,
@@ -78,5 +78,24 @@ describe("viewSeries", () => {
     const months = viewSeries([row("ig", "2026-03-10", 4), row("ig", "2026-03-20", 6)], "12m", "2025-12-04", "2026-12-03");
     expect(months).toHaveLength(13);
     expect(months.find((m) => m.label === "mrt 2026")?.views).toBe(10);
+  });
+});
+
+describe("uitleg van HIBE bij de maandcijfers", () => {
+  const names = new Map([["a", "Bram Dieperink"]]);
+  it("counts from the first day of last month, also across the new year", () => {
+    expect(noteSince("2026-12-30")).toBe("2026-11-01");
+    expect(noteSince("2027-01-05")).toBe("2026-12-01");
+  });
+  it("shows the newest note of this month or the one before, with the writer's first name", () => {
+    const rows = [
+      { month: "2026-11-01", body: "November was rustig.", author_id: "a" },
+      { month: "2026-12-01", body: "  December ging hard.  ", author_id: "a" },
+    ];
+    expect(pickMonthNote(rows, "2026-12-30", names)).toEqual({ month: "December 2026", text: "December ging hard.", author: "Bram" });
+  });
+  it("leaves out an older or blank note", () => {
+    expect(pickMonthNote([{ month: "2026-10-01", body: "Oud", author_id: "a" }], "2026-12-30", names)).toBeNull();
+    expect(pickMonthNote([{ month: "2026-12-01", body: "   ", author_id: "a" }], "2026-12-30", names)).toBeNull();
   });
 });

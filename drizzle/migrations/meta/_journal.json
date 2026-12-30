@@ -561,6 +561,13 @@
       "when": 1798629415156,
       "tag": "0079_client_chat_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1798630073639,
+      "tag": "0080_client_month_notes",
+      "breakpoints": true
     }
   ]
 }

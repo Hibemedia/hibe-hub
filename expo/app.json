@@ -46,7 +46,16 @@
         {
           "photosPermission": false,
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "HIBE gebruikt de microfoon alleen wanneer je een spraakbericht opneemt om een idee naar HIBE te sturen."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "HIBE gebruikt de microfoon alleen wanneer je een spraakbericht opneemt om een idee naar HIBE te sturen.",
+          "recordAudioAndroid": true,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ]
     ],

@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { Redirect } from "expo-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,6 +11,7 @@ import { Text } from "@/components/ui/Text";
 import { useMe } from "@/lib/me";
 import { signIn, signOut, useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
+import { hasSeenWelcome } from "@/lib/welcome";
 
 function Wordmark() {
   const colors = useThemeColors();
@@ -139,8 +140,23 @@ function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
 
 function SignedIn() {
   const me = useMe();
-  if (me.load.state === "ready" && me.load.me.role === "client") {
-    return <Redirect href="/home" />;
+  const client = me.load.state === "ready" && me.load.me.role === "client" ? me.load.me : null;
+  const clientId = client?.id ?? null;
+  // null while this phone answers whether the account has had the short explanation.
+  const [seen, setSeen] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!clientId) return;
+    let live = true;
+    void hasSeenWelcome(clientId).then((answer) => {
+      if (live) setSeen(answer);
+    });
+    return () => {
+      live = false;
+    };
+  }, [clientId]);
+  if (client) {
+    if (seen === null) return <View className="flex-1 bg-background" />;
+    return <Redirect href={seen ? "/home" : "/welcome"} />;
   }
   return (
     <Frame>

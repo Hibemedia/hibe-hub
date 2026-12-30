@@ -215,6 +215,19 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="idea"
+                        options={{
+                          headerShown: true,
+                          title: "Idee insturen",
+                          headerBackTitle: "Meer",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="scripts"
                         options={{
                           headerShown: true,

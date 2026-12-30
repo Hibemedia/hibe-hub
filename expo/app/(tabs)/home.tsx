@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Pressable, View } from "react-native";
 
-import { changeText, fmtCount, TopVideos } from "@/components/ClientResults";
+import { changeText, fmtCount, HibeNote, TopVideos } from "@/components/ClientResults";
 import {
   ListRow,
   LoadState,
@@ -280,6 +280,11 @@ export default function HomeScreen() {
                       />
                     </View>
                   </View>
+                  {results.note ? (
+                    <View className="px-margin pt-item">
+                      <HibeNote note={results.note} lines={5} />
+                    </View>
+                  ) : null}
                   <ListRow
                     title="Alle resultaten"
                     onPress={() => router.navigate("/results")}

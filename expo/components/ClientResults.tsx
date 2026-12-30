@@ -188,6 +188,11 @@ export function ClientResults() {
 
       {results?.state === "ready" ? (
         <>
+          {results.note ? (
+            <View className="mt-group">
+              <HibeNote note={results.note} />
+            </View>
+          ) : null}
           <View className="mt-group">
             <TrendChart
               data={results.series.map((p) => ({ x: p.label, y: p.views, tick: p.tick || undefined }))}
@@ -245,6 +250,20 @@ export function ClientResults() {
         </>
       ) : null}
     </ScrollView>
+  );
+}
+
+/** What HIBE wrote about a month's figures; shared by Resultaten and Home. `lines` cuts it short on Home. */
+export function HibeNote({ note, lines }: { note: NonNullable<GetClientResultsOutput["note"]>; lines?: number }) {
+  return (
+    <View accessible accessibilityLabel={`Uitleg van HIBE over ${note.month}: ${note.text}`} className="rounded-card border-hairline border-border bg-card p-inset">
+      <Text variant="caption" className="font-strong">
+        {note.author ? `${note.author} van HIBE over ${note.month.toLowerCase()}` : `HIBE over ${note.month.toLowerCase()}`}
+      </Text>
+      <Text className="pt-stack" {...(lines ? { numberOfLines: lines } : {})}>
+        {note.text}
+      </Text>
+    </View>
   );
 }
 

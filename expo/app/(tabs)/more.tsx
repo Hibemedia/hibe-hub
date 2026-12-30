@@ -27,6 +27,7 @@ export default function MoreScreen() {
     { key: "agenda", title: "Agenda", symbol: "calendar", href: "/agenda" },
     { key: "scripts", title: "Scripts", symbol: "doc.text", href: "/scripts" },
     { key: "library", title: "Branding & Archief", symbol: "archivebox", href: "/library" },
+    { key: "idea", title: "Idee insturen", symbol: "lightbulb", href: "/idea" },
   ];
   const settings: Entry = { key: "settings", title: "Account en instellingen", symbol: "gearshape", href: "/settings" };
   const entries = videoOnly ? [...always, ...packaged] : [...packaged, ...always];

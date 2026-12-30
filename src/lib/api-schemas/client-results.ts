@@ -36,6 +36,8 @@ export const ClientResults = z.object({
   // The calendar month of the newest figures so far ("december"); absent when the period does not reach back to its first day.
   // `change`: percent against the same days of the month before; null when those days are not in view or had no figures.
   month: z.object({ label: z.string(), views: z.number(), change: z.number().nullable().optional() }).nullable().optional(),
+  // What HIBE wrote about a month's figures: the newest note of this month or the one before. `month`: "December 2026".
+  note: z.object({ month: z.string(), text: z.string(), author: z.string() }).nullable().optional(),
   series: z.array(Point),
   networks: z.array(z.object({ network: z.string(), label: z.string(), followers: z.number().nullable(), views: z.number() })),
   topVideos: z.array(
@@ -181,4 +183,25 @@ export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], perio
     networks,
     topVideos: videos.slice(0, 5).map((v) => ({ id: v.id, title: v.title?.trim() || "Zonder titel", label: networkLabel(v.network), views: v.views ?? 0, url: v.url, thumb: thumbUrl(v.thumbnail_url) })),
   };
+}
+
+/** "December 2026" for the first day of a month (2026-12-01). */
+export function monthTitle(month: string): string {
+  const name = MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? "";
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${month.slice(0, 4)}`;
+}
+
+/** First day of the month before the one `date` (yyyy-mm-dd) falls in: a note counts from there on. */
+export function noteSince(date: string): string {
+  const y = Number(date.slice(0, 4));
+  const m = Number(date.slice(5, 7));
+  return m === 1 ? `${y - 1}-12-01` : `${y}-${String(m - 1).padStart(2, "0")}-01`;
+}
+
+/** The note the client reads: the newest one that is not older than last month; a blank one counts as none. */
+export function pickMonthNote(rows: { month: string; body: string; author_id: string }[], today: string, names: Map<string, string>): NonNullable<ClientResultsValue["note"]> | null {
+  const since = noteSince(today);
+  const row = rows.filter((r) => r.month >= since && r.month <= today && r.body.trim()).sort((a, b) => (a.month < b.month ? 1 : -1))[0];
+  if (!row) return null;
+  return { month: monthTitle(row.month), text: row.body.trim(), author: names.get(row.author_id)?.trim().split(/\s+/)[0] ?? "" };
 }

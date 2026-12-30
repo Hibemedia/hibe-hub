@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { buildResults, ClientResults, emptyResults, resultsRange, ResultsPeriod, type ResultVideoRow } from "@/lib/api-schemas/client-results";
+import { buildResults, ClientResults, emptyResults, noteSince, pickMonthNote, resultsRange, ResultsPeriod, type ResultVideoRow } from "@/lib/api-schemas/client-results";
 import { callerClientId } from "@/lib/client-video.server";
 import type { DailyStat } from "@/lib/stats";
 
@@ -65,7 +65,17 @@ export const Route = createFileRoute("/api/public/client-results")({
             .limit(5);
           if (videos.error) throw videos.error;
 
-          return buildResults(stats, (videos.data ?? []) as ResultVideoRow[], period, last.data.date);
+          const built = buildResults(stats, (videos.data ?? []) as ResultVideoRow[], period, last.data.date);
+          if (built.state !== "ready") return built;
+          // HIBE's explanation of the month: an extra, so a failed read leaves it out and the figures still show.
+          const today = new Date().toISOString().slice(0, 10);
+          const [notes, people] = await Promise.all([
+            supabase.from("client_month_notes").select("month, body, author_id").eq("client_id", clientId).gte("month", noteSince(today)).order("month", { ascending: false }).limit(3),
+            supabase.rpc("visible_profiles"),
+          ]);
+          if (notes.error) console.error("client_month_notes read failed", notes.error);
+          const names = new Map((people.data ?? []).map((p) => [p.id, p.name]));
+          return { ...built, note: pickMonthNote(notes.data ?? [], today, names) };
         },
       }),
     ),

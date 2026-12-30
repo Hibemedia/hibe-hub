@@ -1084,6 +1084,33 @@
               }
             ]
           },
+          "note": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "author": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "month",
+                  "text",
+                  "author"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "series": {
             "type": "array",
             "items": {
@@ -2638,7 +2665,7 @@
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/client-app.ts": "sha256:8bbfc9d5efdeafff8213e63db9365873ce346c9ea653d3e0ad1371bfb0de79bb",
     "src/lib/api-schemas/client-chat.ts": "sha256:21fb1983ba2a935ecc677f7605b88474a9beb932e1071918f0a80752c587d070",
-    "src/lib/api-schemas/client-results.ts": "sha256:26ea1d35908bcb20734bc56a47c5ad73022050b7dd8a0bb5458fa99a26352c10",
+    "src/lib/api-schemas/client-results.ts": "sha256:4983a5b059c0d9cad3a0fae506698f492264dd2f828f4e85666a4d73d95f9453",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-video-push.server.ts": "sha256:6e0421e991f4e29f31e47876779bb7de7f1710238e4c5e03ffdf9ec90183db6c",
@@ -2663,7 +2690,7 @@
     "src/routes/api/public/client-moments.$id.comments.ts": "sha256:79ec01859a5b59b145515c4c11d79abd13f3d557ad7f20b08a4baa4200d23ac0",
     "src/routes/api/public/client-moments.ts": "sha256:e0c79638474ad6a94cdedd8c5b830cc47b86b71aacb666316e6ca5122b64b6c8",
     "src/routes/api/public/client-planning.ts": "sha256:02e5f36ce7f2e587c8e3554a8aa6e23e573fb3644929905fd5d2691310705ffd",
-    "src/routes/api/public/client-results.ts": "sha256:89874ec383c293a6186ffabed2e40cc4d77bb917e8b20e2219ce4f39080a5b0c",
+    "src/routes/api/public/client-results.ts": "sha256:c984e255f8e71be502ef7c6726f175b077dafe37d7bc0ecc5666ecc6e904221c",
     "src/routes/api/public/client-scripts.ts": "sha256:afc961a9a43e7a49a1a418916f53c4addc2a7326878ce530122c8121f71ee7ed",
     "src/routes/api/public/client-settings.ts": "sha256:944b49397d71f0bad39f0b6b88e198475f1c4c5d62fe76caaf3e22cb37089d46",
     "src/routes/api/public/client-thumb.ts": "sha256:3bee5875515ae6cd3d134e1c2417b93024debc8f33477bd207783538f478a285",
