@@ -45,7 +45,9 @@ function SignIn() {
     try {
       await signIn(email.trim(), password);
     } catch {
-      setProblem("Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord.");
+      setProblem(
+        "Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord.",
+      );
     } finally {
       setBusy(false);
     }
@@ -81,11 +83,16 @@ function SignIn() {
         className="bg-card font-body"
       />
       {problem ? <Text className="text-destructive">{problem}</Text> : null}
-      <Button onPress={submit} disabled={busy} className="mt-stack min-h-[52px]">
+      <Button
+        onPress={submit}
+        disabled={busy}
+        className="mt-stack min-h-[52px]"
+      >
         {busy ? "Bezig met inloggen…" : "Inloggen"}
       </Button>
       <Text variant="caption">
-        Je gebruikt hetzelfde account als op hibespace.com. Wachtwoord vergeten? Vraag daar een nieuwe aan.
+        Je gebruikt hetzelfde account als op hibespace.com. Wachtwoord vergeten?
+        Vraag daar een nieuwe aan.
       </Text>
       <PrivacyLink />
     </View>
@@ -109,7 +116,11 @@ function Account({ load, fetchMe }: ReturnType<typeof useMe>) {
         </View>
       ) : (
         <View className="gap-stack">
-          <Text className="font-display text-[28px] leading-[34px]">Hoi {load.me.firstName}</Text>
+          <Text className="font-display text-[28px] leading-[34px]">
+            Hoi{" "}
+            {load.me.firstName.charAt(0).toLocaleUpperCase("nl-NL") +
+              load.me.firstName.slice(1)}
+          </Text>
           <Text className="text-muted-foreground">
             {load.me.role === "admin"
               ? "Je bent ingelogd als HIBE-team. Deze app is er voor klanten; als team werk je op hibespace.com."
@@ -141,7 +152,10 @@ function SignedIn() {
 function Frame({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <ScrollView
         className="flex-1 bg-background"
         keyboardShouldPersistTaps="handled"

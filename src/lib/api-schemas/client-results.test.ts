@@ -19,10 +19,16 @@ describe("buildResults", () => {
   ];
 
   it("gives the views of the newest calendar month so far, and nothing when the period does not reach its first day", () => {
-    expect(buildResults(stats, [], "7d", "2026-12-03").month).toEqual({ label: "december", views: 100 });
+    expect(buildResults(stats, [], "7d", "2026-12-03").month).toEqual({ label: "december", views: 100, change: null });
     const late = [row("ig", "2026-12-01", 40, 1000), row("ig", "2026-12-29", 60, 1010)];
-    expect(buildResults(late, [], "30d", "2026-12-29").month).toEqual({ label: "december", views: 100 });
+    expect(buildResults(late, [], "30d", "2026-12-29").month).toEqual({ label: "december", views: 100, change: null });
     expect(buildResults(late, [], "7d", "2026-12-29").month).toBeNull();
+  });
+
+  it("compares this month so far with the same days of the month before", () => {
+    // 1–29 december: 118 views; 1–29 november: 100 views; 30 november is outside the comparison.
+    const rows = [row("ig", "2026-11-05", 100, 900), row("ig", "2026-11-30", 500, 950), row("ig", "2026-12-01", 58, 1000), row("ig", "2026-12-29", 60, 1010)];
+    expect(buildResults(rows, [], "30d", "2026-12-29").month?.change).toBeCloseTo(18);
   });
 
   it("sums the period and compares with the period before, like the website", () => {

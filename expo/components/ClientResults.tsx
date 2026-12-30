@@ -39,9 +39,9 @@ export function fmtCount(n: number | null): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-function changeText(pct: number | null): string {
+export function changeText(pct: number | null, against = "de periode ervoor"): string {
   if (pct == null) return "Geen vergelijking";
-  return `${pct >= 0 ? "+" : "−"}${String(Math.round(Math.abs(pct) * 10) / 10).replace(".", ",")}% t.o.v. de periode ervoor`;
+  return `${pct >= 0 ? "+" : "−"}${String(Math.round(Math.abs(pct) * 10) / 10).replace(".", ",")}% t.o.v. ${against}`;
 }
 
 function Figure({ label, value, note }: { label: string; value: string; note: string }) {

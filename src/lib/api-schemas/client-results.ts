@@ -31,7 +31,8 @@ export const ClientResults = z.object({
     postsChange: z.number().nullable(),
   }),
   // The calendar month of the newest figures so far ("december"); absent when the period does not reach back to its first day.
-  month: z.object({ label: z.string(), views: z.number() }).nullable().optional(),
+  // `change`: percent against the same days of the month before; null when those days are not in view or had no figures.
+  month: z.object({ label: z.string(), views: z.number(), change: z.number().nullable().optional() }).nullable().optional(),
   series: z.array(Point),
   networks: z.array(z.object({ network: z.string(), label: z.string(), followers: z.number().nullable(), views: z.number() })),
   topVideos: z.array(
@@ -95,6 +96,19 @@ export function viewSeries(stats: DailyStat[], period: ResultsPeriodValue, start
   return slots.map(({ label, tick, views }) => ({ label, tick, views }));
 }
 
+/** This month so far against the same days of the month before (1–29 dec against 1–29 nov), so a half month is never held against a whole one. */
+function monthChange(stats: DailyStat[], monthStart: string, end: string, loadedFrom: string, views: number): number | null {
+  const first = new Date(`${monthStart}T00:00:00Z`);
+  first.setUTCMonth(first.getUTCMonth() - 1);
+  const prevStart = first.toISOString().slice(0, 10);
+  if (prevStart < loadedFrom) return null;
+  // The month before can be shorter: 31 March is compared up to the last day of February.
+  const lastOfPrev = addDays(monthStart, -1);
+  const sameDay = `${prevStart.slice(0, 7)}-${end.slice(8, 10)}`;
+  const before = totalsFor(stats, prevStart, sameDay < lastOfPrev ? sameDay : lastOfPrev);
+  return before.hasData ? pctChange(views, before.views) : null;
+}
+
 /** The phone's results for one period, from the same rows and rules as the website's Resultaten page. */
 export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], period: ResultsPeriodValue, lastDataDate: string | null): ClientResultsValue {
   const range = periodRange(period, lastDataDate ? new Date(`${lastDataDate}T00:00:00Z`) : new Date());
@@ -113,9 +127,10 @@ export function buildResults(stats: DailyStat[], videos: ResultVideoRow[], perio
     .sort((a, b) => b.views - a.views || a.label.localeCompare(b.label));
 
   const monthStart = `${range.end.slice(0, 7)}-01`;
+  const monthViews = totalsFor(stats, monthStart, range.end).views;
   const month =
     range.prevStart && monthStart >= range.prevStart
-      ? { label: MONTH_NAMES[Number(monthStart.slice(5, 7)) - 1] ?? "", views: totalsFor(stats, monthStart, range.end).views }
+      ? { label: MONTH_NAMES[Number(monthStart.slice(5, 7)) - 1] ?? "", views: monthViews, change: monthChange(stats, monthStart, range.end, range.prevStart, monthViews) }
       : null;
 
   return {

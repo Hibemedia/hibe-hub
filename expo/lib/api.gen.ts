@@ -263,6 +263,7 @@ export interface GetClientResultsOutput {
   month?: {
     label: string;
     views: number;
+    change?: number | null;
   } | null;
   series: {
     label: string;

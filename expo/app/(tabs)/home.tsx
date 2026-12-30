@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Pressable, View } from "react-native";
 
-import { fmtCount, TopVideos } from "@/components/ClientResults";
+import { changeText, fmtCount, TopVideos } from "@/components/ClientResults";
 import {
   ListRow,
   LoadState,
@@ -12,13 +12,33 @@ import {
   useLoad,
 } from "@/components/ClientScreen";
 import { Text } from "@/components/ui/Text";
-import { getClientResults, listClientMilestones, listClientVideos } from "@/lib/api.gen";
+import {
+  getClientResults,
+  listClientMilestones,
+  listClientVideos,
+} from "@/lib/api.gen";
 import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { useCover } from "@/components/VideoStill";
 
-function Figure({ label, value }: { label: string; value: string }) {
+/** "jeroen" as it was typed at sign-up reads as "Jeroen". */
+const capital = (name: string) =>
+  name.charAt(0).toLocaleUpperCase("nl-NL") + name.slice(1);
+
+/** "+18%" against the 30 days before; nothing when there is nothing to compare with. */
+const short = (pct: number | null) =>
+  pct == null ? null : changeText(pct, "").replace(" t.o.v. ", "");
+
+function Figure({
+  label,
+  value,
+  note,
+}: {
+  label: string;
+  value: string;
+  note?: string | null;
+}) {
   return (
     <View className="w-1/2 py-stack">
       <Text
@@ -28,6 +48,11 @@ function Figure({ label, value }: { label: string; value: string }) {
         {value}
       </Text>
       <Text variant="caption">{label}</Text>
+      {note ? (
+        <Text variant="caption" className="pr-stack text-xs">
+          {note}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -44,7 +69,11 @@ export default function HomeScreen() {
       listClientMilestones().catch(() => ({ milestones: [] })),
     ]);
     const newest = milestones.milestones[0];
-    const fresh = newest && Date.now() - new Date(newest.reachedAt).getTime() < 14 * 86_400_000 ? newest : null;
+    const fresh =
+      newest &&
+      Date.now() - new Date(newest.reachedAt).getTime() < 14 * 86_400_000
+        ? newest
+        : null;
     return {
       waiting: videos.videos.filter((v) => v.state === "review").length,
       results,
@@ -95,7 +124,7 @@ export default function HomeScreen() {
             </View>
             <View className="gap-stack">
               <Text className="font-display text-[34px] leading-[40px]">
-                {who ? `Hoi ${who.firstName}` : "Home"}
+                {who ? `Hoi ${capital(who.firstName)}` : "Home"}
               </Text>
               {who?.clientName ? (
                 <Text className="text-muted-foreground">{who.clientName}</Text>
@@ -111,25 +140,25 @@ export default function HomeScreen() {
                   n === 0 ? "Bekijk video's" : "Start beoordelen"
                 }
                 onPress={() => router.navigate("/videos")}
-                className="mx-margin mt-group gap-item rounded-card bg-primary p-inset active:opacity-90"
+                className="mx-margin mt-group gap-item rounded-card bg-accent p-inset active:opacity-90"
               >
-                <Text className="font-display text-[22px] leading-[28px] text-primary-foreground">
+                <Text className="font-display text-[22px] leading-[28px] text-accent-foreground">
                   {n === 0
                     ? "Er wacht niets op jouw beoordeling"
                     : `${n} video${n === 1 ? "" : "'s"} wacht${n === 1 ? "" : "en"} op jouw beoordeling`}
                 </Text>
-                <Text className="text-primary-foreground opacity-70">
+                <Text className="text-accent-foreground opacity-70">
                   {n === 0
                     ? "Zodra HIBE nieuwe video's klaarzet, verschijnen ze hier."
                     : "Bekijk ze en keur goed of vraag een wijziging."}
                 </Text>
-                <View className="min-h-[44px] flex-row items-center gap-stack self-start rounded-control bg-accent px-inset">
+                <View className="min-h-[48px] flex-row items-center justify-center gap-stack rounded-control bg-accent-foreground px-inset">
                   <SymbolView
                     {...symbolProps(n === 0 ? "checkmark" : "play.fill")}
                     size={16}
-                    tintColor={colors.accentForeground}
+                    tintColor={colors.accent}
                   />
-                  <Text className="font-strong text-accent-foreground">
+                  <Text className="font-strong text-white dark:text-white">
                     {n === 0 ? "Bekijk video's" : "Start beoordelen"}
                   </Text>
                 </View>
@@ -138,11 +167,20 @@ export default function HomeScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Mijlpaal: ${data.milestone.reached} weergaven voor ${data.milestone.title}. Bekijk en deel`}
-                  onPress={() => router.push({ pathname: "/milestone/[id]", params: { id: data.milestone?.id ?? "" } })}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/milestone/[id]",
+                      params: { id: data.milestone?.id ?? "" },
+                    })
+                  }
                   className="mx-margin mt-group min-h-[64px] flex-row items-center gap-item rounded-card bg-card p-inset active:opacity-80"
                 >
                   <View className="h-[44px] w-[44px] items-center justify-center rounded-full bg-accent">
-                    <SymbolView {...symbolProps("trophy")} size={22} tintColor={colors.accentForeground} />
+                    <SymbolView
+                      {...symbolProps("trophy")}
+                      size={22}
+                      tintColor={colors.accentForeground}
+                    />
                   </View>
                   <View className="flex-1">
                     <Text className="font-strong">{`Mijlpaal: ${data.milestone.reached} weergaven`}</Text>
@@ -150,7 +188,11 @@ export default function HomeScreen() {
                       {data.milestone.title}
                     </Text>
                   </View>
-                  <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+                  <SymbolView
+                    {...symbolProps("chevron.right")}
+                    size={16}
+                    tintColor={colors.mutedForeground}
+                  />
                 </Pressable>
               ) : null}
               {results?.state === "ready" ? (
@@ -158,7 +200,7 @@ export default function HomeScreen() {
                   {month ? (
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`${fmtCount(month.views)} weergaven in ${month.label}. Open resultaten`}
+                      accessibilityLabel={`${fmtCount(month.views)} weergaven in ${month.label}${month.change != null ? `, ${changeText(month.change, "dezelfde dagen vorige maand")}` : ""}. Open resultaten`}
                       onPress={() => router.navigate("/results")}
                       className="mx-margin mt-group min-h-[44px] flex-row items-center justify-between rounded-card bg-card p-inset active:opacity-80"
                     >
@@ -173,6 +215,14 @@ export default function HomeScreen() {
                         >
                           {fmtCount(month.views)}
                         </Text>
+                        {month.change != null ? (
+                          <Text variant="caption">
+                            {changeText(
+                              month.change,
+                              "dezelfde dagen vorige maand",
+                            )}
+                          </Text>
+                        ) : null}
                       </View>
                       <SymbolView
                         {...symbolProps("chevron.right")}
@@ -183,24 +233,32 @@ export default function HomeScreen() {
                   ) : null}
                   <View className="px-margin pt-group">
                     <Text variant="caption" className="pb-stack font-strong">
-                      Afgelopen 30 dagen
+                      Afgelopen 30 dagen, vergeleken met de 30 dagen ervoor
                     </Text>
                     <View className="flex-row flex-wrap">
                       <Figure
                         label="Weergaven"
                         value={fmtCount(results.totals.views)}
+                        note={short(results.totals.viewsChange)}
                       />
                       <Figure
                         label="Volgers"
                         value={fmtCount(results.totals.followers)}
+                        note={
+                          results.totals.followersGrowth != null
+                            ? `${results.totals.followersGrowth >= 0 ? "+" : "−"}${fmtCount(Math.abs(results.totals.followersGrowth))} erbij`
+                            : null
+                        }
                       />
                       <Figure
                         label="Interacties"
                         value={fmtCount(results.totals.interactions)}
+                        note={short(results.totals.interactionsChange)}
                       />
                       <Figure
                         label="Posts"
                         value={fmtCount(results.totals.posts)}
+                        note={short(results.totals.postsChange)}
                       />
                     </View>
                   </View>
