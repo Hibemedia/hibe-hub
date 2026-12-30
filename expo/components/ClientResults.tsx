@@ -232,10 +232,14 @@ export function ClientResults() {
               <Text variant="caption" className="pb-stack font-strong">
                 Best bekeken
               </Text>
-              {results.topVideos.map((v, i) => {
+              {/* The three most watched videos published in the chosen period, in order. */}
+              {results.topVideos.slice(0, 3).map((v, i) => {
                 const url = v.url && /^https?:\/\//i.test(v.url) ? v.url : null;
                 const row = (
                   <>
+                    <View className={`h-[28px] w-[28px] items-center justify-center rounded-control ${i === 0 ? "bg-accent" : "bg-muted"}`}>
+                      <Text className={`font-display text-[17px] leading-[22px] ${i === 0 ? "text-accent-foreground" : "text-foreground"}`}>{i + 1}</Text>
+                    </View>
                     <VideoStill uri={v.thumb} />
                     <View className="flex-1">
                       <Text className="font-strong" numberOfLines={2}>
@@ -255,14 +259,14 @@ export function ClientResults() {
                     {url ? (
                       <Pressable
                         accessibilityRole="link"
-                        accessibilityLabel={`${v.title}, openen op ${v.label}`}
+                        accessibilityLabel={`Nummer ${i + 1}: ${v.title}, openen op ${v.label}`}
                         onPress={() => void WebBrowser.openBrowserAsync(url)}
                         className="min-h-[64px] flex-row items-center gap-item py-stack active:opacity-60"
                       >
                         {row}
                       </Pressable>
                     ) : (
-                      <View className="min-h-[64px] flex-row items-center gap-item py-stack">{row}</View>
+                      <View accessible accessibilityLabel={`Nummer ${i + 1}: ${v.title}, ${v.label}`} className="min-h-[64px] flex-row items-center gap-item py-stack">{row}</View>
                     )}
                   </View>
                 );

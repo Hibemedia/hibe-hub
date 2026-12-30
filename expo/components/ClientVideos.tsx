@@ -220,6 +220,16 @@ export function ClientVideos({
     }
   };
 
+  // Nothing left to choose (approved elsewhere, or the list changed): leave selecting, so the screen never ends up empty.
+  const nothingLeft = selecting && !approving && load.state === "ready" && reviewable.length === 0;
+  useEffect(() => {
+    if (!nothingLeft) return;
+    if (note) toast.show({ message: "Niet goedgekeurd: deze video's wachten niet meer op beoordeling.", symbol: "exclamationmark.triangle" });
+    setPicked(null);
+    setConfirming(false);
+    setNote(null);
+  }, [nothingLeft, note, toast]);
+
   const known: string[] = SECTIONS.map((s) => s.state);
   // A state this version of the app does not know yet still gets a row, under its own heading.
   const sections = [
