@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.p1094f6b71b74424e946e2a00ae7157d1"
+      "bundleIdentifier": "app.app.xmjn3h"
     },
     "web": {
       "bundler": "metro",
@@ -43,7 +43,7 @@
       ]
     ],
     "android": {
-      "package": "app.p1094f6b71b74424e946e2a00ae7157d1",
+      "package": "app.app.xmjn3h",
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
