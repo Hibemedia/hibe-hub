@@ -65,6 +65,7 @@ function Row({
       accessibilityRole={choosing ? "checkbox" : "button"}
       accessibilityLabel={video.title}
       accessibilityState={choosing ? { checked: picked } : {}}
+      aria-checked={choosing ? picked : undefined}
       onPress={() =>
         choosing
           ? onToggle?.()
