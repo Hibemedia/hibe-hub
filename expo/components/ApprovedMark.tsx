@@ -20,15 +20,10 @@ export function ApprovedMark({ label }: { label: string }) {
       style={[StyleSheet.absoluteFill, styles.center]}
     >
       <View className="absolute inset-0 bg-background opacity-80" />
-      <Animated.View
-        entering={ZoomIn.springify().damping(12).stiffness(180)}
-        className="h-[96px] w-[96px] items-center justify-center rounded-full bg-accent"
-      >
-        <SymbolView
-          {...symbolProps("checkmark")}
-          size={44}
-          tintColor={colors.accentForeground}
-        />
+      <Animated.View entering={ZoomIn.springify().damping(12).stiffness(180)}>
+        <View className="h-[96px] w-[96px] items-center justify-center rounded-full bg-accent">
+          <SymbolView {...symbolProps("checkmark")} size={44} tintColor={colors.accentForeground} />
+        </View>
       </Animated.View>
       <Animated.View entering={FadeIn.delay(150).duration(200)}>
         <Text className="pt-item font-display text-[22px] leading-[28px]">
