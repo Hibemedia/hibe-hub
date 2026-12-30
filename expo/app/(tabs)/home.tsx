@@ -9,18 +9,22 @@ import {
   LoadState,
   Notice,
   ScreenList,
+  Tag,
   useLoad,
 } from "@/components/ClientScreen";
 import { Text } from "@/components/ui/Text";
 import {
+  getClientPlanning,
   getClientResults,
   listClientMilestones,
+  listClientMoments,
   listClientVideos,
 } from "@/lib/api.gen";
 import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
-import { useCover } from "@/components/VideoStill";
+import { useCover, VideoStill } from "@/components/VideoStill";
+import { rememberMoments } from "@/lib/moments-store";
 
 /** "jeroen" as it was typed at sign-up reads as "Jeroen". */
 const capital = (name: string) =>
@@ -63,11 +67,19 @@ export default function HomeScreen() {
   const me = useMe();
   const { load, data, retry, refresh, refreshing } = useLoad(async () => {
     // A milestone is a bonus: Home still opens when that list cannot be read.
-    const [videos, results, milestones] = await Promise.all([
+    // What is coming is a bonus too.
+    const [videos, results, milestones, moments, planning] = await Promise.all([
       listClientVideos(),
       getClientResults({ period: "30d" }),
       listClientMilestones().catch(() => ({ milestones: [] })),
+      listClientMoments().catch(() => null),
+      getClientPlanning().catch(() => null),
     ]);
+    if (moments) rememberMoments(moments.moments);
+    // Both lists come soonest first; a moment whose day has passed is no longer active.
+    const shoot = moments?.moments.find((m) => m.active) ?? null;
+    const day = planning?.state === "ready" ? planning.days.find((d) => d.posts.length > 0) : undefined;
+    const post = day?.posts[0] ? { ...day.posts[0], day: day.label } : null;
     const newest = milestones.milestones[0];
     const fresh =
       newest &&
@@ -78,13 +90,14 @@ export default function HomeScreen() {
       waiting: videos.videos.filter((v) => v.state === "review").length,
       results,
       milestone: fresh,
+      shoot,
+      post,
     };
   }, "Je overzicht kon niet worden opgehaald.");
   const who = me.load.state === "ready" ? me.load.me : null;
   const n = data?.waiting ?? 0;
   const results = data?.results ?? null;
   const logo = useCover(who?.clientLogo);
-  const month = results?.state === "ready" ? results.month : null;
 
   return (
     <ScreenList
@@ -195,42 +208,47 @@ export default function HomeScreen() {
                   />
                 </Pressable>
               ) : null}
+              <View className="px-margin pt-group">
+                <Text variant="caption" className="font-strong">
+                  Wat komt eraan
+                </Text>
+              </View>
+              {data.shoot ? (
+                <ListRow
+                  title={`${data.shoot.dateLabel}${data.shoot.time ? `, ${data.shoot.time}` : ""}`}
+                  caption={`Volgende draaidag: ${data.shoot.title}`}
+                  label={`Volgende draaidag: ${data.shoot.title}, ${data.shoot.dateLabel}, ${data.shoot.statusLabel}`}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/moment/[id]",
+                      params: { id: data.shoot?.id ?? "" },
+                    })
+                  }
+                  trailing={
+                    <Tag tone={data.shoot.status === "bevestigd" ? "accent" : "muted"}>
+                      {data.shoot.statusLabel}
+                    </Tag>
+                  }
+                />
+              ) : null}
+              {data.post ? (
+                <ListRow
+                  title={`${data.post.day}, ${data.post.time}`}
+                  caption={`Volgende post op ${data.post.networks.join(", ")}`}
+                  label={`Volgende post: ${data.post.day}, ${data.post.time}. Open planning`}
+                  onPress={() => router.push("/planning")}
+                  leading={<VideoStill uri={data.post.image} />}
+                />
+              ) : null}
+              {!data.shoot && !data.post ? (
+                <ListRow
+                  title="Er staat nog niets gepland"
+                  caption="Vraag een contentmoment aan"
+                  onPress={() => router.push("/moment-request")}
+                />
+              ) : null}
               {results?.state === "ready" ? (
                 <>
-                  {month ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`${fmtCount(month.views)} weergaven in ${month.label}${month.change != null ? `, ${changeText(month.change, "dezelfde dagen vorige maand")}` : ""}. Open resultaten`}
-                      onPress={() => router.navigate("/results")}
-                      className="mx-margin mt-group min-h-[44px] flex-row items-center justify-between rounded-card bg-card p-inset active:opacity-80"
-                    >
-                      <View className="flex-1">
-                        <Text
-                          variant="caption"
-                          className="font-strong"
-                        >{`Weergaven in ${month.label}`}</Text>
-                        <Text
-                          className="font-display text-[34px] leading-[40px]"
-                          style={{ fontVariant: ["tabular-nums"] }}
-                        >
-                          {fmtCount(month.views)}
-                        </Text>
-                        {month.change != null ? (
-                          <Text variant="caption">
-                            {changeText(
-                              month.change,
-                              "dezelfde dagen vorige maand",
-                            )}
-                          </Text>
-                        ) : null}
-                      </View>
-                      <SymbolView
-                        {...symbolProps("chevron.right")}
-                        size={16}
-                        tintColor={colors.mutedForeground}
-                      />
-                    </Pressable>
-                  ) : null}
                   <View className="px-margin pt-group">
                     <Text variant="caption" className="pb-stack font-strong">
                       Afgelopen 30 dagen, vergeleken met de 30 dagen ervoor
