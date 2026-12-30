@@ -295,6 +295,7 @@ export interface GetClientSettingsOutput {
     moment: boolean;
     post: boolean;
     monthly: boolean;
+    milestone: boolean;
   };
   deletionRequestedAt: string | null;
 }
@@ -391,6 +392,22 @@ export interface GetMeOutput {
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["admin","client","none"]}}}) as GetMeOutput);
+}
+
+export interface ListClientMilestonesOutput {
+  milestones: {
+    id: string;
+    reached: string;
+    reachedAt: string;
+    title: string;
+    label: string;
+    views: number;
+    url: string | null;
+    thumb: string | null;
+  }[];
+}
+export function listClientMilestones(): Promise<ListClientMilestonesOutput> {
+  return api.get<ListClientMilestonesOutput>(`/api/public/client-milestones`);
 }
 
 export interface ListClientMomentCommentsInput {
@@ -566,6 +583,7 @@ export interface UpdateClientSettingsInput {
     moment?: boolean;
     post?: boolean;
     monthly?: boolean;
+    milestone?: boolean;
   };
 }
 export interface UpdateClientSettingsOutput {
@@ -575,6 +593,7 @@ export interface UpdateClientSettingsOutput {
     moment: boolean;
     post: boolean;
     monthly: boolean;
+    milestone: boolean;
   };
   deletionRequestedAt: string | null;
 }

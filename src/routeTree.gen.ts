@@ -48,6 +48,7 @@ import { Route as ApiPublicClientAccountRouteImport } from './routes/api/public/
 import { Route as ApiPublicClientChatRouteImport } from './routes/api/public/client-chat'
 import { Route as ApiPublicClientLibraryRouteImport } from './routes/api/public/client-library'
 import { Route as ApiPublicClientMedalsRouteImport } from './routes/api/public/client-medals'
+import { Route as ApiPublicClientMilestonesRouteImport } from './routes/api/public/client-milestones'
 import { Route as ApiPublicClientMomentsRouteImport } from './routes/api/public/client-moments'
 import { Route as ApiPublicClientPlanningRouteImport } from './routes/api/public/client-planning'
 import { Route as ApiPublicClientResultsRouteImport } from './routes/api/public/client-results'
@@ -296,6 +297,12 @@ const ApiPublicClientMedalsRoute = ApiPublicClientMedalsRouteImport.update({
   path: '/api/public/client-medals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicClientMilestonesRoute =
+  ApiPublicClientMilestonesRouteImport.update({
+    id: '/api/public/client-milestones',
+    path: '/api/public/client-milestones',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicClientMomentsRoute = ApiPublicClientMomentsRouteImport.update({
   id: '/api/public/client-moments',
   path: '/api/public/client-moments',
@@ -614,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
   '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
+  '/api/public/client-milestones': typeof ApiPublicClientMilestonesRoute
   '/api/public/client-moments': typeof ApiPublicClientMomentsRouteWithChildren
   '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
@@ -706,6 +714,7 @@ export interface FileRoutesByTo {
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
   '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
+  '/api/public/client-milestones': typeof ApiPublicClientMilestonesRoute
   '/api/public/client-moments': typeof ApiPublicClientMomentsRouteWithChildren
   '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
@@ -799,6 +808,7 @@ export interface FileRoutesById {
   '/api/public/client-chat': typeof ApiPublicClientChatRoute
   '/api/public/client-library': typeof ApiPublicClientLibraryRouteWithChildren
   '/api/public/client-medals': typeof ApiPublicClientMedalsRoute
+  '/api/public/client-milestones': typeof ApiPublicClientMilestonesRoute
   '/api/public/client-moments': typeof ApiPublicClientMomentsRouteWithChildren
   '/api/public/client-planning': typeof ApiPublicClientPlanningRoute
   '/api/public/client-results': typeof ApiPublicClientResultsRoute
@@ -894,6 +904,7 @@ export interface FileRouteTypes {
     | '/api/public/client-chat'
     | '/api/public/client-library'
     | '/api/public/client-medals'
+    | '/api/public/client-milestones'
     | '/api/public/client-moments'
     | '/api/public/client-planning'
     | '/api/public/client-results'
@@ -986,6 +997,7 @@ export interface FileRouteTypes {
     | '/api/public/client-chat'
     | '/api/public/client-library'
     | '/api/public/client-medals'
+    | '/api/public/client-milestones'
     | '/api/public/client-moments'
     | '/api/public/client-planning'
     | '/api/public/client-results'
@@ -1078,6 +1090,7 @@ export interface FileRouteTypes {
     | '/api/public/client-chat'
     | '/api/public/client-library'
     | '/api/public/client-medals'
+    | '/api/public/client-milestones'
     | '/api/public/client-moments'
     | '/api/public/client-planning'
     | '/api/public/client-results'
@@ -1146,6 +1159,7 @@ export interface RootRouteChildren {
   ApiPublicClientChatRoute: typeof ApiPublicClientChatRoute
   ApiPublicClientLibraryRoute: typeof ApiPublicClientLibraryRouteWithChildren
   ApiPublicClientMedalsRoute: typeof ApiPublicClientMedalsRoute
+  ApiPublicClientMilestonesRoute: typeof ApiPublicClientMilestonesRoute
   ApiPublicClientMomentsRoute: typeof ApiPublicClientMomentsRouteWithChildren
   ApiPublicClientPlanningRoute: typeof ApiPublicClientPlanningRoute
   ApiPublicClientResultsRoute: typeof ApiPublicClientResultsRoute
@@ -1437,6 +1451,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/client-medals'
       fullPath: '/api/public/client-medals'
       preLoaderRoute: typeof ApiPublicClientMedalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-milestones': {
+      id: '/api/public/client-milestones'
+      path: '/api/public/client-milestones'
+      fullPath: '/api/public/client-milestones'
+      preLoaderRoute: typeof ApiPublicClientMilestonesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/client-moments': {
@@ -2052,6 +2073,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicClientChatRoute: ApiPublicClientChatRoute,
   ApiPublicClientLibraryRoute: ApiPublicClientLibraryRouteWithChildren,
   ApiPublicClientMedalsRoute: ApiPublicClientMedalsRoute,
+  ApiPublicClientMilestonesRoute: ApiPublicClientMilestonesRoute,
   ApiPublicClientMomentsRoute: ApiPublicClientMomentsRouteWithChildren,
   ApiPublicClientPlanningRoute: ApiPublicClientPlanningRoute,
   ApiPublicClientResultsRoute: ApiPublicClientResultsRoute,

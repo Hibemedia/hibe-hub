@@ -12,7 +12,7 @@ import {
   useLoad,
 } from "@/components/ClientScreen";
 import { Text } from "@/components/ui/Text";
-import { getClientResults, listClientVideos } from "@/lib/api.gen";
+import { getClientResults, listClientMilestones, listClientVideos } from "@/lib/api.gen";
 import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -37,13 +37,18 @@ export default function HomeScreen() {
   const colors = useThemeColors();
   const me = useMe();
   const { load, data, retry, refresh, refreshing } = useLoad(async () => {
-    const [videos, results] = await Promise.all([
+    // A milestone is a bonus: Home still opens when that list cannot be read.
+    const [videos, results, milestones] = await Promise.all([
       listClientVideos(),
       getClientResults({ period: "30d" }),
+      listClientMilestones().catch(() => ({ milestones: [] })),
     ]);
+    const newest = milestones.milestones[0];
+    const fresh = newest && Date.now() - new Date(newest.reachedAt).getTime() < 14 * 86_400_000 ? newest : null;
     return {
       waiting: videos.videos.filter((v) => v.state === "review").length,
       results,
+      milestone: fresh,
     };
   }, "Je overzicht kon niet worden opgehaald.");
   const who = me.load.state === "ready" ? me.load.me : null;
@@ -129,6 +134,25 @@ export default function HomeScreen() {
                   </Text>
                 </View>
               </Pressable>
+              {data.milestone ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Mijlpaal: ${data.milestone.reached} weergaven voor ${data.milestone.title}. Bekijk en deel`}
+                  onPress={() => router.push({ pathname: "/milestone/[id]", params: { id: data.milestone?.id ?? "" } })}
+                  className="mx-margin mt-group min-h-[64px] flex-row items-center gap-item rounded-card bg-card p-inset active:opacity-80"
+                >
+                  <View className="h-[44px] w-[44px] items-center justify-center rounded-full bg-accent">
+                    <SymbolView {...symbolProps("trophy")} size={22} tintColor={colors.accentForeground} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-strong">{`Mijlpaal: ${data.milestone.reached} weergaven`}</Text>
+                    <Text variant="caption" numberOfLines={1}>
+                      {data.milestone.title}
+                    </Text>
+                  </View>
+                  <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={colors.mutedForeground} />
+                </Pressable>
+              ) : null}
               {results?.state === "ready" ? (
                 <>
                   {month ? (

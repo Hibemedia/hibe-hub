@@ -533,6 +533,20 @@
       "when": 1798625345234,
       "tag": "0075_push_prefs_monthly",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798626084321,
+      "tag": "0076_video_milestones",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1798626098371,
+      "tag": "0077_video_milestones_policy_speed",
+      "breakpoints": true
     }
   ]
 }

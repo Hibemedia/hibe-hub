@@ -34,6 +34,7 @@
         "expo-quick-actions": "6.0.2",
         "expo-router": "~58.1.2",
         "expo-secure-store": "~58.0.4",
+        "expo-sharing": "~58.0.25",
         "expo-status-bar": "~58.0.6",
         "expo-symbols": "~58.0.5",
         "expo-system-ui": "~58.0.7",
@@ -765,6 +766,8 @@
     "expo-secure-store": ["expo-secure-store@58.0.4", "", { "peerDependencies": { "expo": "*" } }, "sha512-NOsccElIP6A/uVli0qLKgM4LJfvJgrz7fFgV72F1dAPgKnYDpiG5ppNK88k1MZxwb1DCDSKYKA+qMI4kxPPzMg=="],
 
     "expo-server": ["expo-server@58.1.2", "", {}, "sha512-scpiqNAaRtWYfLIgRPECPg5qsclbLZrdGyVCZH7yFZPZBA1jEwxswyOqo6cNUlr0kfjL/4RpENldrvxYqvrJIg=="],
+
+    "expo-sharing": ["expo-sharing@58.0.25", "", { "dependencies": { "@expo/config-plugins": "^58.0.15", "@expo/config-types": "^58.0.3", "@expo/plist": "^0.10.3" }, "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-Sn1VZC/4ppEXiCeA4TLdDgB34OY6OBmMat+mh1nqEiUdnNnsFkdjIfcT25zjoY2OmVb6t5tuSuPJi0QvPdiKfg=="],
 
     "expo-status-bar": ["expo-status-bar@58.0.6", "", { "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-gIIWZtPJlLmVBpsEfNxVZ+w0K0vahcVUxtqEt+JyaZ62hONFljnNVf4OCGUPu6dEaR+Tur9/EkkfYf+Gwynuag=="],
 

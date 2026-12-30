@@ -1,0 +1,1 @@
+- Share cards are drawn on the phone with Skia offscreen (lib/share-card.ts, 1080x1920, brand font only — emoji are stripped) and delivered by lib/share-image(.web).ts; expo-sharing is loaded optionally and its config plugin stays out of app.json (it can add a share extension target).

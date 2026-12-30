@@ -86,6 +86,11 @@ const PUSH: { key: keyof Push; label: string; detail: string }[] = [
     detail: "Als er een nieuwe post online staat",
   },
   {
+    key: "milestone",
+    label: "Mijlpaal gehaald",
+    detail: "Als een video een nieuwe grens aan weergaven haalt",
+  },
+  {
     key: "monthly",
     label: "Maandelijkse samenvatting",
     detail: "Op de eerste van de maand je resultaten van de maand ervoor",

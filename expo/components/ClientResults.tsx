@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { TrendChart } from "@/components/charts";
+import { ShareCardButton } from "@/components/ShareCardButton";
 import { VideoStill } from "@/components/VideoStill";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import { Text } from "@/components/ui/Text";
 import { getClientResults, type GetClientResultsOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useTabInsets } from "@/lib/tab-insets";
 import { useThemeColors } from "@/lib/theme";
@@ -112,6 +114,9 @@ export function ClientResults() {
   };
 
   const results = load.state === "ready" ? load.results : null;
+  const me = useMe();
+  const who = me.load.state === "ready" ? me.load.me : null;
+  const top = results?.topVideos[0];
   const showPeriods = !results || results.state !== "locked";
 
   return (
@@ -233,6 +238,21 @@ export function ClientResults() {
                 Best bekeken
               </Text>
               <TopVideos videos={results.topVideos} />
+              {top ? (
+                <ShareCardButton
+                  className="mt-item"
+                  card={{
+                    kicker: "Best bekeken video",
+                    number: String(Math.round(top.views)).replace(/\B(?=(\d{3})+(?!\d))/g, "."),
+                    unit: "weergaven",
+                    title: top.title,
+                    channel: top.label,
+                    clientName: who?.clientName ?? null,
+                    logo: who?.clientLogo ?? null,
+                    thumb: top.thumb ?? null,
+                  }}
+                />
+              ) : null}
             </View>
           ) : null}
         </>

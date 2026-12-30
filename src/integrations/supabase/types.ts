@@ -993,6 +993,7 @@ export type Database = {
       push_prefs: {
         Row: {
           chat: boolean
+          milestone: boolean
           moment: boolean
           monthly: boolean
           new_video: boolean
@@ -1003,6 +1004,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           chat?: boolean
+          milestone?: boolean
           moment?: boolean
           monthly?: boolean
           new_video?: boolean
@@ -1012,6 +1014,7 @@ export type Database = {
         }
         Update: {
           chat?: boolean
+          milestone?: boolean
           moment?: boolean
           monthly?: boolean
           new_video?: boolean
@@ -1753,6 +1756,46 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_milestones: {
+        Row: {
+          client_id: string
+          id: string
+          reached_at: string
+          threshold: number
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          id?: string
+          reached_at?: string
+          threshold: number
+          video_id: string
+        }
+        Update: {
+          client_id?: string
+          id?: string
+          reached_at?: string
+          threshold?: number
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_milestones_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_milestones_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
             referencedColumns: ["id"]
           },
         ]

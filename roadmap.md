@@ -33,3 +33,4 @@
 - [ ] Taal Nederlands/Engels met taalkeuze in Instellingen: gebruiker wil ook Engels; alle app-teksten en de teksten die de server aanlevert.
 - [x] Maandelijkse samenvatting als melding: op de 1e van de maand om 08:00 UTC de resultaten van de vorige maand, met eigen schakelaar. Tekst en maandkeuze getest; echte verzending niet (er is nog geen iPhone geregistreerd).
 - [x] App: klantlogo bovenin Home, kaart "Weergaven in <maand>" op Home (in plaats van een iPhone-widget, die Lovable nog niet ondersteunt), animatie en trilling bij goedkeuren. Trilling en logo met echte klantgegevens niet getest.
+- [x] App: mijlpalen (melding + feestelijk scherm + kaart op Home) en deelbare kaart (mijlpaal en best bekeken video). Niet getest: een echte mijlpaal uit de sync, de melding zelf, het deelvenster op een echte telefoon. iOS-app moet opnieuw worden opgebouwd voor delen.

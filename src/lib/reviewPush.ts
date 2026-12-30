@@ -79,8 +79,25 @@ export function monthlyPush(i: { clientId: string; month: string; views: number;
   };
 }
 
+/** The views lines a video can cross; the same steps as the "biggest video" medal. The database trigger uses these too. */
+export const VIEW_MILESTONES = [10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000] as const;
+
+/** "100.000" */
+export const milestoneLabel = (threshold: number) => nl(threshold);
+
+/** A video crossed a views line: the tap opens the celebration for that milestone. */
+export function milestonePush(i: { clientId: string; id: string; title: string | null; threshold: number }) {
+  return {
+    title: `Je video heeft net ${nl(i.threshold)} weergaven gehaald!`,
+    body: i.title?.trim() || "Bekijk je mijlpaal",
+    collapseId: `milestone-${i.id}`,
+    threadId: "results",
+    data: { kind: "milestone" as const, id: i.id },
+  };
+}
+
 /** Which switch under Instellingen in the app silences which notification. */
-export type PushPref = "new_video" | "chat" | "moment" | "post" | "monthly";
+export type PushPref = "new_video" | "chat" | "moment" | "post" | "monthly" | "milestone";
 
 /** The accounts that still want this notification: everyone except those who switched it off. */
 export function wantsPush(userIds: string[], prefs: ({ user_id: string } & Record<PushPref, boolean>)[], pref: PushPref): string[] {

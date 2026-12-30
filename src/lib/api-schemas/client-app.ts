@@ -77,6 +77,23 @@ export function planningDays(posts: PlannedPost[]): z.infer<typeof ClientPlannin
   }));
 }
 
+/* ---------- Milestones ---------- */
+export const ClientMilestones = z.object({
+  milestones: z.array(
+    z.object({
+      id: z.uuid(),
+      // "100.000"
+      reached: z.string(),
+      reachedAt: z.string(),
+      title: z.string(),
+      label: z.string(),
+      views: z.number(),
+      url: z.string().nullable(),
+      thumb: z.string().nullable(),
+    }),
+  ),
+});
+
 /* ---------- Medals ---------- */
 export const ClientMedals = z.object({
   state: SectionState,
@@ -211,7 +228,7 @@ export const ClientAccountUpdate = z.object({
 });
 
 /** Which notifications this account wants on its phones; each kind on its own switch, all on by default. */
-export const PushChoices = z.object({ newVideo: z.boolean(), chat: z.boolean(), moment: z.boolean(), post: z.boolean(), monthly: z.boolean() });
+export const PushChoices = z.object({ newVideo: z.boolean(), chat: z.boolean(), moment: z.boolean(), post: z.boolean(), monthly: z.boolean(), milestone: z.boolean() });
 export const ClientSettings = z.object({
   push: PushChoices,
   /** When this account asked to be deleted, or null. HIBE handles the request by hand. */

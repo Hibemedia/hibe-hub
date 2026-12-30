@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { momentPush, monthlyPush, postPush, previousMonth, type PushPref, reviewPush, tokenIsGone, wantsPush } from "@/lib/reviewPush";
+import { milestonePush, momentPush, monthlyPush, postPush, previousMonth, type PushPref, reviewPush, tokenIsGone, wantsPush } from "@/lib/reviewPush";
 import { type DailyStat, totalsFor } from "@/lib/stats";
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -50,7 +50,7 @@ export async function pushToClient(clientId: string, push: ClientPush, pref: Pus
   const everyone = people.data.map((u) => u.id);
   if (!everyone.length) return { sent: 0, reason: "geen_ontvanger" };
   // Each account chooses per kind under Instellingen in the app; no saved choice means on.
-  const prefs = await supabaseAdmin.from("push_prefs").select("user_id, new_video, chat, moment, post, monthly").in("user_id", everyone);
+  const prefs = await supabaseAdmin.from("push_prefs").select("user_id, new_video, chat, moment, post, monthly, milestone").in("user_id", everyone);
   if (prefs.error) throw prefs.error;
   const userIds = wantsPush(everyone, prefs.data, pref);
   if (!userIds.length) return { sent: 0, reason: "melding_uitgezet" };
@@ -138,6 +138,17 @@ export async function pushFromTicket(ticket: string): Promise<PushResult | null>
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  if (data.kind === "milestone") {
+    const found = await supabaseAdmin.from("video_milestones").select("id, threshold, client_id, videos(title)").eq("id", data.detail ?? "").maybeSingle();
+    if (found.error) throw found.error;
+    if (!found.data || found.data.client_id !== data.client_id) return null;
+    const video = found.data.videos as { title: string | null } | null;
+    return pushToClient(
+      data.client_id,
+      milestonePush({ clientId: data.client_id, id: found.data.id, title: video?.title ?? null, threshold: Number(found.data.threshold) }),
+      "milestone",
+    );
+  }
   if (data.kind === "post") return pushToClient(data.client_id, postPush({ clientId: data.client_id, count: Number(data.detail) }), "post");
   return pushToClient(data.client_id, momentPush({ clientId: data.client_id, title: data.detail, changed: data.kind === "moment_changed" }), "moment");
 }

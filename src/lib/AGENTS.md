@@ -32,3 +32,4 @@
 
 - App settings: per-account push choices live in push_prefs and are applied in pushToClient (wantsPush, tested), so every client push names its kind; phone-only choices (theme, app lock, wifi-only downloads) stay on the device. Moment and post pushes come from triggers via client_push_tickets and /api/public/hooks/client-push, like the video one. Account deletion is a request (account_deletion_requests) that HIBE handles by hand.
 - /api/public/client-thumb serves covers and, with b=logo, the client's logo from client-logos (logoUrl, tested): one signed-in image route for every private image the phone shows.
+- Video milestones (10k…1M views, VIEW_MILESTONES) are recorded by the videos trigger note_video_milestone when a sync update crosses a line — never computed on read, so each fires once; the push goes through client_push_tickets like the other client pushes, and the phone reads them via /api/public/client-milestones.

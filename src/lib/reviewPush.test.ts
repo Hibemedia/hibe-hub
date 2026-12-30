@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { momentPush, monthlyPush, postPush, previousMonth, reviewPush, tokenIsGone, wantsPush } from "./reviewPush";
+import { milestonePush, momentPush, monthlyPush, postPush, previousMonth, reviewPush, tokenIsGone, wantsPush } from "./reviewPush";
 
 const base = { itemId: "11111111-1111-4111-8111-111111111111", clientId: "22222222-2222-4222-8222-222222222222" };
 
@@ -28,8 +28,8 @@ describe("melding bij een video die klaarstaat", () => {
 
 describe("meldingen per soort", () => {
   const prefs = [
-    { user_id: "a", new_video: false, chat: true, moment: true, post: true, monthly: true },
-    { user_id: "b", new_video: true, chat: true, moment: true, post: false, monthly: false },
+    { user_id: "a", new_video: false, chat: true, moment: true, post: true, monthly: true, milestone: true },
+    { user_id: "b", new_video: true, chat: true, moment: true, post: false, monthly: false, milestone: true },
   ];
   it("slaat alleen accounts over die deze soort uitzetten; zonder keuze staat alles aan", () => {
     expect(wantsPush(["a", "b", "c"], prefs, "new_video")).toEqual(["b", "c"]);
@@ -57,5 +57,14 @@ describe("maandelijkse samenvatting", () => {
     });
     expect(monthlyPush({ clientId: "k", month: "december", views: 900, followersGrowth: null, posts: 0 }).body).toBe("900 weergaven");
     expect(monthlyPush({ clientId: "k", month: "december", views: 10, followersGrowth: -5, posts: 1 }).body).toBe("10 weergaven, -5 volgers, 1 post");
+  });
+});
+
+describe("mijlpaal", () => {
+  it("zegt welke grens de video haalde en opent die mijlpaal", () => {
+    expect(milestonePush({ clientId: "k", id: "m1", title: "Tulpenveld", threshold: 100_000 })).toMatchObject({
+      title: "Je video heeft net 100.000 weergaven gehaald!", body: "Tulpenveld", data: { kind: "milestone", id: "m1" },
+    });
+    expect(milestonePush({ clientId: "k", id: "m1", title: " ", threshold: 1_000_000 }).title).toBe("Je video heeft net 1.000.000 weergaven gehaald!");
   });
 });
