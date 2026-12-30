@@ -2425,6 +2425,12 @@
           "clientName": {
             "type": "string"
           },
+          "clientLogo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "messages": {
             "type": "array",
             "items": {
@@ -2615,6 +2621,372 @@
           "brief",
           "nextMoment",
           "videos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTeamClientResults",
+      "method": "GET",
+      "path": "/api/public/team-results/$clientId",
+      "file": "src/routes/api/public/team-results.$clientId.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d",
+              "12m",
+              "month"
+            ]
+          }
+        },
+        "required": [
+          "clientId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "videoOnly": {
+                "type": "boolean"
+              },
+              "linked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "logo",
+              "videoOnly",
+              "linked"
+            ],
+            "additionalProperties": false
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "ready",
+                  "locked",
+                  "empty"
+                ]
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "7d",
+                  "30d",
+                  "90d",
+                  "12m",
+                  "month"
+                ]
+              },
+              "rangeLabel": {
+                "type": "string"
+              },
+              "shareLabel": {
+                "type": "string"
+              },
+              "totals": {
+                "type": "object",
+                "properties": {
+                  "followers": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "followersGrowth": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "views": {
+                    "type": "number"
+                  },
+                  "viewsChange": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "interactions": {
+                    "type": "number"
+                  },
+                  "interactionsChange": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "posts": {
+                    "type": "number"
+                  },
+                  "postsChange": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "followers",
+                  "followersGrowth",
+                  "views",
+                  "viewsChange",
+                  "interactions",
+                  "interactionsChange",
+                  "posts",
+                  "postsChange"
+                ],
+                "additionalProperties": false
+              },
+              "month": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "views": {
+                        "type": "number"
+                      },
+                      "change": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "views"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "author": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "month",
+                      "text",
+                      "author"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "series": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tick": {
+                      "type": "string"
+                    },
+                    "views": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tick",
+                    "views"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "networks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "network": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "followers": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "views": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "network",
+                    "label",
+                    "followers",
+                    "views"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "topVideos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "views": {
+                      "type": "number"
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "thumb": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "label",
+                    "views",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "state",
+              "period",
+              "rangeLabel",
+              "totals",
+              "series",
+              "networks",
+              "topVideos"
+            ],
+            "additionalProperties": false
+          },
+          "internalNote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "author": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "updatedAt",
+                  "author"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "client",
+          "updatedAt",
+          "results",
+          "internalNote"
         ],
         "additionalProperties": false
       }
@@ -3297,6 +3669,189 @@
         "required": [
           "kinds",
           "quiet"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTeamResults",
+      "method": "GET",
+      "path": "/api/public/team-results",
+      "file": "src/routes/api/public/team-results.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "month",
+              "prev_month"
+            ]
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "month",
+              "prev_month"
+            ]
+          },
+          "rangeLabel": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "views": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "change": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "clients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "linked": {
+                  "type": "boolean"
+                },
+                "views": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "change": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "spark": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "drop": {
+                  "type": "boolean"
+                },
+                "quiet": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "logo",
+                "linked",
+                "views",
+                "change",
+                "spark",
+                "drop",
+                "quiet"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "views": {
+                  "type": "number"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "client",
+                "views",
+                "cover",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "allowed",
+          "period",
+          "rangeLabel",
+          "updatedAt",
+          "views",
+          "change",
+          "clients",
+          "videos"
         ],
         "additionalProperties": false
       }
@@ -5693,6 +6248,71 @@
       }
     },
     {
+      "name": "saveTeamClientNote",
+      "method": "PUT",
+      "path": "/api/public/team-results/$clientId",
+      "file": "src/routes/api/public/team-results.$clientId.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "clientId",
+          "text"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "internalNote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "author": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "updatedAt",
+                  "author"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "internalNote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "searchTeam",
       "method": "GET",
       "path": "/api/public/team-search",
@@ -6938,6 +7558,7 @@
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/api-schemas/notifications.ts": "sha256:3b1d09d323d01e19704e5a8fe8f9b7ceeb823b693ae5625950b788b5b8148ec6",
     "src/lib/api-schemas/team-notifications.ts": "sha256:c464f2894fa9e15d1588ab25e37541f780857e91883dea19d4e6c969abaecf70",
+    "src/lib/api-schemas/team-results.ts": "sha256:7b199873d58cfe34a77a00731be1c48a00105b3543cd57642e4f219d40f31246",
     "src/lib/api-schemas/team-socials.ts": "sha256:928f529cf24a78662129e5fdcb76d7e495f0094b55da55b888d08f9ae3dae158",
     "src/lib/api-schemas/team-video.ts": "sha256:6a9d22d05217a234050fb1d4aa2f3fe16f81672cf2e12757787a4b8c289f3727",
     "src/lib/api-schemas/team-work.ts": "sha256:6ff433e165c3d7e628ff287a43f49c4589b76e2243c0fa2889e23f0e84b4e839",
@@ -6945,6 +7566,7 @@
     "src/lib/chat.ts": "sha256:5b7306af48bd983776989e42ebbdc83b91f0aea636b33e883431f22df881e795",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-chat.server.ts": "sha256:d5cbf5a96857a39b251c27f1e4ad2a79d415513c677ebbe0cebcecf3ae184ef6",
+    "src/lib/client-results.server.ts": "sha256:a608adedb2cf32a4cf87f716e6bbd502d54bceff180b1a6f7e8ae589e1799652",
     "src/lib/client-video-push.server.ts": "sha256:eeee59702d320e2699a4878a0fee3dea068b19226bd0ba9d4059390a71bd6aa6",
     "src/lib/client-video.server.ts": "sha256:e22dff07c596c0f6c7b337a7a72405c734e0ea08d19a66a695396e01f0365561",
     "src/lib/clientChat.ts": "sha256:702a085de5b8a2539d6225ad36ac2cc5922be3017bc5ac19bd7579b2d8b0e0fd",
@@ -6985,7 +7607,7 @@
     "src/routes/api/public/client-notifications.read.ts": "sha256:78b8061a119051bbc6c45ce065c8180864cea4058e5c58e483023f4c19bc3f0f",
     "src/routes/api/public/client-notifications.ts": "sha256:a7656d336d3665ff594714adcacc1a313fa13052a810e3baeaa585945d552657",
     "src/routes/api/public/client-planning.ts": "sha256:02e5f36ce7f2e587c8e3554a8aa6e23e573fb3644929905fd5d2691310705ffd",
-    "src/routes/api/public/client-results.ts": "sha256:c984e255f8e71be502ef7c6726f175b077dafe37d7bc0ecc5666ecc6e904221c",
+    "src/routes/api/public/client-results.ts": "sha256:931f5a5b6a007ee64d3223d673e1fd57fb6bbb6f64ea8c0212d1705c4fa19755",
     "src/routes/api/public/client-scripts.ts": "sha256:afc961a9a43e7a49a1a418916f53c4addc2a7326878ce530122c8121f71ee7ed",
     "src/routes/api/public/client-settings.ts": "sha256:944b49397d71f0bad39f0b6b88e198475f1c4c5d62fe76caaf3e22cb37089d46",
     "src/routes/api/public/client-thumb.ts": "sha256:3bee5875515ae6cd3d134e1c2417b93024debc8f33477bd207783538f478a285",
@@ -7006,7 +7628,7 @@
     "src/routes/api/public/me.ts": "sha256:d037dbd1d1d9f5ab859a57c68a93a0cafa597fef897ef36d518762e5de1679d1",
     "src/routes/api/public/push-devices.ts": "sha256:3a7e3e6d4629c41661ff7cccd691a16843fa272ef67dd293e966790419e9b8ff",
     "src/routes/api/public/team-agenda.ts": "sha256:8e0e8da5d354590baae70faaad4c8a2a51b3fbd0f99002623de49706ddfd32d5",
-    "src/routes/api/public/team-chat.$clientId.ts": "sha256:5ea40c2e3c85e5d98370032a70bfa3463c4280b76336af79991d07f25fa86cbb",
+    "src/routes/api/public/team-chat.$clientId.ts": "sha256:06a4d67d0fe2edee5809e19e484a01bb0d83d2ce3b750500d068eeef09881b9e",
     "src/routes/api/public/team-chat.ts": "sha256:d5209586233f90bea3f3510acaca392537bfc7af10642e0727da8952c28d173c",
     "src/routes/api/public/team-clients.$id.ts": "sha256:978980e6db7008bf068513784514e04c3464d9df9cad45ab067103cd4b1870cc",
     "src/routes/api/public/team-clients.ts": "sha256:119586153d00a70f4bddc1aa1b2a17c15526f993c5ec655a5d39f0928514cae4",
@@ -7021,6 +7643,8 @@
     "src/routes/api/public/team-performance.ts": "sha256:6417f6548f2668d29accde5f5623d0dcfd4aaa08e10c800ecc85f38c31ca5933",
     "src/routes/api/public/team-push-settings.ts": "sha256:5b037d27c09dc542b9d9587c58aee72f228a120b1edcfda252d718d3c96f6947",
     "src/routes/api/public/team-requests.ts": "sha256:11f39a99cb504eb2dabc3d80a5a63444dce14117b7171080fa0e27193eb94cb6",
+    "src/routes/api/public/team-results.$clientId.ts": "sha256:ff3911544139b17822e0517456ca5c9c80e5c1d99bb1047d069ecc04de6d826a",
+    "src/routes/api/public/team-results.ts": "sha256:17efea2ed22f41c9755370aaafef25b79ad4c03436cb1731e85737bdb7692e5b",
     "src/routes/api/public/team-room-file.ts": "sha256:bf862678ed9688df862ced0cb7642530cbf1d3597bb5723b4eb689b0cbc15df3",
     "src/routes/api/public/team-rooms.$roomId.ts": "sha256:89e03201d3c4a146f3a6a43d89b8bb6acb77ae3388feb6942cf6150671c317fa",
     "src/routes/api/public/team-rooms.ts": "sha256:0105a7d40f6bf1371fe51b35c5d8a9c4d6fb0004ca67ea276ef55d5de8583567",

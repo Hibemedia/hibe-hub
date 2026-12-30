@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+
+import { logoUrl } from "@/lib/api-schemas/client-app";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
@@ -15,11 +17,11 @@ export const Route = createFileRoute("/api/public/team-chat/$clientId")({
       apiGet({
         name: "getTeamChat",
         input: z.object({ clientId: z.uuid() }),
-        output: z.object({ clientName: z.string(), messages: z.array(ClientChatMessage) }),
+        output: z.object({ clientName: z.string(), clientLogo: z.string().nullable().optional(), messages: z.array(ClientChatMessage) }),
         handler: async ({ input, supabase, userId }) => {
           await requireTeam(supabase, userId);
           const [client, rows, people] = await Promise.all([
-            supabase.from("clients").select("name").eq("id", input.clientId).maybeSingle(),
+            supabase.from("clients").select("name, logo_url").eq("id", input.clientId).maybeSingle(),
             supabase.from("client_chat_messages").select(COLUMNS).eq("client_id", input.clientId).order("created_at", { ascending: false }).order("id").limit(200),
             supabase.rpc("visible_profiles"),
           ]);
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/api/public/team-chat/$clientId")({
           const avatars = new Map((people.data ?? []).map((p) => [p.id, p.avatar_url]));
           const mark = await supabase.from("client_chat_reads").upsert({ client_id: input.clientId, side: "hibe", last_read_at: new Date().toISOString() });
           if (mark.error) console.error("Marking the client chat as read failed", mark.error);
-          return { clientName: client.data.name, messages: (rows.data ?? []).reverse().map((r) => toChatMessage(r, userId, names, avatars)) };
+          return { clientName: client.data.name, clientLogo: logoUrl(client.data.logo_url), messages: (rows.data ?? []).reverse().map((r) => toChatMessage(r, userId, names, avatars)) };
         },
       }),
       apiPost({

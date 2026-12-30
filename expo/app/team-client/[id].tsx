@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ListRow, LoadState, ScreenList, Tag, useLoad } from "@/components/ClientScreen";
 import { Button } from "@/components/ui/Button";
@@ -26,7 +26,14 @@ export default function TeamClientScreen() {
           {data ? (
             <View className="gap-item px-margin">
               <View className="flex-row items-center gap-item">
-                <ClientLogo logo={data.logo} name={data.name} size={56} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Resultaten van ${data.name}`}
+                  onPress={() => router.push({ pathname: "/team-results/[id]", params: { id: data.id } })}
+                  className="active:opacity-70"
+                >
+                  <ClientLogo logo={data.logo} name={data.name} size={56} />
+                </Pressable>
                 <View className="flex-1 gap-inline">
                   <Text className="font-display text-[28px] leading-[34px]">{data.name}</Text>
                   <Tag>{data.videoOnly ? "Alleen video's" : "Volledig pakket"}</Tag>
@@ -51,6 +58,9 @@ export default function TeamClientScreen() {
                   <Text>{data.brief}</Text>
                 </View>
               ) : null}
+              <Button variant="tinted" onPress={() => router.push({ pathname: "/team-results/[id]", params: { id: data.id } })}>
+                Bekijk resultaten
+              </Button>
               <Button variant="tinted" onPress={() => router.push({ pathname: "/klantchat/[id]", params: { id: data.id, name: data.name } })}>
                 Open klantchat
               </Button>

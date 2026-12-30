@@ -76,6 +76,7 @@ import { Route as ApiPublicTeamNotificationsRouteImport } from './routes/api/pub
 import { Route as ApiPublicTeamPerformanceRouteImport } from './routes/api/public/team-performance'
 import { Route as ApiPublicTeamPushSettingsRouteImport } from './routes/api/public/team-push-settings'
 import { Route as ApiPublicTeamRequestsRouteImport } from './routes/api/public/team-requests'
+import { Route as ApiPublicTeamResultsRouteImport } from './routes/api/public/team-results'
 import { Route as ApiPublicTeamRoomFileRouteImport } from './routes/api/public/team-room-file'
 import { Route as ApiPublicTeamRoomsRouteImport } from './routes/api/public/team-rooms'
 import { Route as ApiPublicTeamScriptsRouteImport } from './routes/api/public/team-scripts'
@@ -104,6 +105,7 @@ import { Route as ApiPublicTeamChatClientIdRouteImport } from './routes/api/publ
 import { Route as ApiPublicTeamClientsIdRouteImport } from './routes/api/public/team-clients.$id'
 import { Route as ApiPublicTeamEditsIdRouteImport } from './routes/api/public/team-edits.$id'
 import { Route as ApiPublicTeamNotificationsReadRouteImport } from './routes/api/public/team-notifications.read'
+import { Route as ApiPublicTeamResultsClientIdRouteImport } from './routes/api/public/team-results.$clientId'
 import { Route as ApiPublicTeamRoomsRoomIdRouteImport } from './routes/api/public/team-rooms.$roomId'
 import { Route as ApiPublicTeamScriptsIdRouteImport } from './routes/api/public/team-scripts.$id'
 import { Route as ApiPublicTeamSocialsLinkRouteImport } from './routes/api/public/team-socials.link'
@@ -482,6 +484,11 @@ const ApiPublicTeamRequestsRoute = ApiPublicTeamRequestsRouteImport.update({
   path: '/api/public/team-requests',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTeamResultsRoute = ApiPublicTeamResultsRouteImport.update({
+  id: '/api/public/team-results',
+  path: '/api/public/team-results',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTeamRoomFileRoute = ApiPublicTeamRoomFileRouteImport.update({
   id: '/api/public/team-room-file',
   path: '/api/public/team-room-file',
@@ -629,6 +636,12 @@ const ApiPublicTeamNotificationsReadRoute =
     id: '/read',
     path: '/read',
     getParentRoute: () => ApiPublicTeamNotificationsRoute,
+  } as any)
+const ApiPublicTeamResultsClientIdRoute =
+  ApiPublicTeamResultsClientIdRouteImport.update({
+    id: '/$clientId',
+    path: '/$clientId',
+    getParentRoute: () => ApiPublicTeamResultsRoute,
   } as any)
 const ApiPublicTeamRoomsRoomIdRoute =
   ApiPublicTeamRoomsRoomIdRouteImport.update({
@@ -902,6 +915,7 @@ export interface FileRoutesByFullPath {
   '/api/public/team-performance': typeof ApiPublicTeamPerformanceRoute
   '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-requests': typeof ApiPublicTeamRequestsRoute
+  '/api/public/team-results': typeof ApiPublicTeamResultsRouteWithChildren
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-scripts': typeof ApiPublicTeamScriptsRouteWithChildren
@@ -931,6 +945,7 @@ export interface FileRoutesByFullPath {
   '/api/public/team-clients/$id': typeof ApiPublicTeamClientsIdRoute
   '/api/public/team-edits/$id': typeof ApiPublicTeamEditsIdRoute
   '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
+  '/api/public/team-results/$clientId': typeof ApiPublicTeamResultsClientIdRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-scripts/$id': typeof ApiPublicTeamScriptsIdRoute
   '/api/public/team-socials/link': typeof ApiPublicTeamSocialsLinkRoute
@@ -1035,6 +1050,7 @@ export interface FileRoutesByTo {
   '/api/public/team-performance': typeof ApiPublicTeamPerformanceRoute
   '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-requests': typeof ApiPublicTeamRequestsRoute
+  '/api/public/team-results': typeof ApiPublicTeamResultsRouteWithChildren
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-scripts': typeof ApiPublicTeamScriptsRouteWithChildren
@@ -1062,6 +1078,7 @@ export interface FileRoutesByTo {
   '/api/public/team-clients/$id': typeof ApiPublicTeamClientsIdRoute
   '/api/public/team-edits/$id': typeof ApiPublicTeamEditsIdRoute
   '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
+  '/api/public/team-results/$clientId': typeof ApiPublicTeamResultsClientIdRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-scripts/$id': typeof ApiPublicTeamScriptsIdRoute
   '/api/public/team-socials/link': typeof ApiPublicTeamSocialsLinkRoute
@@ -1169,6 +1186,7 @@ export interface FileRoutesById {
   '/api/public/team-performance': typeof ApiPublicTeamPerformanceRoute
   '/api/public/team-push-settings': typeof ApiPublicTeamPushSettingsRoute
   '/api/public/team-requests': typeof ApiPublicTeamRequestsRoute
+  '/api/public/team-results': typeof ApiPublicTeamResultsRouteWithChildren
   '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-scripts': typeof ApiPublicTeamScriptsRouteWithChildren
@@ -1198,6 +1216,7 @@ export interface FileRoutesById {
   '/api/public/team-clients/$id': typeof ApiPublicTeamClientsIdRoute
   '/api/public/team-edits/$id': typeof ApiPublicTeamEditsIdRoute
   '/api/public/team-notifications/read': typeof ApiPublicTeamNotificationsReadRoute
+  '/api/public/team-results/$clientId': typeof ApiPublicTeamResultsClientIdRoute
   '/api/public/team-rooms/$roomId': typeof ApiPublicTeamRoomsRoomIdRoute
   '/api/public/team-scripts/$id': typeof ApiPublicTeamScriptsIdRoute
   '/api/public/team-socials/link': typeof ApiPublicTeamSocialsLinkRoute
@@ -1305,6 +1324,7 @@ export interface FileRouteTypes {
     | '/api/public/team-performance'
     | '/api/public/team-push-settings'
     | '/api/public/team-requests'
+    | '/api/public/team-results'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-scripts'
@@ -1334,6 +1354,7 @@ export interface FileRouteTypes {
     | '/api/public/team-clients/$id'
     | '/api/public/team-edits/$id'
     | '/api/public/team-notifications/read'
+    | '/api/public/team-results/$clientId'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-scripts/$id'
     | '/api/public/team-socials/link'
@@ -1438,6 +1459,7 @@ export interface FileRouteTypes {
     | '/api/public/team-performance'
     | '/api/public/team-push-settings'
     | '/api/public/team-requests'
+    | '/api/public/team-results'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-scripts'
@@ -1465,6 +1487,7 @@ export interface FileRouteTypes {
     | '/api/public/team-clients/$id'
     | '/api/public/team-edits/$id'
     | '/api/public/team-notifications/read'
+    | '/api/public/team-results/$clientId'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-scripts/$id'
     | '/api/public/team-socials/link'
@@ -1571,6 +1594,7 @@ export interface FileRouteTypes {
     | '/api/public/team-performance'
     | '/api/public/team-push-settings'
     | '/api/public/team-requests'
+    | '/api/public/team-results'
     | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-scripts'
@@ -1600,6 +1624,7 @@ export interface FileRouteTypes {
     | '/api/public/team-clients/$id'
     | '/api/public/team-edits/$id'
     | '/api/public/team-notifications/read'
+    | '/api/public/team-results/$clientId'
     | '/api/public/team-rooms/$roomId'
     | '/api/public/team-scripts/$id'
     | '/api/public/team-socials/link'
@@ -1680,6 +1705,7 @@ export interface RootRouteChildren {
   ApiPublicTeamPerformanceRoute: typeof ApiPublicTeamPerformanceRoute
   ApiPublicTeamPushSettingsRoute: typeof ApiPublicTeamPushSettingsRoute
   ApiPublicTeamRequestsRoute: typeof ApiPublicTeamRequestsRoute
+  ApiPublicTeamResultsRoute: typeof ApiPublicTeamResultsRouteWithChildren
   ApiPublicTeamRoomFileRoute: typeof ApiPublicTeamRoomFileRoute
   ApiPublicTeamRoomsRoute: typeof ApiPublicTeamRoomsRouteWithChildren
   ApiPublicTeamScriptsRoute: typeof ApiPublicTeamScriptsRouteWithChildren
@@ -2168,6 +2194,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTeamRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/team-results': {
+      id: '/api/public/team-results'
+      path: '/api/public/team-results'
+      fullPath: '/api/public/team-results'
+      preLoaderRoute: typeof ApiPublicTeamResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/team-room-file': {
       id: '/api/public/team-room-file'
       path: '/api/public/team-room-file'
@@ -2363,6 +2396,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/team-notifications/read'
       preLoaderRoute: typeof ApiPublicTeamNotificationsReadRouteImport
       parentRoute: typeof ApiPublicTeamNotificationsRoute
+    }
+    '/api/public/team-results/$clientId': {
+      id: '/api/public/team-results/$clientId'
+      path: '/$clientId'
+      fullPath: '/api/public/team-results/$clientId'
+      preLoaderRoute: typeof ApiPublicTeamResultsClientIdRouteImport
+      parentRoute: typeof ApiPublicTeamResultsRoute
     }
     '/api/public/team-rooms/$roomId': {
       id: '/api/public/team-rooms/$roomId'
@@ -2890,6 +2930,17 @@ const ApiPublicTeamNotificationsRouteWithChildren =
     ApiPublicTeamNotificationsRouteChildren,
   )
 
+interface ApiPublicTeamResultsRouteChildren {
+  ApiPublicTeamResultsClientIdRoute: typeof ApiPublicTeamResultsClientIdRoute
+}
+
+const ApiPublicTeamResultsRouteChildren: ApiPublicTeamResultsRouteChildren = {
+  ApiPublicTeamResultsClientIdRoute: ApiPublicTeamResultsClientIdRoute,
+}
+
+const ApiPublicTeamResultsRouteWithChildren =
+  ApiPublicTeamResultsRoute._addFileChildren(ApiPublicTeamResultsRouteChildren)
+
 interface ApiPublicTeamRoomsRouteChildren {
   ApiPublicTeamRoomsRoomIdRoute: typeof ApiPublicTeamRoomsRoomIdRoute
 }
@@ -3046,6 +3097,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTeamPerformanceRoute: ApiPublicTeamPerformanceRoute,
   ApiPublicTeamPushSettingsRoute: ApiPublicTeamPushSettingsRoute,
   ApiPublicTeamRequestsRoute: ApiPublicTeamRequestsRoute,
+  ApiPublicTeamResultsRoute: ApiPublicTeamResultsRouteWithChildren,
   ApiPublicTeamRoomFileRoute: ApiPublicTeamRoomFileRoute,
   ApiPublicTeamRoomsRoute: ApiPublicTeamRoomsRouteWithChildren,
   ApiPublicTeamScriptsRoute: ApiPublicTeamScriptsRouteWithChildren,

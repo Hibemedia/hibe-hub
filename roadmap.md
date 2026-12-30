@@ -74,3 +74,4 @@
 - Tweestapsverificatie: bewust een link naar de website; de app vraagt bij het inloggen nog geen code.
 - [x] Scherm Meldingen met belletje op Home voor HIBE en klanten: groepen, bundelen, snelle knoppen, filters, alles gelezen, lege staat. Nagelopen met voorbeeldgegevens in licht en donker; rechten van klanten in de database geprobeerd en teruggedraaid.
 - [ ] Klantmeldingen op de website tonen: bestaat daar nog niet; wacht op een keuze van HIBE.
+- [x] Cijfers van alle klanten aan de HIBE-kant: overzicht op Home > Prestaties, resultaten per klant met interne notitie, kaart delen of in de chat sturen. Nagelopen met voorbeeldgegevens; scheiding tussen klanten in de database getest met twee klantaccounts.

@@ -610,6 +610,13 @@
       "when": 1798640428677,
       "tag": "0086_notifications_screen_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798640843655,
+      "tag": "0087_client_internal_notes",
+      "breakpoints": true
     }
   ]
 }

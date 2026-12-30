@@ -267,6 +267,19 @@ export default function RootLayout() {
                         }}
                       />
                       <Stack.Screen
+                        name="team-results/[id]"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Terug",
+                          headerShadowVisible: false,
+                          headerStyle:
+                            Platform.OS === "web"
+                              ? { backgroundColor: palette[scheme].background }
+                              : undefined,
+                        }}
+                      />
+                      <Stack.Screen
                         name="team-moments"
                         options={{
                           headerShown: true,

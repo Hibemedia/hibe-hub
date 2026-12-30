@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useRef, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { TrendChart } from "@/components/charts";
@@ -9,7 +10,10 @@ import { VideoStill } from "@/components/VideoStill";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { getClientResults, type GetClientResultsOutput } from "@/lib/api.gen";
+import { InternalNote } from "@/components/InternalNote";
+import { UserPhoto } from "@/components/UserPhoto";
+import { getClientResults, getTeamClientResults, type GetClientResultsOutput, type GetTeamClientResultsOutput } from "@/lib/api.gen";
+import { updatedText } from "@/lib/team-results";
 import { fmtCount } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -19,7 +23,9 @@ import { useThemeColors } from "@/lib/theme";
 
 type Results = GetClientResultsOutput;
 type Period = "7d" | "30d" | "90d" | "12m";
-type Load = { state: "loading" } | { state: "ready"; results: Results } | { state: "failed"; message: string };
+/** What only HIBE gets next to a client's results: who it is, the last sync and the internal note. */
+type Extra = Omit<GetTeamClientResultsOutput, "results">;
+type Load = { state: "loading" } | { state: "ready"; results: Results; extra: Extra | null } | { state: "failed"; message: string };
 
 const PERIODS: { label: string; value: Period }[] = [
   { label: "7 dagen", value: "7d" },
@@ -66,8 +72,15 @@ function Notice({ symbol, title, text }: { symbol: "lock" | "chart.bar"; title: 
   );
 }
 
-export function ClientResults() {
-  const insets = useTabInsets();
+/**
+ * Resultaten. A client sees its own; with `team`, HIBE sees that client's same screen from the same figures,
+ * plus the last sync, the internal note and sending the card into the client's chat.
+ */
+export function ClientResults({ team }: { team?: { clientId: string } } = {}) {
+  const tabInsets = useTabInsets();
+  const safe = useSafeAreaInsets();
+  const insets = team ? { top: 0, bottom: safe.bottom } : tabInsets;
+  const clientId = team?.clientId;
   const colors = useThemeColors();
   const [period, setPeriod] = useState<Period>("30d");
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -77,9 +90,15 @@ export function ClientResults() {
   const fetchResults = useCallback(async (p: Period) => {
     const turn = ++asked.current;
     try {
-      const results = await getClientResults({ period: p });
+      let results: Results;
+      let extra: Extra | null = null;
+      if (clientId) {
+        const { results: r, ...rest } = await getTeamClientResults({ clientId, period: p });
+        results = r;
+        extra = rest;
+      } else results = await getClientResults({ period: p });
       // A slower answer for an earlier period never replaces the one on screen.
-      if (turn === asked.current) setLoad({ state: "ready", results });
+      if (turn === asked.current) setLoad({ state: "ready", results, extra });
     } catch (error) {
       if (turn !== asked.current) return;
       setLoad({
@@ -87,10 +106,12 @@ export function ClientResults() {
         message:
           error instanceof BackendUnavailableError
             ? "In deze weergave is er geen verbinding met de gegevens."
-            : "Je resultaten konden niet worden opgehaald.",
+            : clientId
+              ? "De resultaten van deze klant konden niet worden opgehaald."
+              : "Je resultaten konden niet worden opgehaald.",
       });
     }
-  }, []);
+  }, [clientId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -105,12 +126,16 @@ export function ClientResults() {
   };
 
   const results = load.state === "ready" ? load.results : null;
+  const extra = load.state === "ready" ? load.extra : null;
   const router = useRouter();
+  const card = (send: boolean) =>
+    router.push({ pathname: "/share-card", params: { period, ...(clientId ? { clientId, name: extra?.client.name ?? "", ...(send ? { send: "chat" } : {}) } : {}) } });
   const showPeriods = !results || results.state !== "locked";
 
   return (
     <ScrollView
       className="flex-1 bg-background"
+      keyboardShouldPersistTaps="handled"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ ...readable, paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }}
       refreshControl={
@@ -125,20 +150,44 @@ export function ClientResults() {
         />
       }
     >
-      <View className="flex-row items-center gap-item">
-        <Text className="flex-1 font-display text-[34px] leading-[40px]">Resultaten</Text>
-        {results?.state === "ready" ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Deel als kaart"
-            onPress={() => router.push({ pathname: "/share-card", params: { period } })}
-            className="min-h-[44px] flex-row items-center gap-stack rounded-control bg-primary/15 px-inset active:bg-primary/20"
-          >
-            <SymbolView {...symbolProps("square.and.arrow.up")} size={18} tintColor={colors.foreground} />
-            <Text className="font-strong">Deel als kaart</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {team ? (
+        <View className="gap-item">
+          <View className="flex-row items-center gap-item">
+            {extra ? <UserPhoto uri={extra.client.logo} name={extra.client.name} size={48} /> : null}
+            <View className="flex-1">
+              <Text className="font-display text-[28px] leading-[34px]" numberOfLines={2}>
+                {extra?.client.name ?? "Resultaten"}
+              </Text>
+              {extra ? <Text variant="caption">{updatedText(extra.updatedAt)}</Text> : null}
+            </View>
+          </View>
+          {results?.state === "ready" ? (
+            <View className="flex-row gap-stack">
+              <Button variant="tinted" className="flex-1" onPress={() => card(false)}>
+                Deel als kaart
+              </Button>
+              <Button variant="tinted" className="flex-1" onPress={() => card(true)}>
+                Stuur in chat
+              </Button>
+            </View>
+          ) : null}
+        </View>
+      ) : (
+        <View className="flex-row items-center gap-item">
+          <Text className="flex-1 font-display text-[34px] leading-[40px]">Resultaten</Text>
+          {results?.state === "ready" ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Deel als kaart"
+              onPress={() => card(false)}
+              className="min-h-[44px] flex-row items-center gap-stack rounded-control bg-primary/15 px-inset active:bg-primary/20"
+            >
+              <SymbolView {...symbolProps("square.and.arrow.up")} size={18} tintColor={colors.foreground} />
+              <Text className="font-strong">Deel als kaart</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      )}
       {showPeriods ? (
         <View className="mt-inset">
           <SegmentedControl options={PERIODS} value={period} onChange={choose} />
@@ -173,16 +222,26 @@ export function ClientResults() {
       {results?.state === "locked" ? (
         <Notice
           symbol="lock"
-          title="Nog niet in je pakket"
-          text="Dit onderdeel is nog niet aan je account toegevoegd, omdat je niet het volledige pakket hebt. Met het volledige pakket zie je hier hoe je video's het doen op je kanalen."
+          title={team ? "Alleen video's" : "Nog niet in je pakket"}
+          text={
+            team
+              ? "Deze klant heeft niet het volledige pakket. Resultaten horen daar niet bij, dus er worden geen cijfers bijgehouden."
+              : "Dit onderdeel is nog niet aan je account toegevoegd, omdat je niet het volledige pakket hebt. Met het volledige pakket zie je hier hoe je video's het doen op je kanalen."
+          }
         />
       ) : null}
 
       {results?.state === "empty" ? (
         <Notice
           symbol="chart.bar"
-          title="Nog geen cijfers"
-          text="Je resultaten verschijnen hier zodra HIBE je kanalen heeft gekoppeld en er cijfers over deze periode zijn."
+          title={team ? (extra?.client.linked ? "Geen cijfers in deze periode" : "Niet gekoppeld") : "Nog geen cijfers"}
+          text={
+            team
+              ? extra?.client.linked
+                ? "Over deze periode zijn er geen cijfers binnengekomen. Kies een andere periode."
+                : "De kanalen van deze klant zijn nog niet gekoppeld, dus er zijn geen cijfers."
+              : "Je resultaten verschijnen hier zodra HIBE je kanalen heeft gekoppeld en er cijfers over deze periode zijn."
+          }
         />
       ) : null}
 
@@ -248,6 +307,11 @@ export function ClientResults() {
             </View>
           ) : null}
         </>
+      ) : null}
+      {clientId && extra ? (
+        <View className="mt-group">
+          <InternalNote clientId={clientId} note={extra.internalNote} />
+        </View>
       ) : null}
     </ScrollView>
   );

@@ -2,18 +2,22 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from "react-native";
 
 import { ListRow, LoadState, ScreenList, Tag, useLoad } from "@/components/ClientScreen";
+import { Sparkline } from "@/components/charts";
 import { Segmented } from "@/components/Segmented";
+import { Input } from "@/components/ui/Input";
 import { SocialStatusTag, WeekProgress } from "@/components/SocialStatus";
 import { useCover } from "@/components/VideoStill";
 import { ClientLogo } from "@/app/team-clients";
 import { BellButton } from "@/components/BellButton";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { getTeamDay, getTeamPerformance, listTeamNotifications, setTeamTaskDone, type GetTeamDayOutput, type GetTeamPerformanceOutput } from "@/lib/api.gen";
-import { fmtCount, fmtDay } from "@/lib/format";
+import { getTeamDay, getTeamResults, listTeamNotifications, setTeamTaskDone, type GetTeamDayOutput, type GetTeamResultsOutput } from "@/lib/api.gen";
+import { fmtCount } from "@/lib/format";
+import { orderClients, OVERVIEW_PERIODS, OVERVIEW_SORTS, type OverviewPeriod, type OverviewSort, pct, updatedText } from "@/lib/team-results";
+import { rememberOverviewPeriod, restoreOverviewPeriod } from "@/lib/team-results-store";
 import { success } from "@/lib/haptics";
 import { useMe } from "@/lib/me";
 import { useNotificationPermission } from "@/lib/os/notifications";
@@ -25,8 +29,8 @@ import { cn } from "@/lib/utils";
 type Day = GetTeamDayOutput;
 type Social = NonNullable<Day["socials"]>;
 type Moment = NonNullable<Day["nextMoment"]>;
-type Perf = GetTeamPerformanceOutput;
-type Period = "7d" | "30d" | "90d";
+type Perf = GetTeamResultsOutput;
+type Period = OverviewPeriod;
 type Row =
   | { kind: "progress"; item: { id: string; done: number; planned: number } }
   | { kind: "post"; item: Social["posts"][number] & { id: string } }
@@ -34,15 +38,7 @@ type Row =
   | { kind: "edit"; item: Day["edits"][number] }
   | { kind: "moment"; item: Moment }
   | { kind: "video"; item: Perf["videos"][number] & { rank: number } }
-  | { kind: "mover"; item: Perf["rising"][number] & { id: string } };
-
-const PERIODS: { value: Period; label: string; days: string }[] = [
-  { value: "7d", label: "7 dagen", days: "7 dagen" },
-  { value: "30d", label: "30 dagen", days: "30 dagen" },
-  { value: "90d", label: "90 dagen", days: "90 dagen" },
-];
-/** "+12,3%" or "-4%": one decimal below ten percent, whole numbers above. */
-const pct = (n: number) => `${n > 0 ? "+" : ""}${(Math.abs(n) < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toString().replace(".", ",")}%`;
+  | { kind: "client"; item: Perf["clients"][number] };
 
 function Cover({ uri }: { uri: string | null }) {
   const colors = useThemeColors();
@@ -60,8 +56,18 @@ export default function TodayScreen() {
   const { load: who } = useMe();
   const { load, data, setData, retry, refresh, refreshing } = useLoad(() => getTeamDay(), "Je dag kon niet worden opgehaald.");
   const [view, setView] = useState<"today" | "performance">("today");
-  const [period, setPeriod] = useState<Period>("30d");
-  const perf = useLoad(() => (view === "performance" ? getTeamPerformance({ period }) : Promise.resolve(null)), "De prestaties konden niet worden opgehaald.");
+  // The period chosen last time on this phone; nothing is read until it is known.
+  const [period, setPeriodState] = useState<Period | null>(null);
+  useEffect(() => {
+    void restoreOverviewPeriod().then(setPeriodState);
+  }, []);
+  const setPeriod = (value: Period) => {
+    setPeriodState(value);
+    rememberOverviewPeriod(value);
+  };
+  const [sort, setSort] = useState<OverviewSort>("views");
+  const [search, setSearch] = useState("");
+  const perf = useLoad(() => (view === "performance" && period ? getTeamResults({ period }) : Promise.resolve(null)), "De prestaties konden niet worden opgehaald.");
   const reloadPerf = perf.retry;
   useEffect(() => {
     if (view === "performance") reloadPerf();
@@ -161,18 +167,51 @@ export default function TodayScreen() {
         />
       );
     }
-    if (row.kind === "mover") {
-      const m = row.item;
+    if (row.kind === "client") {
+      const c = row.item;
+      const marks = [c.drop ? "Daalt sterk" : null, c.quiet ? "7 dagen niets geplaatst" : null].filter((m): m is string => !!m);
       return (
-        <ListRow
-          title={m.client}
-          caption={`${fmtCount(m.views)} weergaven`}
-          label={`${m.client}, ${pct(m.change)}, ${fmtCount(m.views)} weergaven`}
-          lines={1}
-          leading={<ClientLogo logo={m.logo} name={m.client} size={36} />}
-          value={pct(m.change)}
-          onPress={() => router.push({ pathname: "/team-client/[id]", params: { id: m.clientId } })}
-        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            c.linked && c.views !== null
+              ? `${c.name}, ${fmtCount(c.views)} weergaven${c.change !== null ? `, ${pct(c.change)}` : ""}${marks.length ? `. ${marks.join(". ")}` : ""}`
+              : `${c.name}, niet gekoppeld`
+          }
+          onPress={() => router.push({ pathname: "/team-results/[id]", params: { id: c.id } })}
+          className="min-h-[64px] flex-row items-center gap-item px-margin py-stack active:bg-secondary"
+        >
+          <ClientLogo logo={c.logo} name={c.name} size={40} />
+          <View className="flex-1 gap-inline">
+            <Text className="font-strong" numberOfLines={1}>
+              {c.name}
+            </Text>
+            {marks.length ? (
+              <View className="flex-row flex-wrap gap-inline">
+                {marks.map((m) => (
+                  <View key={m} className="rounded-control bg-destructive/15 px-stack py-[2px]">
+                    <Text className="font-strong text-[12px] text-destructive">{m}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+          {c.linked && c.views !== null ? (
+            <>
+              <Sparkline data={c.spark} color={c.drop ? colors.destructive : colors.foreground} width={56} height={28} />
+              <View className="min-w-[64px] items-end">
+                <Text className="font-strong" style={{ fontVariant: ["tabular-nums"] }}>
+                  {fmtCount(c.views)}
+                </Text>
+                <Text variant="caption" className={cn("font-strong", c.drop && "text-destructive")} style={{ fontVariant: ["tabular-nums"] }}>
+                  {c.change !== null ? pct(c.change) : "–"}
+                </Text>
+              </View>
+            </>
+          ) : (
+            <Text className="text-muted-foreground">Niet gekoppeld</Text>
+          )}
+        </Pressable>
       );
     }
     if (row.kind === "edit") {
@@ -236,19 +275,20 @@ export default function TodayScreen() {
         ...(data.nextMoment ? [{ key: "moment", title: "Eerstvolgend contentmoment", data: [{ kind: "moment", item: data.nextMoment } as Row] }] : []),
       ]
     : [];
-  const perfSections =
-    p?.allowed
-      ? [
-          ...(p.videos.length ? [{ key: "videos", title: "Best bekeken video's", data: p.videos.map((item, i): Row => ({ kind: "video", item: { ...item, rank: i + 1 } })) }] : []),
-          ...(p.rising.length ? [{ key: "rising", title: "Stijgers", data: p.rising.map((item): Row => ({ kind: "mover", item: { ...item, id: `up:${item.clientId}` } })) }] : []),
-          ...(p.falling.length ? [{ key: "falling", title: "Dalers", data: p.falling.map((item): Row => ({ kind: "mover", item: { ...item, id: `down:${item.clientId}` } })) }] : []),
-        ]
-      : [];
-  const days = PERIODS.find((x) => x.value === period)!.days;
+  const listed = p?.allowed ? orderClients(p.clients, sort, search) : [];
+  const perfSections = p?.allowed
+    ? [
+        { key: "clients", title: "Klanten", data: listed.map((item): Row => ({ kind: "client", item })), ...(listed.length === 0 ? { empty: search.trim() ? "Geen klant gevonden." : "Er zijn nog geen klanten met het volledige pakket." } : {}) },
+        ...(p.videos.length && !search.trim() ? [{ key: "videos", title: "Best bekeken video's", data: p.videos.map((item, i): Row => ({ kind: "video", item: { ...item, rank: i + 1 } })) }] : []),
+      ]
+    : [];
+  const against = OVERVIEW_PERIODS.find((x) => x.value === period)?.against ?? "de periode ervoor";
 
   return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScreenList<Row>
         tab
+        keyboard
         title={name ? `Hoi ${name}` : "Home"}
         titleAction={
           <View className="flex-row gap-stack">
@@ -310,8 +350,8 @@ export default function TodayScreen() {
               </View>
             ) : (
               <View className="gap-inset pt-inset">
-                <View className="flex-row gap-stack px-margin">
-                  {PERIODS.map((o) => {
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+                  {OVERVIEW_PERIODS.map((o) => {
                     const on = o.value === period;
                     return (
                       <Pressable
@@ -327,37 +367,48 @@ export default function TodayScreen() {
                       </Pressable>
                     );
                   })}
-                </View>
+                </ScrollView>
                 {!p ? (
                   <LoadState load={perf.load.state === "ready" ? { state: "loading" } : perf.load} retry={perf.retry} label="Prestaties laden" rows={4} />
                 ) : !p.allowed ? (
                   <View className="px-margin">
-                    <Text className="text-muted-foreground">De prestatiecijfers zijn beschikbaar voor beheerders.</Text>
+                    <Text className="text-muted-foreground">Het overzicht van alle klanten is er voor beheerders. De cijfers van één klant open je via Klanten of de klantchat.</Text>
                   </View>
                 ) : (
-                  <View className="px-margin" accessible accessibilityLabel={`${fmtCount(p.views)} weergaven van alle klanten samen${p.change != null ? `, ${pct(p.change)} ten opzichte van de vorige ${days}` : ""}`}>
-                    <Text variant="caption" className="font-strong">
-                      Weergaven, alle klanten samen
-                    </Text>
-                    <Text className="font-display text-[44px] leading-[52px]" style={{ fontVariant: ["tabular-nums"] }}>
-                      {fmtCount(p.views)}
-                    </Text>
-                    {p.change != null ? (
-                      <View className="flex-row items-center gap-inline">
-                        <SymbolView {...symbolProps(p.change < 0 ? "arrow.down.right" : "arrow.up.right", { android: p.change < 0 ? "trending_down" : "trending_up" })} size={16} tintColor={colors.foreground} />
-                        <Text className="flex-1 font-strong">
-                          {pct(p.change)} t.o.v. de vorige {days}
-                        </Text>
-                      </View>
-                    ) : (
-                      <Text className="text-muted-foreground">Geen vergelijking met de vorige periode.</Text>
-                    )}
-                    {p.from && p.to ? (
-                      <Text variant="caption" className="pt-inline">
-                        {fmtDay(p.from)} t/m {fmtDay(p.to)}
+                  <View className="gap-inset">
+                    <View
+                      className="px-margin"
+                      accessible
+                      accessibilityLabel={
+                        p.views !== null
+                          ? `${fmtCount(p.views)} weergaven van alle klanten samen${p.change != null ? `, ${pct(p.change)} ten opzichte van ${against}` : ""}. ${updatedText(p.updatedAt)}`
+                          : "Nog geen cijfers van klanten"
+                      }
+                    >
+                      <Text variant="caption" className="font-strong">
+                        Weergaven, alle klanten samen
                       </Text>
-                    ) : null}
-                    {perfSections.length === 0 ? <Text className="pt-inset text-muted-foreground">Geen cijfers in deze periode.</Text> : null}
+                      <Text className="font-display text-[44px] leading-[52px]" style={{ fontVariant: ["tabular-nums"] }}>
+                        {p.views !== null ? fmtCount(p.views) : "Niet gekoppeld"}
+                      </Text>
+                      {p.views === null ? null : p.change != null ? (
+                        <View className="flex-row items-center gap-inline">
+                          <SymbolView {...symbolProps(p.change < 0 ? "arrow.down.right" : "arrow.up.right", { android: p.change < 0 ? "trending_down" : "trending_up" })} size={16} tintColor={colors.foreground} />
+                          <Text className="flex-1 font-strong">
+                            {pct(p.change)} t.o.v. {against}
+                          </Text>
+                        </View>
+                      ) : (
+                        <Text className="text-muted-foreground">Geen vergelijking met de periode ervoor.</Text>
+                      )}
+                      <Text variant="caption" className="pt-inline">
+                        {[p.rangeLabel, updatedText(p.updatedAt)].filter(Boolean).join(" · ")}
+                      </Text>
+                    </View>
+                    <View className="gap-stack px-margin">
+                      <Input accessibilityLabel="Zoek een klant" placeholder="Zoek een klant" placeholderTextColor={colors.mutedForeground} value={search} onChangeText={setSearch} className="bg-card font-body" />
+                      <Segmented label="Sorteren" value={sort} options={OVERVIEW_SORTS} onChange={setSort} />
+                    </View>
                   </View>
                 )}
               </View>
@@ -366,5 +417,6 @@ export default function TodayScreen() {
         }
         sections={today ? todaySections : perfSections}
       />
+    </KeyboardAvoidingView>
   );
 }

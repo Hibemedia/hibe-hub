@@ -1,5 +1,5 @@
 import { Canvas, Image as SkiaImage, type SkImage } from "@shopify/react-native-skia";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { getClientResults } from "@/lib/api.gen";
+import { getClientResults, getTeamClientResults, sendTeamChatMessage } from "@/lib/api.gen";
+import { uploadCard } from "@/lib/team-results-store";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { useMe } from "@/lib/me";
@@ -18,18 +19,21 @@ import { cn } from "@/lib/utils";
 
 type Load =
   | { state: "loading" }
-  | { state: "ready"; image: SkImage; summary: string }
+  | { state: "ready"; image: SkImage; summary: string; period: string }
   | { state: "empty" }
   | { state: "failed" };
 
 /** The card before it is shared: pick the period, see exactly the image that goes out, then share it. */
 export default function ShareCardScreen() {
-  const params = useLocalSearchParams<{ period?: string }>();
+  // With `clientId` this is HIBE making the card of one client; `send` puts sending it into the chat first.
+  const params = useLocalSearchParams<{ period?: string; clientId?: string; name?: string; send?: string }>();
+  const clientId = params.clientId;
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const me = useMe();
   const who = me.load.state === "ready" ? me.load.me : null;
-  const meSettled = me.load.state !== "loading";
+  const meSettled = !!clientId || me.load.state !== "loading";
   const [period, setPeriod] = useState<SharePeriod>(() => sharePeriod(params.period) ?? "month");
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
@@ -45,10 +49,11 @@ export default function ShareCardScreen() {
       setLoad({ state: "loading" });
       let next: Load;
       try {
-        const results = await getClientResults({ period: p });
+        const team = clientId ? await getTeamClientResults({ clientId, period: p }) : null;
+        const results = team ? team.results : await getClientResults({ period: p });
         if (results.state !== "ready") next = { state: "empty" };
         else {
-          const card = resultsCard(results, who);
+          const card = resultsCard(results, team ? { clientName: team.client.name, clientLogo: team.client.logo } : who);
           const image = await drawResultsCard(card);
           const parts = [
             card.clientName,
@@ -57,7 +62,7 @@ export default function ShareCardScreen() {
             card.best ? `Best bekeken: ${card.best.views} weergaven op ${card.best.channel}` : null,
             ...card.stats.map((s) => `${s.value} ${s.label}`),
           ];
-          next = { state: "ready", image, summary: parts.filter(Boolean).join(", ") };
+          next = { state: "ready", image, summary: parts.filter(Boolean).join(", "), period: card.period };
         }
         made.current.set(p, next);
       } catch {
@@ -66,7 +71,7 @@ export default function ShareCardScreen() {
       // A slower card for an earlier choice never replaces the one on screen.
       if (turn === asked.current) setLoad(next);
     },
-    [who],
+    [who, clientId],
   );
 
   useEffect(() => {
@@ -87,6 +92,23 @@ export default function ShareCardScreen() {
       setSharing(false);
     }
   };
+
+  const sendInChat = async () => {
+    if (load.state !== "ready" || sharing || !clientId) return;
+    tick();
+    setSharing(true);
+    try {
+      const attachment = await uploadCard(cardPng(load.image), clientId);
+      await sendTeamChatMessage({ clientId, text: `Je resultaten over ${load.period}`, attachment });
+      toast.show({ message: `Kaart verstuurd in de chat${params.name ? ` met ${params.name}` : ""}`, symbol: "checkmark" });
+      router.back();
+    } catch {
+      toast.show({ message: "De kaart kon niet worden verstuurd. Probeer het opnieuw.", symbol: "exclamationmark.triangle" });
+    } finally {
+      setSharing(false);
+    }
+  };
+  const chatFirst = !!clientId && params.send === "chat";
 
   // The whole card always fits between the periods and the button, at its own 9:16.
   const height = box ? Math.min(box.height, (box.width * 16) / 9) : 0;
@@ -134,7 +156,7 @@ export default function ShareCardScreen() {
         {height > 0 ? (
           <View style={{ width, height }} className="overflow-hidden rounded-control border-hairline border-border bg-muted">
             {load.state === "ready" ? (
-              <View accessible accessibilityRole="image" accessibilityLabel={`Voorbeeld van je kaart: ${load.summary}`}>
+              <View accessible accessibilityRole="image" accessibilityLabel={`Voorbeeld van ${clientId ? "de" : "je"} kaart: ${load.summary}`}>
                 <Canvas style={{ width, height }}>
                   <SkiaImage image={load.image} x={0} y={0} width={width} height={height} fit="contain" />
                 </Canvas>
@@ -160,15 +182,29 @@ export default function ShareCardScreen() {
       </View>
 
       <View style={{ ...readable, paddingHorizontal: 20, paddingTop: 8, paddingBottom: insets.bottom + 16 }}>
-        <Button
-          className="min-h-[52px]"
-          disabled={load.state !== "ready" || sharing}
-          accessibilityState={{ disabled: load.state !== "ready" || sharing, busy: sharing }}
-          style={{ opacity: load.state === "ready" ? 1 : 0.4 }}
-          onPress={() => void share()}
-        >
-          {sharing ? "Kaart delen…" : "Deel deze kaart"}
-        </Button>
+        <View className="gap-stack">
+          <Button
+            className="min-h-[52px]"
+            disabled={load.state !== "ready" || sharing}
+            accessibilityState={{ disabled: load.state !== "ready" || sharing, busy: sharing }}
+            style={{ opacity: load.state === "ready" ? 1 : 0.4 }}
+            onPress={() => void (chatFirst ? sendInChat() : share())}
+          >
+            {chatFirst ? (sharing ? "Versturen…" : "Stuur in chat") : sharing ? "Kaart delen…" : "Deel deze kaart"}
+          </Button>
+          {clientId ? (
+            <Button
+              variant="tinted"
+              className="min-h-[52px]"
+              disabled={load.state !== "ready" || sharing}
+              accessibilityState={{ disabled: load.state !== "ready" || sharing }}
+              style={{ opacity: load.state === "ready" ? 1 : 0.4 }}
+              onPress={() => void (chatFirst ? share() : sendInChat())}
+            >
+              {chatFirst ? "Deel deze kaart" : "Stuur in chat"}
+            </Button>
+          ) : null}
+        </View>
       </View>
     </View>
   );

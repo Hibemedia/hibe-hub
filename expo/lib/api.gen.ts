@@ -593,6 +593,7 @@ export interface GetTeamChatInput {
 }
 export interface GetTeamChatOutput {
   clientName: string;
+  clientLogo?: string | null;
   messages: {
     id: string;
     fromHibe: boolean;
@@ -637,6 +638,75 @@ export interface GetTeamClientOutput {
 export function getTeamClient(input: GetTeamClientInput): Promise<GetTeamClientOutput> {
   const { id, ...rest } = input;
   return api.get<GetTeamClientOutput>(`/api/public/team-clients/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetTeamClientResultsInput {
+  clientId: string;
+  period?: "7d" | "30d" | "90d" | "12m" | "month";
+}
+export interface GetTeamClientResultsOutput {
+  client: {
+    id: string;
+    name: string;
+    logo: string | null;
+    videoOnly: boolean;
+    linked: boolean;
+  };
+  updatedAt: string | null;
+  results: {
+    state: "ready" | "locked" | "empty" | "__unknown__";
+    period: "7d" | "30d" | "90d" | "12m" | "month" | "__unknown__";
+    rangeLabel: string;
+    shareLabel?: string;
+    totals: {
+      followers: number | null;
+      followersGrowth: number | null;
+      views: number;
+      viewsChange: number | null;
+      interactions: number;
+      interactionsChange: number | null;
+      posts: number;
+      postsChange: number | null;
+    };
+    month?: {
+      label: string;
+      views: number;
+      change?: number | null;
+    } | null;
+    note?: {
+      month: string;
+      text: string;
+      author: string;
+    } | null;
+    series: {
+      label: string;
+      tick: string;
+      views: number | null;
+    }[];
+    networks: {
+      network: string;
+      label: string;
+      followers: number | null;
+      views: number;
+    }[];
+    topVideos: {
+      id: string;
+      title: string;
+      label: string;
+      views: number;
+      url: string | null;
+      thumb?: string | null;
+    }[];
+  };
+  internalNote: {
+    text: string;
+    updatedAt: string;
+    author: string;
+  } | null;
+}
+export function getTeamClientResults(input: GetTeamClientResultsInput): Promise<GetTeamClientResultsOutput> {
+  const { clientId, ...rest } = input;
+  return api.get<GetTeamClientResultsOutput>(`/api/public/team-results/${encodeURIComponent(String(clientId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"results":{"props":{"state":{"enum":["ready","locked","empty"]},"period":{"enum":["7d","30d","90d","12m","month"]}}}}}) as GetTeamClientResultsOutput);
 }
 
 export interface GetTeamDayOutput {
@@ -781,6 +851,40 @@ export interface GetTeamPushSettingsOutput {
 }
 export function getTeamPushSettings(): Promise<GetTeamPushSettingsOutput> {
   return api.get<GetTeamPushSettingsOutput>(`/api/public/team-push-settings`);
+}
+
+export interface GetTeamResultsInput {
+  period?: "7d" | "30d" | "month" | "prev_month";
+}
+export interface GetTeamResultsOutput {
+  allowed: boolean;
+  period: "7d" | "30d" | "month" | "prev_month" | "__unknown__";
+  rangeLabel: string;
+  updatedAt: string | null;
+  views: number | null;
+  change: number | null;
+  clients: {
+    id: string;
+    name: string;
+    logo: string | null;
+    linked: boolean;
+    views: number | null;
+    change: number | null;
+    spark: (number | null)[];
+    drop: boolean;
+    quiet: boolean;
+  }[];
+  videos: {
+    id: string;
+    title: string;
+    client: string;
+    views: number;
+    cover: string | null;
+    url: string | null;
+  }[];
+}
+export function getTeamResults(input: GetTeamResultsInput = {}): Promise<GetTeamResultsOutput> {
+  return api.get<GetTeamResultsOutput>(`/api/public/team-results` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"period":{"enum":["7d","30d","month","prev_month"]}}}) as GetTeamResultsOutput);
 }
 
 export interface GetTeamRoomInput {
@@ -1332,6 +1436,22 @@ export interface RequestClientMomentOutput {
 }
 export function requestClientMoment(input: RequestClientMomentInput): Promise<RequestClientMomentOutput> {
   return api.post<RequestClientMomentOutput>(`/api/public/client-moments`, input).then((data) => _knownEnums(data, {"props":{"moment":{"props":{"status":{"enum":["bevestigd","aangevraagd","afgerond","geannuleerd"]}}}}}) as RequestClientMomentOutput);
+}
+
+export interface SaveTeamClientNoteInput {
+  clientId: string;
+  text: string;
+}
+export interface SaveTeamClientNoteOutput {
+  internalNote: {
+    text: string;
+    updatedAt: string;
+    author: string;
+  } | null;
+}
+export function saveTeamClientNote(input: SaveTeamClientNoteInput): Promise<SaveTeamClientNoteOutput> {
+  const { clientId, ...rest } = input;
+  return api.put<SaveTeamClientNoteOutput>(`/api/public/team-results/${encodeURIComponent(String(clientId))}`, rest);
 }
 
 export interface SearchTeamInput {
