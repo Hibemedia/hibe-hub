@@ -39,6 +39,13 @@ function clientWeeks(posts: Post[]): ClientWeek[] {
   return [...out.values()];
 }
 
+/** The Monday of the week a day (yyyy-mm-dd) falls in. */
+function mondayOf(day: string) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 const cellBase = "min-h-[44px] flex-1 items-center justify-center rounded-[8px] border-hairline";
 
 export default function TeamSocialsScreen() {
@@ -72,6 +79,8 @@ export default function TeamSocialsScreen() {
   // Like the website: with "Alleen open" a client drops out once everything that is filled in is planned.
   const clients = clientWeeks(data?.posts ?? []).filter((c) => !openOnly || !(c.planned > 0 && c.done >= c.planned));
   const openPost = (p: Post) => router.push({ pathname: "/team-social-post", params: { clientId: p.clientId, date: p.date } });
+  // Which week is on screen, in words: only said for the weeks around today.
+  const weekName = !data ? null : inWeek(data.today) ? "Deze week" : data.nextWeek === mondayOf(data.today) ? "Vorige week" : data.previousWeek === mondayOf(data.today) ? "Volgende week" : null;
   const arrow = "h-[44px] w-[44px] items-center justify-center rounded-control active:bg-secondary";
 
   return (
@@ -89,7 +98,10 @@ export default function TeamSocialsScreen() {
                 <Pressable accessibilityRole="button" accessibilityLabel="Vorige week" onPress={() => go(data.previousWeek)} className={arrow}>
                   <SymbolView {...symbolProps("chevron.left")} size={18} tintColor={colors.foreground} />
                 </Pressable>
-                <Text className="flex-1 text-center font-strong">{data.weekLabel}</Text>
+                <View className="flex-1 items-center">
+                  {weekName ? <Text variant="caption">{weekName}</Text> : null}
+                  <Text className="text-center font-strong">{data.weekLabel}</Text>
+                </View>
                 <Pressable accessibilityRole="button" accessibilityLabel="Volgende week" onPress={() => go(data.nextWeek)} className={arrow}>
                   <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={colors.foreground} />
                 </Pressable>
