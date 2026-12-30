@@ -5728,7 +5728,7 @@
     "src/routes/api/public/team-scripts.ts": "sha256:79fa05c13c97b7a8944d8d53e5898b8fcd7e2473f9515c6f45a07b67fc6279c8",
     "src/routes/api/public/team-search.ts": "sha256:3de82edbf46601729c1b58f700c603d23e95ac6914c1d6121b45220347a4bdbf",
     "src/routes/api/public/team-tasks.$id.ts": "sha256:13254546172d1189d3e16c03ec73579cc867285a1cecfa8f828d4966312ef65b",
-    "src/routes/api/public/team-tasks.ts": "sha256:047d58d9f54825d50511ad0a6f4221336bd17b4e3b7dffb0b529a3dcc65acdac",
+    "src/routes/api/public/team-tasks.ts": "sha256:614c70902531f891708b34ef661c5fcb244b801fa28a555f608f55ed367809d5",
     "src/routes/api/public/team-upload.finish.ts": "sha256:cea999370e6b4cfc18279d4c75bc76ad4c9bc0beb4e1bacd17386595b99fce60",
     "src/routes/api/public/team-upload.ts": "sha256:13dd20adf9fff13d7a65db9a9ea945b9ff88edea5fc415098d035d4bb9505506",
     "src/routes/api/public/team-videos.$id.approve.ts": "sha256:e013ebc131ed0de32c512590ac924c19e54b49a90f3708f55e036c40a539998a",
