@@ -975,6 +975,7 @@ export interface GetTeamSocialsOutput {
   statuses: {
     key: string;
     label: string;
+    symbol: string;
   }[];
 }
 export function getTeamSocials(input: GetTeamSocialsInput = {}): Promise<GetTeamSocialsOutput> {

@@ -46,7 +46,8 @@ export const SocialsWeek = z.object({
   days: z.array(z.object({ date: SocialDay, weekday: z.string(), day: z.number(), open: z.number() })),
   posts: z.array(SocialPost),
   deliveries: z.array(SocialDelivery),
-  statuses: z.array(z.object({ key: z.string(), label: z.string() })),
+  // The symbol is the mark the website draws in a cell of its week table.
+  statuses: z.array(z.object({ key: z.string(), label: z.string(), symbol: z.string() })),
 });
 export const SocialsToday = z.object({ done: z.number(), planned: z.number(), posts: z.array(SocialPost) });
 
@@ -148,7 +149,7 @@ export function socialsWeek(i: SocialsInput): z.infer<typeof SocialsWeek> {
     days: dates.map((date, n) => ({ date, weekday: WEEKDAYS[n]!, day: at(date).getDate(), open: posts.filter((p) => p.date === date && isOpenStatus(p.status)).length })),
     posts,
     deliveries,
-    statuses: STATUSES.map((s) => ({ key: s.key, label: s.label })),
+    statuses: STATUSES.map((s) => ({ key: s.key, label: s.label, symbol: s.symbol })),
   };
 }
 

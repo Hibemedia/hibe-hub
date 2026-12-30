@@ -4239,11 +4239,15 @@
                 },
                 "label": {
                   "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
                 }
               },
               "required": [
                 "key",
-                "label"
+                "label",
+                "symbol"
               ],
               "additionalProperties": false
             }
@@ -7559,7 +7563,7 @@
     "src/lib/api-schemas/notifications.ts": "sha256:3b1d09d323d01e19704e5a8fe8f9b7ceeb823b693ae5625950b788b5b8148ec6",
     "src/lib/api-schemas/team-notifications.ts": "sha256:c464f2894fa9e15d1588ab25e37541f780857e91883dea19d4e6c969abaecf70",
     "src/lib/api-schemas/team-results.ts": "sha256:7b199873d58cfe34a77a00731be1c48a00105b3543cd57642e4f219d40f31246",
-    "src/lib/api-schemas/team-socials.ts": "sha256:928f529cf24a78662129e5fdcb76d7e495f0094b55da55b888d08f9ae3dae158",
+    "src/lib/api-schemas/team-socials.ts": "sha256:99cc8b7ee04a1f93e3e272f0a63818b9e133ee6b937f5dc6af02f623190269f8",
     "src/lib/api-schemas/team-video.ts": "sha256:6a9d22d05217a234050fb1d4aa2f3fe16f81672cf2e12757787a4b8c289f3727",
     "src/lib/api-schemas/team-work.ts": "sha256:6ff433e165c3d7e628ff287a43f49c4589b76e2243c0fa2889e23f0e84b4e839",
     "src/lib/api-schemas/team.ts": "sha256:1268a3df2a1bd789d2f082bdddafa8201058c860b89c18f45e40f802e3ad115b",

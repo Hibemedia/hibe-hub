@@ -5,19 +5,41 @@ import { Pressable, View } from "react-native";
 
 import { ClientLogo } from "@/app/team-clients";
 import { ListRow, LoadState, ScreenList, useLoad } from "@/components/ClientScreen";
+import { Segmented } from "@/components/Segmented";
 import { SocialStatusTag, WeekProgress } from "@/components/SocialStatus";
 import { Text } from "@/components/ui/Text";
 import { getTeamSocials, type GetTeamSocialsOutput } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
+import { useSocialTone } from "@/lib/social-status";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 type Week = GetTeamSocialsOutput;
-type Row = { kind: "post"; item: Week["posts"][number] & { id: string } } | { kind: "delivery"; item: Week["deliveries"][number] & { id: string } };
+type Post = Week["posts"][number];
+// One client with its seven days: a line of the website's week table.
+type ClientWeek = { id: string; client: string; logo: string | null; done: number; planned: number; days: Post[] };
+type Row =
+  | { kind: "client"; item: ClientWeek }
+  | { kind: "post"; item: Week["posts"][number] & { id: string } } | { kind: "delivery"; item: Week["deliveries"][number] & { id: string } };
 
 // Still to do: filled in, but not yet planned. An empty day is not open work.
 const isOpen = (status: string) => status !== "none" && status !== "scheduled";
+
+/** The posts per client, in the checklist's own order, with the progress the website shows behind each line. */
+function clientWeeks(posts: Post[]): ClientWeek[] {
+  const out = new Map<string, ClientWeek>();
+  for (const p of posts) {
+    const row = out.get(p.clientId) ?? { id: p.clientId, client: p.client, logo: p.logo, done: 0, planned: 0, days: [] };
+    row.days.push(p);
+    if (p.status === "scheduled") row.done += 1;
+    if (p.status !== "none") row.planned += 1;
+    out.set(p.clientId, row);
+  }
+  return [...out.values()];
+}
+
+const cellBase = "min-h-[44px] flex-1 items-center justify-center rounded-[8px] border-hairline";
 
 export default function TeamSocialsScreen() {
   const router = useRouter();
@@ -26,6 +48,9 @@ export default function TeamSocialsScreen() {
   const [weekDay, setWeekDay] = useState<string | undefined>(undefined);
   const [picked, setPicked] = useState<string | null>(null);
   const [openOnly, setOpenOnly] = useState(true);
+  // The whole week per client, like the website's table, or one day as a list.
+  const [view, setView] = useState<"week" | "day">("week");
+  const tone = useSocialTone();
   const { load, data, retry, refresh, refreshing } = useLoad(() => getTeamSocials(weekDay ? { day: weekDay } : {}), "De checklist kon niet worden opgehaald.");
   useEffect(() => {
     if (weekDay !== undefined) retry();
@@ -43,6 +68,10 @@ export default function TeamSocialsScreen() {
 
   const posts = (data?.posts ?? []).filter((p) => p.date === selected && (!openOnly || isOpen(p.status)));
   const deliveries = (data?.deliveries ?? []).filter((d) => !openOnly || d.done < d.target);
+  const symbols = new Map((data?.statuses ?? []).map((s) => [s.key, s.symbol]));
+  // Like the website: with "Alleen open" a client drops out once everything that is filled in is planned.
+  const clients = clientWeeks(data?.posts ?? []).filter((c) => !openOnly || !(c.planned > 0 && c.done >= c.planned));
+  const openPost = (p: Post) => router.push({ pathname: "/team-social-post", params: { clientId: p.clientId, date: p.date } });
   const arrow = "h-[44px] w-[44px] items-center justify-center rounded-control active:bg-secondary";
 
   return (
@@ -65,9 +94,13 @@ export default function TeamSocialsScreen() {
                   <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={colors.foreground} />
                 </Pressable>
               </View>
+              <View className="px-margin">
+                <Segmented label="Weergave" value={view} options={[{ value: "week", label: "Week" }, { value: "day", label: "Dag" }]} onChange={setView} />
+              </View>
               <View accessibilityRole="tablist" accessibilityLabel="Dagen van de week" className="flex-row gap-inline px-margin">
                 {data.days.map((d) => {
-                  const on = d.date === selected;
+                  // In the week view the strip is the heading of the columns: only today stands out.
+                  const on = view === "day" ? d.date === selected : d.date === data.today;
                   const today = d.date === data.today;
                   return (
                     <Pressable
@@ -79,6 +112,7 @@ export default function TeamSocialsScreen() {
                       onPress={() => {
                         tick();
                         setPicked(d.date);
+                        setView("day");
                       }}
                       className={cn("min-h-[64px] flex-1 items-center justify-center gap-[2px] rounded-[12px] border-hairline active:opacity-70", on ? "border-accent bg-accent" : "border-border bg-card")}
                     >
@@ -115,7 +149,9 @@ export default function TeamSocialsScreen() {
       sections={
         data
           ? [
-              { key: "posts", title: "Inplannen", data: posts.map((item): Row => ({ kind: "post", item: { ...item, id: `${item.clientId}:${item.date}` } })), empty: openOnly ? "Niets meer open op deze dag." : "Er staan geen klanten in de checklist." },
+              view === "week"
+                ? { key: "clients", title: "Inplannen", data: clients.map((item): Row => ({ kind: "client", item })), empty: openOnly ? "Niets meer open deze week." : "Er staan geen klanten in de checklist." }
+                : { key: "posts", title: "Inplannen", data: posts.map((item): Row => ({ kind: "post", item: { ...item, id: `${item.clientId}:${item.date}` } })), empty: openOnly ? "Niets meer open op deze dag." : "Er staan geen klanten in de checklist." },
               ...(deliveries.length
                 ? [{ key: "deliveries", title: "Afleveren deze week", data: deliveries.map((item): Row => ({ kind: "delivery", item: { ...item, id: item.clientId } })) }]
                 : []),
@@ -123,8 +159,83 @@ export default function TeamSocialsScreen() {
           : []
       }
       renderItem={(row) => {
+        if (row.kind === "client") {
+          const c = row.item;
+          return (
+            <View className="gap-stack py-stack">
+              <View className="flex-row items-center gap-stack px-margin">
+                <ClientLogo logo={c.logo} name={c.client} size={28} />
+                <Text className="flex-1 font-strong" numberOfLines={1}>
+                  {c.client}
+                </Text>
+                <Text variant="caption" style={{ fontVariant: ["tabular-nums"] }} accessibilityLabel={`${c.done} van ${c.planned} ingepland`}>
+                  {c.planned ? `${c.done}/${c.planned}` : "–"}
+                </Text>
+              </View>
+              <View className="flex-row gap-inline px-margin">
+                {c.days.map((p) => {
+                  const t = tone(p.status);
+                  const day = data?.days.find((d) => d.date === p.date);
+                  return (
+                    <Pressable
+                      key={p.date}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${c.client} ${day ? `${day.weekday} ${day.day}` : p.date}: ${p.statusLabel}${p.title ? `, ${p.title}` : ""}`}
+                      onPress={() => {
+                        tick();
+                        openPost(p);
+                      }}
+                      className={cn(cellBase, "active:opacity-70", p.date === data?.today ? "border-foreground" : "border-transparent")}
+                      style={{ backgroundColor: t.background }}
+                    >
+                      <Text className="font-strong text-[15px] leading-[20px]" style={{ color: t.text }}>
+                        {symbols.get(p.status) ?? ""}
+                      </Text>
+                      {/* A linked video or a filled-in title shows as a small dot, as in the website's table. */}
+                      {p.linked || p.title ? <View className="absolute bottom-[4px] h-[4px] w-[4px] rounded-full" style={{ backgroundColor: t.text }} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          );
+        }
         if (row.kind === "delivery") {
           const d = row.item;
+          if (view === "week") {
+            const slots = Math.max(d.target, d.items.length);
+            return (
+              <View className="gap-stack py-stack" accessible accessibilityLabel={`${d.client}, ${d.done} van ${d.target} afgeleverd`}>
+                <View className="flex-row items-center gap-stack px-margin">
+                  <ClientLogo logo={d.logo} name={d.client} size={28} />
+                  <Text className="flex-1 font-strong" numberOfLines={1}>
+                    {d.client}
+                  </Text>
+                  <Text variant="caption" style={{ fontVariant: ["tabular-nums"] }}>
+                    {d.done}/{d.target}
+                  </Text>
+                </View>
+                <View className="flex-row gap-inline px-margin">
+                  {Array.from({ length: slots }, (_, n) => {
+                    const it = d.items[n];
+                    const t = tone(it?.status ?? "none");
+                    return (
+                      <View key={it?.id ?? `empty-${n}`} className={cn(cellBase, "border-transparent px-stack")} style={{ backgroundColor: t.background }}>
+                        <Text className="font-strong text-[15px] leading-[20px]" style={{ color: t.text }}>
+                          {it ? (symbols.get(it.status) ?? "") : ""}
+                        </Text>
+                        {it ? (
+                          <Text className="text-[11px] leading-[14px]" style={{ color: t.text }} numberOfLines={1}>
+                            {it.title}
+                          </Text>
+                        ) : null}
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            );
+          }
           return (
             <ListRow
               title={d.client}
@@ -143,7 +254,7 @@ export default function TeamSocialsScreen() {
             label={`${p.client}${p.title ? `, ${p.title}` : ""}, ${p.statusLabel}`}
             leading={<ClientLogo logo={p.logo} name={p.client} size={36} />}
             trailing={<SocialStatusTag status={p.status} label={p.statusLabel} />}
-            onPress={() => router.push({ pathname: "/team-social-post", params: { clientId: p.clientId, date: p.date } })}
+            onPress={() => openPost(p)}
           />
         );
       }}
