@@ -57,7 +57,10 @@ export default function TeamSocialsScreen() {
   const [openOnly, setOpenOnly] = useState(true);
   // The whole week per client, like the website's table, or one day as a list.
   const [view, setView] = useState<"week" | "day">("week");
-  const tone = useSocialTone();
+  const statusTone = useSocialTone();
+  // As in the website's table: an empty cell is white, an empty weekend cell grey; a status keeps its own colour.
+  const tone = (status: string, weekend = false) =>
+    status === "none" ? { background: weekend ? colors.muted : colors.card, text: colors.mutedForeground } : statusTone(status);
   const { load, data, retry, refresh, refreshing } = useLoad(() => getTeamSocials(weekDay ? { day: weekDay } : {}), "De checklist kon niet worden opgehaald.");
   useEffect(() => {
     if (weekDay !== undefined) retry();
@@ -185,8 +188,8 @@ export default function TeamSocialsScreen() {
                 </Text>
               </View>
               <View className="flex-row gap-inline px-margin">
-                {c.days.map((p) => {
-                  const t = tone(p.status);
+                {c.days.map((p, n) => {
+                  const t = tone(p.status, n >= 5);
                   const day = data?.days.find((d) => d.date === p.date);
                   return (
                     <Pressable
@@ -197,9 +200,11 @@ export default function TeamSocialsScreen() {
                         tick();
                         openPost(p);
                       }}
-                      className={cn(cellBase, "active:opacity-70", p.date === data?.today ? "border-foreground" : "border-transparent")}
+                      className={cn(cellBase, "active:opacity-70", p.date === data?.today ? "border-foreground" : "border-border")}
                       style={{ backgroundColor: t.background }}
                     >
+                      {/* Today's ring is drawn inside the cell, so the column keeps the width of the others. */}
+                      {p.date === data?.today ? <View pointerEvents="none" className="absolute bottom-0 left-0 right-0 top-0 rounded-[7px] border-[2px] border-foreground" /> : null}
                       <Text className="font-strong text-[15px] leading-[20px]" style={{ color: t.text }}>
                         {symbols.get(p.status) ?? ""}
                       </Text>
@@ -232,7 +237,7 @@ export default function TeamSocialsScreen() {
                     const it = d.items[n];
                     const t = tone(it?.status ?? "none");
                     return (
-                      <View key={it?.id ?? `empty-${n}`} className={cn(cellBase, "border-transparent px-stack")} style={{ backgroundColor: t.background }}>
+                      <View key={it?.id ?? `empty-${n}`} className={cn(cellBase, "border-border px-stack")} style={{ backgroundColor: t.background }}>
                         <Text className="font-strong text-[15px] leading-[20px]" style={{ color: t.text }}>
                           {it ? (symbols.get(it.status) ?? "") : ""}
                         </Text>
