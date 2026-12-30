@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { safeFileName } from "@/lib/api-schemas/client-chat";
 
 // What the HIBE team sees in the phone app: the same tasks, agenda and client conversations as on the website.
 
@@ -118,3 +119,25 @@ export const TeamRoom = z.object({
   avatar: z.string().nullable(),
   unread: z.number(),
 });
+
+// --- Team chat files ---
+// The website keeps team chat photos and files in this bucket as <room>/<upload id>-<file name>; the phone uses the same place.
+export const ROOM_BUCKET = "chat-images";
+const ROOM_IMAGE_TYPES: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", heic: "image/heic" };
+
+export const roomFilePath = (roomId: string, uploadId: string, name: string) => `${roomId}/${uploadId}-${safeFileName(name)}`;
+
+/** True when `path` is one file directly in this room's own folder. */
+export function ownRoomPath(path: string, roomId: string): boolean {
+  const parts = path.split("/");
+  return path.length <= 400 && parts.length === 2 && parts[0] === roomId && !!parts[1] && parts[1] !== "." && parts[1] !== ".." && !/[\\?#%]/.test(parts[1]);
+}
+
+export const roomFileUrl = (path: string) => `/api/public/team-room-file?p=${encodeURIComponent(path)}`;
+
+/** A team chat file in the shape the phone draws: a photo shows in the conversation, anything else as a file row. */
+export function roomAttachment(path: string) {
+  const name = path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/i, "");
+  const type = ROOM_IMAGE_TYPES[name.split(".").pop()?.toLowerCase() ?? ""];
+  return { name, type: type ?? "application/octet-stream", size: null, url: roomFileUrl(path), image: !!type };
+}

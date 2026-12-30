@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 
 import { type ChatSource, ClientChat } from "@/components/ClientChat";
 import { getTeamRoom, sendTeamRoomMessage } from "@/lib/api.gen";
+import { uploadRoomFile } from "@/lib/chat-files";
 
 /** One conversation with colleagues. */
 export default function TeamRoomScreen() {
@@ -18,8 +19,9 @@ export default function TeamRoomScreen() {
         // The route marks the caller's own messages; here the other side is whoever is not you.
         return { messages: room.messages.map((m) => ({ ...m, fromHibe: !m.mine })) };
       },
-      send: async (message) => ({ ...(await sendTeamRoomMessage({ roomId: id, text: message.text ?? "" })), fromHibe: false }),
-      files: false,
+      send: async (message) => ({ ...(await sendTeamRoomMessage({ roomId: id, ...message })), fromHibe: false }),
+      files: true,
+      upload: (file) => uploadRoomFile(file, id),
       tab: false,
       placeholder: "Bericht aan je collega's",
       empty: { title: "Nog geen berichten", text: "Schrijf het eerste bericht in dit gesprek." },

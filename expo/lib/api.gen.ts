@@ -860,7 +860,11 @@ export function sendTeamChatMessage(input: SendTeamChatMessageInput): Promise<Se
 
 export interface SendTeamRoomMessageInput {
   roomId: string;
-  text: string;
+  text?: string;
+  attachment?: {
+    path: string;
+    name: string;
+  };
 }
 export interface SendTeamRoomMessageOutput {
   id: string;

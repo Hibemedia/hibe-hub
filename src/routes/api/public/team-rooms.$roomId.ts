@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { avatarUrl, ClientChatMessage } from "@/lib/api-schemas/client-chat";
-import { extractMentions, fileNameOf, roomTitle } from "@/lib/chat";
+import { ownRoomPath, roomAttachment } from "@/lib/api-schemas/team";
+import { extractMentions, roomTitle } from "@/lib/chat";
 import { requireTeam } from "@/lib/team.server";
 
 const COLUMNS = "id, user_id, body, image_path, created_at";
@@ -46,9 +47,8 @@ export const Route = createFileRoute("/api/public/team-rooms/$roomId")({
               senderName: first(profile.get(m.user_id)?.name),
               senderAvatar: m.user_id === userId ? null : avatarUrl(profile.get(m.user_id)?.avatar_url),
               mine: m.user_id === userId,
-              // Files in the team chat open on the website; the phone names them.
-              text: [m.body, m.image_path ? `Bijlage: ${fileNameOf(m.image_path)}` : ""].filter(Boolean).join("\n"),
-              attachment: null,
+              text: m.body,
+              attachment: m.image_path ? roomAttachment(m.image_path) : null,
               createdAt: new Date(m.created_at).toISOString(),
             })),
           };
@@ -56,10 +56,19 @@ export const Route = createFileRoute("/api/public/team-rooms/$roomId")({
       }),
       apiPost({
         name: "sendTeamRoomMessage",
-        input: z.object({ roomId: z.uuid(), text: z.string().trim().min(1).max(4000) }),
+        input: z.object({
+          roomId: z.uuid(),
+          text: z.string().trim().max(4000).optional(),
+          // A photo or file that went up through /api/public/team-room-file first.
+          attachment: z.object({ path: z.string().max(400), name: z.string().max(200) }).optional(),
+        }),
         output: ClientChatMessage,
         handler: async ({ input, supabase, userId }) => {
           await requireTeam(supabase, userId);
+          const text = input.text ?? "";
+          const file = input.attachment?.path ?? null;
+          if (!text && !file) throw apiError(400, "Schrijf een bericht of voeg een bestand toe");
+          if (file && !ownRoomPath(file, input.roomId)) throw apiError(400, "Ongeldige bijlage");
           const [room, people] = await Promise.all([
             supabase.from("chat_rooms").select("id, chat_members(user_id)").eq("id", input.roomId).maybeSingle(),
             supabase.rpc("visible_profiles"),
@@ -70,12 +79,12 @@ export const Route = createFileRoute("/api/public/team-rooms/$roomId")({
           const team = (people.data ?? []).filter((p) => members.has(p.id) && p.id !== userId).map((p) => ({ id: p.id, name: p.name ?? "", avatar_url: null }));
           const { data, error } = await supabase
             .from("chat_messages")
-            .insert({ room_id: input.roomId, user_id: userId, body: input.text, mentions: extractMentions(input.text, team) })
+            .insert({ room_id: input.roomId, user_id: userId, body: text, image_path: file, mentions: extractMentions(text, team) })
             .select(COLUMNS)
             .single();
           if (error) throw error;
           await supabase.from("chat_members").update({ last_read_at: new Date().toISOString() }).eq("room_id", input.roomId).eq("user_id", userId);
-          return { id: data.id, fromHibe: true, senderName: "", senderAvatar: null, mine: true, text: data.body, attachment: null, createdAt: new Date(data.created_at).toISOString() };
+          return { id: data.id, fromHibe: true, senderName: "", senderAvatar: null, mine: true, text: data.body, attachment: data.image_path ? roomAttachment(data.image_path) : null, createdAt: new Date(data.created_at).toISOString() };
         },
       }),
     ),

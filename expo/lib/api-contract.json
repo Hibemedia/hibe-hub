@@ -3668,13 +3668,28 @@
           },
           "text": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 4000
+          },
+          "attachment": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "path",
+              "name"
+            ]
           }
         },
         "required": [
-          "roomId",
-          "text"
+          "roomId"
         ]
       },
       "output": {
@@ -4006,7 +4021,7 @@
     "src/lib/api-schemas/client-results.ts": "sha256:4983a5b059c0d9cad3a0fae506698f492264dd2f828f4e85666a4d73d95f9453",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",
     "src/lib/api-schemas/team-video.ts": "sha256:6a9d22d05217a234050fb1d4aa2f3fe16f81672cf2e12757787a4b8c289f3727",
-    "src/lib/api-schemas/team.ts": "sha256:bd5876f9ffad07ef8b8c4dde283d5628aaa705918d8090c7c81377bf80776972",
+    "src/lib/api-schemas/team.ts": "sha256:e53d811d7cf16fe15b07453468434e7c931c20f8b36126d1158f89e25f512101",
     "src/lib/chat.ts": "sha256:5b7306af48bd983776989e42ebbdc83b91f0aea636b33e883431f22df881e795",
     "src/lib/client-app.server.ts": "sha256:53c4a1c0b09f70530f74c4d7025dc22b86c8a0ecc7aa11634eb8d69c6d4355bc",
     "src/lib/client-chat.server.ts": "sha256:d5cbf5a96857a39b251c27f1e4ad2a79d415513c677ebbe0cebcecf3ae184ef6",
@@ -4060,7 +4075,8 @@
     "src/routes/api/public/team-chat.$clientId.ts": "sha256:5ea40c2e3c85e5d98370032a70bfa3463c4280b76336af79991d07f25fa86cbb",
     "src/routes/api/public/team-chat.ts": "sha256:d5209586233f90bea3f3510acaca392537bfc7af10642e0727da8952c28d173c",
     "src/routes/api/public/team-day.ts": "sha256:691016719e4e99b915a6e2aaba27be863c396be2128a7f84eb3aab8cd2044879",
-    "src/routes/api/public/team-rooms.$roomId.ts": "sha256:0ff740590272874be809b229b27f95d5006e18a983519623d172f1712ee32b65",
+    "src/routes/api/public/team-room-file.ts": "sha256:bf862678ed9688df862ced0cb7642530cbf1d3597bb5723b4eb689b0cbc15df3",
+    "src/routes/api/public/team-rooms.$roomId.ts": "sha256:89e03201d3c4a146f3a6a43d89b8bb6acb77ae3388feb6942cf6150671c317fa",
     "src/routes/api/public/team-rooms.ts": "sha256:0105a7d40f6bf1371fe51b35c5d8a9c4d6fb0004ca67ea276ef55d5de8583567",
     "src/routes/api/public/team-tasks.$id.ts": "sha256:13254546172d1189d3e16c03ec73579cc867285a1cecfa8f828d4966312ef65b",
     "src/routes/api/public/team-tasks.ts": "sha256:8123a010fc444c2f49af9393fe9739d48d1cf2e5c797c22defd433f84ca64201",

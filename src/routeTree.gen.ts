@@ -64,6 +64,7 @@ import { Route as ApiPublicPushDevicesRouteImport } from './routes/api/public/pu
 import { Route as ApiPublicTeamAgendaRouteImport } from './routes/api/public/team-agenda'
 import { Route as ApiPublicTeamChatRouteImport } from './routes/api/public/team-chat'
 import { Route as ApiPublicTeamDayRouteImport } from './routes/api/public/team-day'
+import { Route as ApiPublicTeamRoomFileRouteImport } from './routes/api/public/team-room-file'
 import { Route as ApiPublicTeamRoomsRouteImport } from './routes/api/public/team-rooms'
 import { Route as ApiPublicTeamTasksRouteImport } from './routes/api/public/team-tasks'
 import { Route as ApiPublicTeamVideosRouteImport } from './routes/api/public/team-videos'
@@ -389,6 +390,11 @@ const ApiPublicTeamChatRoute = ApiPublicTeamChatRouteImport.update({
 const ApiPublicTeamDayRoute = ApiPublicTeamDayRouteImport.update({
   id: '/api/public/team-day',
   path: '/api/public/team-day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTeamRoomFileRoute = ApiPublicTeamRoomFileRouteImport.update({
+  id: '/api/public/team-room-file',
+  path: '/api/public/team-room-file',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTeamRoomsRoute = ApiPublicTeamRoomsRouteImport.update({
@@ -719,6 +725,7 @@ export interface FileRoutesByFullPath {
   '/api/public/team-agenda': typeof ApiPublicTeamAgendaRoute
   '/api/public/team-chat': typeof ApiPublicTeamChatRouteWithChildren
   '/api/public/team-day': typeof ApiPublicTeamDayRoute
+  '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
   '/api/public/team-videos': typeof ApiPublicTeamVideosRouteWithChildren
@@ -825,6 +832,7 @@ export interface FileRoutesByTo {
   '/api/public/team-agenda': typeof ApiPublicTeamAgendaRoute
   '/api/public/team-chat': typeof ApiPublicTeamChatRouteWithChildren
   '/api/public/team-day': typeof ApiPublicTeamDayRoute
+  '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
   '/api/public/team-videos': typeof ApiPublicTeamVideosRouteWithChildren
@@ -932,6 +940,7 @@ export interface FileRoutesById {
   '/api/public/team-agenda': typeof ApiPublicTeamAgendaRoute
   '/api/public/team-chat': typeof ApiPublicTeamChatRouteWithChildren
   '/api/public/team-day': typeof ApiPublicTeamDayRoute
+  '/api/public/team-room-file': typeof ApiPublicTeamRoomFileRoute
   '/api/public/team-rooms': typeof ApiPublicTeamRoomsRouteWithChildren
   '/api/public/team-tasks': typeof ApiPublicTeamTasksRouteWithChildren
   '/api/public/team-videos': typeof ApiPublicTeamVideosRouteWithChildren
@@ -1041,6 +1050,7 @@ export interface FileRouteTypes {
     | '/api/public/team-agenda'
     | '/api/public/team-chat'
     | '/api/public/team-day'
+    | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-tasks'
     | '/api/public/team-videos'
@@ -1147,6 +1157,7 @@ export interface FileRouteTypes {
     | '/api/public/team-agenda'
     | '/api/public/team-chat'
     | '/api/public/team-day'
+    | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-tasks'
     | '/api/public/team-videos'
@@ -1253,6 +1264,7 @@ export interface FileRouteTypes {
     | '/api/public/team-agenda'
     | '/api/public/team-chat'
     | '/api/public/team-day'
+    | '/api/public/team-room-file'
     | '/api/public/team-rooms'
     | '/api/public/team-tasks'
     | '/api/public/team-videos'
@@ -1335,6 +1347,7 @@ export interface RootRouteChildren {
   ApiPublicTeamAgendaRoute: typeof ApiPublicTeamAgendaRoute
   ApiPublicTeamChatRoute: typeof ApiPublicTeamChatRouteWithChildren
   ApiPublicTeamDayRoute: typeof ApiPublicTeamDayRoute
+  ApiPublicTeamRoomFileRoute: typeof ApiPublicTeamRoomFileRoute
   ApiPublicTeamRoomsRoute: typeof ApiPublicTeamRoomsRouteWithChildren
   ApiPublicTeamTasksRoute: typeof ApiPublicTeamTasksRouteWithChildren
   ApiPublicTeamVideosRoute: typeof ApiPublicTeamVideosRouteWithChildren
@@ -1730,6 +1743,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/team-day'
       fullPath: '/api/public/team-day'
       preLoaderRoute: typeof ApiPublicTeamDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/team-room-file': {
+      id: '/api/public/team-room-file'
+      path: '/api/public/team-room-file'
+      fullPath: '/api/public/team-room-file'
+      preLoaderRoute: typeof ApiPublicTeamRoomFileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/team-rooms': {
@@ -2406,6 +2426,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTeamAgendaRoute: ApiPublicTeamAgendaRoute,
   ApiPublicTeamChatRoute: ApiPublicTeamChatRouteWithChildren,
   ApiPublicTeamDayRoute: ApiPublicTeamDayRoute,
+  ApiPublicTeamRoomFileRoute: ApiPublicTeamRoomFileRoute,
   ApiPublicTeamRoomsRoute: ApiPublicTeamRoomsRouteWithChildren,
   ApiPublicTeamTasksRoute: ApiPublicTeamTasksRouteWithChildren,
   ApiPublicTeamVideosRoute: ApiPublicTeamVideosRouteWithChildren,

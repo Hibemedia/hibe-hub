@@ -45,3 +45,19 @@ describe("team agenda", () => {
     expect(week[3]!.items).toEqual([]);
   });
 });
+
+describe("team chat files", () => {
+  const room = "11111111-2222-3333-4444-555555555555";
+  it("keeps a file inside its own room, in the website's naming", async () => {
+    const { ownRoomPath, roomAttachment, roomFilePath } = await import("./team");
+    const path = roomFilePath(room, "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "Foto van de set.JPG");
+    expect(path).toBe(`${room}/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee-Foto-van-de-set.JPG`);
+    expect(ownRoomPath(path, room)).toBe(true);
+    expect(ownRoomPath(path, "99999999-2222-3333-4444-555555555555")).toBe(false);
+    expect(ownRoomPath(`${room}/../x.png`, room)).toBe(false);
+    expect(ownRoomPath(`${room}/a/b.png`, room)).toBe(false);
+    expect(ownRoomPath(`${room}/`, room)).toBe(false);
+    expect(roomAttachment(path)).toMatchObject({ name: "Foto-van-de-set.JPG", image: true, type: "image/jpeg" });
+    expect(roomAttachment(`${room}/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee-plan.pdf`)).toMatchObject({ name: "plan.pdf", image: false });
+  });
+});

@@ -35,6 +35,8 @@ export type ChatSource = {
   files: boolean;
   /** HIBE answering: the client whose chat folder a file goes to. */
   clientId?: string;
+  /** Where a file goes when it is not a client conversation. */
+  upload?: (file: PickedFile) => Promise<{ path: string; name: string }>;
   /** A pushed screen has the system header above it; a tab draws its own title. */
   tab: boolean;
   placeholder: string;
@@ -50,6 +52,13 @@ const clientSource: ChatSource = {
   placeholder: "Bericht aan HIBE",
   empty: { title: "Stel je vraag aan HIBE", text: "Je bericht komt bij het hele team terecht. Het antwoord lees je hier." },
 };
+
+// What the plus button offers, in the order people reach for them.
+const ADD_OPTIONS = [
+  { label: "Camera", hint: "Maak nu een foto", symbol: "camera", pick: takePhoto },
+  { label: "Foto", hint: "Kies een foto van je telefoon", symbol: "photo", pick: pickPhoto },
+  { label: "Bestand", hint: "Pdf, document of ander bestand", symbol: "doc", pick: pickDocument },
+] as const;
 
 type Load = { state: "loading" } | { state: "ready" } | { state: "failed"; message: string };
 
@@ -99,7 +108,7 @@ function Attachment({
       contentFit="cover"
       transition={150}
       accessibilityIgnoresInvertColors
-      style={{ width: 220, height: 165, borderRadius: 8, backgroundColor: colors.muted }}
+      style={{ width: 240, height: 180, borderRadius: 10, backgroundColor: colors.muted }}
     />
   ) : (
     <View className="min-h-[44px] flex-row items-center gap-stack">
@@ -164,16 +173,18 @@ function Bubble({ row, onRetry, side }: { row: Row; onRetry: (draft: Draft) => v
           .filter(Boolean)
           .join(" ");
   const failed = row.kind === "draft" && row.draft.failed;
+  // A photo fills its bubble, with a thin edge around it.
+  const picture = !!(sentFile ?? draftFile)?.image;
   const bubble = (
     <View className={cn("max-w-[82%] gap-inline", fromHibe ? "self-start" : "self-end")}>
       {row.kind === "sent" && fromHibe ? <Sender name={row.message.senderName} avatar={row.message.senderAvatar ?? null} hibe={side === "client"} /> : null}
-      <View className={cn("gap-stack rounded-card px-inset py-item", fromHibe ? "bg-card" : "bg-primary")}>
+      <View className={cn("rounded-card", picture ? "gap-[4px] p-[4px]" : "gap-stack px-inset py-item", fromHibe ? "bg-card" : "bg-primary")}>
         {sentFile ? (
           <Attachment name={sentFile.name} size={sentFile.size} image={sentFile.image} remote={sentFile.url} light={!fromHibe} />
         ) : draftFile ? (
           <Attachment name={draftFile.name} size={draftFile.size} image={draftFile.image} local={draftFile.uri} light />
         ) : null}
-        {text ? <Text className={fromHibe ? "" : "text-primary-foreground"}>{text}</Text> : null}
+        {text ? <Text className={cn(picture && "px-stack pb-stack pt-inline", !fromHibe && "text-primary-foreground")}>{text}</Text> : null}
       </View>
       <Text variant="caption" className={cn(fromHibe ? "" : "text-right", failed && "text-destructive")}>
         {note}
@@ -265,7 +276,7 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
     setDrafts((list) => list.map((d) => (d.key === draft.key ? { ...d, failed: false } : d)));
     try {
       // A file that already went up is not sent again on a retry.
-      const uploaded = draft.uploaded ?? (draft.file ? await uploadChatFile(draft.file, source.clientId) : undefined);
+      const uploaded = draft.uploaded ?? (draft.file ? await (source.upload ? source.upload(draft.file) : uploadChatFile(draft.file, source.clientId)) : undefined);
       if (uploaded && !draft.uploaded) setDrafts((list) => list.map((d) => (d.key === draft.key ? { ...d, uploaded } : d)));
       const sent = await source.send({ ...(draft.text ? { text: draft.text } : {}), ...(uploaded ? { attachment: uploaded } : {}) });
       setMessages((list) => (list.some((m) => m.id === sent.id) ? list : [...list, { ...sent, mine: true }]));
@@ -308,40 +319,31 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
   const composer = (
     <View className="gap-stack px-margin pb-stack pt-stack">
       {choosing ? (
-        <View className="flex-row gap-stack">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Foto maken"
-            onPress={() => void choose(takePhoto)}
-            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-muted px-inset active:opacity-70"
-          >
-            <SymbolView {...symbolProps("camera")} size={18} tintColor={colors.foreground} />
-            <Text className="font-strong">Camera</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Foto kiezen"
-            onPress={() => void choose(pickPhoto)}
-            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-muted px-inset active:opacity-70"
-          >
-            <SymbolView {...symbolProps("photo")} size={18} tintColor={colors.foreground} />
-            <Text className="font-strong">Foto</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Bestand kiezen"
-            onPress={() => void choose(pickDocument)}
-            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-muted px-inset active:opacity-70"
-          >
-            <SymbolView {...symbolProps("doc")} size={18} tintColor={colors.foreground} />
-            <Text className="font-strong">Bestand</Text>
-          </Pressable>
+        <View accessibilityRole="menu" className="overflow-hidden rounded-card border-hairline border-border bg-card">
+          {ADD_OPTIONS.map((option, i) => (
+            <Pressable
+              key={option.label}
+              accessibilityRole="menuitem"
+              accessibilityLabel={`${option.label}. ${option.hint}`}
+              onPress={() => void choose(option.pick)}
+              className={cn("min-h-[56px] flex-row items-center gap-item px-inset py-stack active:bg-muted", i > 0 && "border-t-hairline border-border")}
+            >
+              <View className="h-[36px] w-[36px] items-center justify-center rounded-control bg-muted">
+                <SymbolView {...symbolProps(option.symbol)} size={18} tintColor={colors.foreground} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-strong">{option.label}</Text>
+                <Text variant="caption">{option.hint}</Text>
+              </View>
+              <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} />
+            </Pressable>
+          ))}
         </View>
       ) : null}
       {file ? (
-        <View className="min-h-[44px] flex-row items-center gap-stack rounded-control bg-muted pl-inset">
+        <View className="min-h-[52px] flex-row items-center gap-item rounded-card border-hairline border-border bg-card pl-stack">
           {file.image ? (
-            <Image source={{ uri: file.uri }} contentFit="cover" style={{ width: 32, height: 32, borderRadius: 6 }} />
+            <Image source={{ uri: file.uri }} contentFit="cover" style={{ width: 36, height: 36, borderRadius: 8 }} />
           ) : (
             <SymbolView {...symbolProps("doc")} size={20} tintColor={colors.foreground} />
           )}

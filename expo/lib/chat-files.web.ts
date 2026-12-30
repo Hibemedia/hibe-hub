@@ -49,6 +49,19 @@ export async function uploadChatFile(file: PickedFile, clientId?: string): Promi
   return (await res.json()) as { path: string; name: string };
 }
 
+/** Sends the file to one team conversation's folder; the answer goes along with the message. */
+export async function uploadRoomFile(file: PickedFile, roomId: string): Promise<{ path: string; name: string }> {
+  const bytes = await (await fetch(file.uri)).arrayBuffer();
+  if (bytes.byteLength > CHAT_FILE_MAX) throw new Error("too large");
+  const res = await apiFetch(`/api/public/team-room-file?room=${encodeURIComponent(roomId)}&name=${encodeURIComponent(file.name)}`, {
+    method: "POST",
+    headers: { "Content-Type": file.type },
+    body: bytes,
+  });
+  if (!res.ok) throw new Error(`upload ${res.status}`);
+  return (await res.json()) as { path: string; name: string };
+}
+
 export type OpenResult = "opened" | "unavailable";
 
 /** Quick view: the browser saves the file. */

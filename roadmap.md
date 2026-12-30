@@ -39,5 +39,6 @@
 - [x] Inloggen als HIBE met eigen tabbladen; Mijn dag met taken afvinken en toevoegen; Klantchat lezen en beantwoorden. Lezen met echte gegevens getest; afvinken en versturen alleen met voorbeeldgegevens.
 - [x] Video's controleren in de app: per stap bekijken, interne opmerking plaatsen, goedkeuren naar de volgende stap. Lijst en detail echt gelezen; plaatsen en goedkeuren alleen met voorbeeldgegevens.
 - [x] HIBE-agenda per week (alleen lezen) en teamchat (lezen en schrijven) in de app.
-- [ ] HIBE-app: meldingen op de telefoon voor het team (klantbericht, teamchat, taak), bijlagen in de chats, agenda bewerken, uploaden en inplannen; wacht op wens van de gebruiker.
+- [x] Foto maken, foto of bestand sturen in Klantchat en teamchat (app). Alleen met voorbeeldgegevens getest; geen echte upload gedaan.
+- [ ] HIBE-app: meldingen op de telefoon voor het team (klantbericht, teamchat, taak), agenda bewerken, uploaden en inplannen; wacht op wens van de gebruiker.
 - [ ] Overige HIBE-onderdelen van de website (klanten, edits, productieboard, socials, aanvragen, team): wacht op wens van de gebruiker.
