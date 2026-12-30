@@ -3,6 +3,7 @@ import { File, Paths } from "expo-file-system";
 
 import { getAccessToken } from "@/lib/api-auth";
 import { apiBaseUrl, apiFetch } from "@/lib/lovable-api";
+import { cameraBuildSupported } from "@/lib/camera-build";
 
 /** A photo or file chosen on this phone, before it is sent. */
 export type PickedFile = { uri: string; name: string; type: string; size: number | null; image: boolean };
@@ -14,6 +15,7 @@ export const CHAT_FILE_MAX = 25 * 1024 * 1024;
 const photos = requireOptionalNativeModule("ExponentImagePicker") ? (require("expo-image-picker") as typeof import("expo-image-picker")) : null;
 const documents = requireOptionalNativeModule("ExpoDocumentPicker") ? (require("expo-document-picker") as typeof import("expo-document-picker")) : null;
 const sharing = requireOptionalNativeModule("ExpoSharing") ? (require("expo-sharing") as typeof import("expo-sharing")) : null;
+const application = requireOptionalNativeModule("ExpoApplication") ? (require("expo-application") as typeof import("expo-application")) : null;
 
 export async function pickPhoto(): Promise<Picked> {
   if (!photos) return "unavailable";
@@ -27,7 +29,9 @@ export async function pickPhoto(): Promise<Picked> {
 
 /** Opens the phone's camera for one photo. Asks for camera access the first time. */
 export async function takePhoto(): Promise<Picked> {
-  if (!photos) return "unavailable";
+  // Read the installed binary, not expoConfig (which can change with a JS update).
+  // Older binaries have the picker but lack camera permission declarations.
+  if (!photos || !cameraBuildSupported(application?.nativeApplicationVersion)) return "unavailable";
   const access = await photos.requestCameraPermissionsAsync();
   if (!access.granted) return "denied";
   const result = await photos.launchCameraAsync({ mediaTypes: ["images"], quality: 0.8 });
