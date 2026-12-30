@@ -4029,7 +4029,7 @@
     "src/lib/wrapped.ts": "sha256:cb8863e2d69b059c11ff0eaead70b0dd5dc0ef517ab846922b3c027338fe7f89",
     "src/routes/api/public/client-account.deletion.ts": "sha256:be3947dbcb0f35e32dd41948489d8bea83aa7d99e2405461972503d2198c20e0",
     "src/routes/api/public/client-account.ts": "sha256:4792d01dd0e4dae7a1dfbc27f347240557ee2863f738c01157073ee0451160c1",
-    "src/routes/api/public/client-chat-file.ts": "sha256:de0c5b5035cd36abb8f79f3302d2b7a91a679d4aa477eb6076a585e78ed664c6",
+    "src/routes/api/public/client-chat-file.ts": "sha256:2735dc1e299e959c5667c6c9d13ff894c67855ca13a77d00e652144caea13736",
     "src/routes/api/public/client-chat.ts": "sha256:38f405ddbcbdbd8c74e0878acc25afbd42d5f107d5311b1602969c8049415b16",
     "src/routes/api/public/client-library.$id.link.ts": "sha256:2d6a2e3d1e56659eef8599509dc7de0ff55812472302ce165446870880a327a7",
     "src/routes/api/public/client-library.ts": "sha256:2c27158842f3d21d9f26381920403335eaba2cbac63f1c56b6541e2eaf312f27",
