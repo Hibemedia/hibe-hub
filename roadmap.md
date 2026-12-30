@@ -28,5 +28,6 @@
 - [ ] Mobiele app: video opslaan in Foto's en samen goedkeuren nalopen op een echte iPhone en Android (vraagt een nieuwe opbouw van de app). Wacht op een toestel.
 
 ## Instellingen in de app
-- [ ] Meldingen per soort, thema, account verwijderen (aanvraag), hulp en contact, over de app, Face ID, alleen via wifi downloaden.
+- [x] Meldingen per soort, thema, account verwijderen (aanvraag), hulp en contact (chat, mail, bellen), over de app, app-vergrendeling, alleen via wifi downloaden. Scherm nagelopen met voorbeeldgegevens; nieuwe meldingen (moment, post), vergrendeling en wifi-controle niet op een toestel getest.
+- [ ] Verwijderaanvragen: HIBE krijgt een melding in het belletje en verwijdert het account met de hand bij Team; Google Play vraagt daarnaast een openbare webpagina voor verwijderen.
 - [ ] Taal Nederlands/Engels met taalkeuze in Instellingen: gebruiker wil ook Engels; alle app-teksten en de teksten die de server aanlevert.

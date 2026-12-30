@@ -215,4 +215,4 @@ export const ClientSettings = z.object({
 export const ClientSettingsUpdate = z.object({ push: PushChoices.partial() });
 
 /** How a client reaches HIBE from the app; null hides that button. */
-export const HIBE_CONTACT = { email: "info@hibemedia.com", phone: "+31642940725" as string | null };
+export const HIBE_CONTACT = { email: "info@hibemedia.com", phone: "+31 6 42940725" as string | null };

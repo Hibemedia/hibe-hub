@@ -2374,7 +2374,7 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/client-app.ts": "sha256:0a6769c7a5a08d782e2440af26c36ac03ce274ad37260a6a6663f75f60922642",
+    "src/lib/api-schemas/client-app.ts": "sha256:9943ecd40731103e5b2ed5af0262d0db6cbe0693620062267b11693355cc1c3a",
     "src/lib/api-schemas/client-chat.ts": "sha256:03f51481483d91ddd0f81bc1eab12a774ed06b41e9d7d2e5a598e2b9c5d4b822",
     "src/lib/api-schemas/client-results.ts": "sha256:d9a09c2a0595f628f2b2515630f63fad73b6733df88ed752d171203e9b95ab8a",
     "src/lib/api-schemas/client-video.ts": "sha256:db1f239356eb66cd625db5440b7edd4a3c05fecd28f1478c24a3247b12fc8f06",

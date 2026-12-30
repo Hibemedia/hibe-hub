@@ -188,7 +188,7 @@ export default function SettingsScreen() {
             <ListRow title="Mail HIBE" caption={contact.email} label={`Mail HIBE, ${contact.email}`} onPress={() => void open(`mailto:${contact.email}`, "Er is geen mail-app gevonden op deze telefoon.")} />
           ) : null}
           {contact?.phone ? (
-            <ListRow title="Bel HIBE" caption={contact.phone} label={`Bel HIBE, ${contact.phone}`} onPress={() => void open(`tel:${contact.phone}`, "Bellen lukt niet op dit toestel.")} />
+            <ListRow title="Bel HIBE" caption={contact.phone} label={`Bel HIBE, ${contact.phone}`} onPress={() => void open(`tel:${contact.phone?.replace(/[^+0-9]/g, "")}`, "Bellen lukt niet op dit toestel.")} />
           ) : null}
         </View>
       </Section>
