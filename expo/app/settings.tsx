@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { type ReactNode, useEffect, useState } from "react";
+import { Children, type ReactNode, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Linking,
@@ -105,6 +105,33 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       </Text>
       {children}
     </View>
+  );
+}
+
+/** Rows with a thin line under each one, like the lists elsewhere in the app. */
+function Lined({ children }: { children: ReactNode }) {
+  return (
+    <View>
+      {Children.toArray(children).map((row, i) => (
+        <View key={i} className="border-b-hairline border-border py-item">
+          {row}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The same thin line under each pressable row; the row keeps its own side margins. */
+function HelpRows({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {Children.toArray(children).map((row, i) => (
+        <View key={i}>
+          {row}
+          <View className="mx-margin h-hairline bg-border" />
+        </View>
+      ))}
+    </>
   );
 }
 
@@ -423,15 +450,25 @@ export default function SettingsScreen() {
             </View>
           ) : null}
           {data ? (
-            PUSH.map((p) => (
-              <Toggle
-                key={p.key}
-                label={p.label}
-                detail={p.detail}
-                value={data.push[p.key]}
-                onChange={(v) => void setPush(p.key, v)}
-              />
-            ))
+            <Lined>
+              {PUSH.map((p) => (
+                <Toggle
+                  key={p.key}
+                  label={p.label}
+                  detail={p.detail}
+                  value={data.push[p.key]}
+                  onChange={(v) => void setPush(p.key, v)}
+                />
+              ))}
+              {profile ? (
+                <Toggle
+                  label="Mail bij een nieuwe video"
+                  detail="Ook een mail als er een video klaarstaat om goed te keuren"
+                  value={profile.notifyNewVideo}
+                  onChange={(v) => void setMail(v)}
+                />
+              ) : null}
+            </Lined>
           ) : (
             <View className="-mx-margin">
               <LoadState
@@ -442,14 +479,6 @@ export default function SettingsScreen() {
               />
             </View>
           )}
-          {profile ? (
-            <Toggle
-              label="Mail bij een nieuwe video"
-              detail="Ook een mail als er een video klaarstaat om goed te keuren"
-              value={profile.notifyNewVideo}
-              onChange={(v) => void setMail(v)}
-            />
-          ) : null}
         </Section>
 
         <Section title="Weergave">
@@ -464,21 +493,23 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="Beveiliging">
-          <Toggle
-            label="App vergrendelen"
-            detail={
-              lockProblem ?? `Ontgrendel met ${lockName} als je de app opent`
-            }
-            value={device.lock}
-            disabled={!!lockProblem && !device.lock}
-            onChange={(v) => void setLock(v)}
-          />
-          <Toggle
-            label="Alleen via wifi downloaden"
-            detail="Video's zijn groot; zo gaat het niet van je databundel"
-            value={device.wifiOnly}
-            onChange={(v) => setDeviceSetting("wifiOnly", v)}
-          />
+          <Lined>
+            <Toggle
+              label="App vergrendelen"
+              detail={
+                lockProblem ?? `Ontgrendel met ${lockName} als je de app opent`
+              }
+              value={device.lock}
+              disabled={!!lockProblem && !device.lock}
+              onChange={(v) => void setLock(v)}
+            />
+            <Toggle
+              label="Alleen via wifi downloaden"
+              detail="Video's zijn groot; zo gaat het niet van je databundel"
+              value={device.wifiOnly}
+              onChange={(v) => setDeviceSetting("wifiOnly", v)}
+            />
+          </Lined>
           <Text className="pt-stack font-strong">Wachtwoord wijzigen</Text>
           <Input
             accessibilityLabel="Huidig wachtwoord"
@@ -528,42 +559,47 @@ export default function SettingsScreen() {
 
         <Section title="Hulp">
           <View className="-mx-margin">
-            <ListRow
-              title="Chat met HIBE"
-              onPress={() => router.navigate("/chat")}
-            />
-            {contact?.email ? (
+            <HelpRows>
               <ListRow
-                title="Mail HIBE"
-                caption={contact.email}
-                label={`Mail HIBE, ${contact.email}`}
-                onPress={() =>
-                  void open(
-                    `mailto:${contact.email}`,
-                    "Er is geen mail-app gevonden op deze telefoon.",
-                  )
-                }
+                title="Chat met HIBE"
+                onPress={() => router.navigate("/chat")}
               />
-            ) : null}
-            {contact?.phone ? (
+              {contact?.email ? (
+                <ListRow
+                  title="Mail HIBE"
+                  caption={contact.email}
+                  label={`Mail HIBE, ${contact.email}`}
+                  onPress={() =>
+                    void open(
+                      `mailto:${contact.email}`,
+                      "Er is geen mail-app gevonden op deze telefoon.",
+                    )
+                  }
+                />
+              ) : null}
+              {contact?.phone ? (
+                <ListRow
+                  title="Bel HIBE"
+                  caption={contact.phone}
+                  label={`Bel HIBE, ${contact.phone}`}
+                  onPress={() =>
+                    void open(
+                      `tel:${contact.phone?.replace(/[^+0-9]/g, "")}`,
+                      "Bellen lukt niet op dit toestel.",
+                    )
+                  }
+                />
+              ) : null}
               <ListRow
-                title="Bel HIBE"
-                caption={contact.phone}
-                label={`Bel HIBE, ${contact.phone}`}
-                onPress={() =>
-                  void open(
-                    `tel:${contact.phone?.replace(/[^+0-9]/g, "")}`,
-                    "Bellen lukt niet op dit toestel.",
-                  )
-                }
+                title="Privacybeleid"
+                onPress={() => void openPrivacy()}
               />
-            ) : null}
-            <ListRow title="Privacybeleid" onPress={() => void openPrivacy()} />
-            <ListRow
-              title="Versie"
-              value={`${version} (${platform})`}
-              label={`Versie ${version}, ${platform}`}
-            />
+              <ListRow
+                title="Versie"
+                value={`${version} (${platform})`}
+                label={`Versie ${version}, ${platform}`}
+              />
+            </HelpRows>
           </View>
         </Section>
 

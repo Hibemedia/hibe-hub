@@ -1,23 +1,37 @@
-import { Switch, Text, View } from "react-native";
+import { Switch, View } from "react-native";
 
+import { Text } from "@/components/ui/Text";
 import { useThemeColors } from "@/lib/theme";
 
 import type { ToggleProps } from "./types";
 
-export function Toggle({ label, detail, value, onChange, disabled, tint }: ToggleProps) {
+export function Toggle({
+  label,
+  detail,
+  value,
+  onChange,
+  disabled,
+  tint,
+}: ToggleProps) {
   const c = useThemeColors();
+  // Quick view draws its own switch: the knob follows the theme instead of the browser's default colour.
+  const web = {
+    activeThumbColor: c.accentForeground,
+    thumbColor: c.mutedForeground,
+  } as object;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 17, color: c.foreground }}>{label}</Text>
-        {detail ? <Text style={{ fontSize: 15, color: c.mutedForeground }}>{detail}</Text> : null}
+    <View className="min-h-[44px] flex-row items-center gap-item">
+      <View className="flex-1">
+        <Text className="font-strong">{label}</Text>
+        {detail ? <Text variant="caption">{detail}</Text> : null}
       </View>
       <Switch
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
         disabled={disabled}
-        trackColor={{ true: tint ?? c.primary }}
+        trackColor={{ true: tint ?? c.accent, false: c.border }}
+        {...web}
       />
     </View>
   );

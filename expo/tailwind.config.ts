@@ -3,6 +3,9 @@ import type { Config } from "tailwindcss";
 import { radius } from "./lib/radius";
 
 const { hairlineWidth } = require("nativewind/theme");
+// A browser cannot read the phone's hairline value and drops it: Quick view gets a real pixel so thin lines show there too.
+const onPhone = process.env.NATIVEWIND_OS === "ios" || process.env.NATIVEWIND_OS === "android";
+const hairline = onPhone ? hairlineWidth() : "1px";
 
 const semantic = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -30,8 +33,8 @@ export default {
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },
       // Urbanist, one family name per weight (React Native picks a weight by family).
       fontFamily: { body: ["Urbanist_500Medium"], strong: ["Urbanist_700Bold"], display: ["Urbanist_800ExtraBold"] },
-      borderWidth: { hairline: hairlineWidth() },
-      height: { hairline: hairlineWidth() },
+      borderWidth: { hairline },
+      height: { hairline },
       borderRadius: {
         control: `${radius.control}px`,
         card: `${radius.card}px`,
