@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useMemo, useState } from "react";
 
 import { type ChatSource, ClientChat } from "@/components/ClientChat";
@@ -20,7 +21,6 @@ export default function TeamChatScreen() {
       files: true,
       clientId: id,
       tab: false,
-      placeholder: "Antwoord namens HIBE",
       empty: { title: "Nog geen berichten", text: "Schrijf het eerste bericht. De klant krijgt er een melding van in de app." },
     }),
     [id],
@@ -28,7 +28,7 @@ export default function TeamChatScreen() {
   return (
     <>
       <Stack.Screen options={{ title }} />
-      <ClientChat source={source} />
+      <ClientChat source={source} to={title || "de klant"} headerHeight={useHeaderHeight()} />
     </>
   );
 }

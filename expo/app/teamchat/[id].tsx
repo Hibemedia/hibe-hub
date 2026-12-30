@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useMemo, useState } from "react";
 
 import { type ChatSource, ClientChat } from "@/components/ClientChat";
@@ -23,7 +24,6 @@ export default function TeamRoomScreen() {
       files: true,
       upload: (file) => uploadRoomFile(file, id),
       tab: false,
-      placeholder: "Bericht aan je collega's",
       empty: { title: "Nog geen berichten", text: "Schrijf het eerste bericht in dit gesprek." },
     }),
     [id],
@@ -31,7 +31,7 @@ export default function TeamRoomScreen() {
   return (
     <>
       <Stack.Screen options={{ title }} />
-      <ClientChat source={source} />
+      <ClientChat source={source} to={title || "je collega's"} headerHeight={useHeaderHeight()} />
     </>
   );
 }

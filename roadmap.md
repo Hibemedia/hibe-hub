@@ -54,3 +54,8 @@
 - [x] Plusknop: video uploaden, nieuwe edit, taak, agenda-item, contentmoment. Formulieren nagelopen met voorbeeldgegevens; niets echt opgeslagen.
 - [x] Edits met filters, editor toewijzen en status wijzigen; Video's opent de eerste stap met inhoud; Meer-menu met Klanten, Edits, Contentmomenten, Scripts, Aanvragen, Account en instellingen; zoeken op klanten en video's. Alle lijsten met echte gegevens gelezen.
 - [ ] Video uploaden vanaf een echte telefoon testen (grote bestanden, verbinding weg): wacht op een toestel en publiceren.
+
+## Invoerveld in de chats (app)
+- [x] Eén gedeeld invoerveld voor Klantchat, teamchat en de chat aan de klantkant: balk van 48 px, plus en versturen in de balk, groeit tot 5 regels, meerdere foto's als voorbeeld in de balk. Nagelopen met voorbeeldgegevens in licht en donker.
+- [ ] Invoerveld met het toetsenbord op een echte telefoon bekijken: wacht op een toestel en een nieuwe versie van de app.
+- [x] Taak voor een collega vanuit de app verstuurt nu dezelfde mail als de website (uit de codecontrole). Niet met een echte taak getest.

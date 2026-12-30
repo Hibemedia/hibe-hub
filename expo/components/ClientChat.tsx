@@ -1,18 +1,18 @@
 import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ChatComposer } from "@/components/ChatComposer";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useCover } from "@/components/VideoStill";
 import { getClientChat, sendClientChatMessage, type GetClientChatOutput } from "@/lib/api.gen";
-import { CHAT_FILE_MAX, fileSize, openChatFile, type Picked, type PickedFile, pickDocument, pickPhoto, takePhoto, uploadChatFile } from "@/lib/chat-files";
+import { CHAT_FILE_MAX, fileSize, openChatFile, type Picked, type PickedFile, uploadChatFile } from "@/lib/chat-files";
 import { setChatUnread } from "@/lib/chat-unread";
 import { fmtDay } from "@/lib/format";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -39,7 +39,6 @@ export type ChatSource = {
   upload?: (file: PickedFile) => Promise<{ path: string; name: string }>;
   /** A pushed screen has the system header above it; a tab draws its own title. */
   tab: boolean;
-  placeholder: string;
   empty: { title: string; text: string };
 };
 
@@ -49,16 +48,11 @@ const clientSource: ChatSource = {
   send: (message) => sendClientChatMessage(message),
   files: true,
   tab: true,
-  placeholder: "Bericht aan HIBE",
   empty: { title: "Stel je vraag aan HIBE", text: "Je bericht komt bij het hele team terecht. Het antwoord lees je hier." },
 };
 
-// What the plus button offers, in the order people reach for them.
-const ADD_OPTIONS = [
-  { label: "Camera", hint: "Maak nu een foto", symbol: "camera", pick: takePhoto },
-  { label: "Foto", hint: "Kies een foto van je telefoon", symbol: "photo", pick: pickPhoto },
-  { label: "Bestand", hint: "Pdf, document of ander bestand", symbol: "doc", pick: pickDocument },
-] as const;
+// Several photos can wait in the field; each goes out as its own message.
+const MAX_FILES = 6;
 
 type Load = { state: "loading" } | { state: "ready" } | { state: "failed"; message: string };
 
@@ -226,17 +220,37 @@ function Face({ member }: { member: Member }) {
   );
 }
 
-export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
+export function ClientChat({
+  source = clientSource,
+  to = "HIBE",
+  headerHeight = 0,
+}: {
+  source?: ChatSource;
+  /** Who the message goes to: the field reads "Bericht aan …". */
+  to?: string;
+  /** A pushed screen sits under the system header: the keyboard has to count it. */
+  headerHeight?: number;
+}) {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const colors = useThemeColors();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [messages, setMessages] = useState<Message[]>([]);
   const [drafts, setDrafts] = useState<Draft[]>([]);
-  const [text, setText] = useState("");
   const [team, setTeam] = useState<Member[]>([]);
-  const [file, setFile] = useState<PickedFile | null>(null);
-  const [choosing, setChoosing] = useState(false);
+  const [files, setFiles] = useState<PickedFile[]>([]);
+  const [typing, setTyping] = useState(false);
+
+  // With the keyboard up the field rests right on it: the room for the phone's bottom edge is not needed then.
+  useEffect(() => {
+    const ios = Platform.OS === "ios";
+    const shown = Keyboard.addListener(ios ? "keyboardWillShow" : "keyboardDidShow", () => setTyping(true));
+    const hidden = Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", () => setTyping(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
   const toast = useToast();
   const counter = useRef(0);
 
@@ -286,29 +300,39 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
     }
   };
 
-  const send = () => {
-    const body = text.trim();
-    if (!body && !file) return;
-    const draft: Draft = { key: `draft-${++counter.current}`, text: body, failed: false, ...(file ? { file } : {}) };
-    setDrafts((list) => [...list, draft]);
-    setText("");
-    setFile(null);
-    void deliver(draft);
+  const send = (body: string) => {
+    if (!body && files.length === 0) return;
+    // The text travels with the first photo; every further photo is a message of its own.
+    const next: Draft[] = (files.length > 0 ? files : [undefined]).map((file, i) => ({
+      key: `draft-${++counter.current}`,
+      text: i === 0 ? body : "",
+      failed: false,
+      ...(file ? { file } : {}),
+    }));
+    setDrafts((list) => [...list, ...next]);
+    setFiles([]);
+    // One after the other, so they arrive in the order they were chosen.
+    void (async () => {
+      for (const draft of next) await deliver(draft);
+    })();
   };
 
   const choose = async (pick: () => Promise<Picked>) => {
-    setChoosing(false);
     try {
       const picked = await pick();
       if (picked === "unavailable") toast.show({ message: "Bijlagen werken pas na een update van de app." });
       else if (picked === "denied") toast.show({ message: "Geef HIBE toegang tot de camera in de instellingen van je telefoon.", symbol: "exclamationmark.triangle" });
       else if (picked && picked.size != null && picked.size > CHAT_FILE_MAX) toast.show({ message: "Dit bestand is groter dan 25 MB.", symbol: "exclamationmark.triangle" });
-      else if (picked) setFile(picked);
+      else if (picked)
+        setFiles((list) => {
+          if (list.length < MAX_FILES) return [...list, picked];
+          toast.show({ message: `Je kunt ${MAX_FILES} bijlagen tegelijk versturen.` });
+          return list;
+        });
     } catch {
       toast.show({ message: "Het bestand kon niet worden gekozen.", symbol: "exclamationmark.triangle" });
     }
   };
-  const canSend = !!text.trim() || !!file;
 
   // Newest first: the list is drawn from the bottom up, so the latest message sits above the field.
   const rows: Row[] = [
@@ -317,88 +341,17 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
   ];
 
   const composer = (
-    <View className="gap-stack px-margin pb-stack pt-stack">
-      {choosing ? (
-        <View accessibilityRole="menu" className="overflow-hidden rounded-card border-hairline border-border bg-card">
-          {ADD_OPTIONS.map((option, i) => (
-            <Pressable
-              key={option.label}
-              accessibilityRole="menuitem"
-              accessibilityLabel={`${option.label}. ${option.hint}`}
-              onPress={() => void choose(option.pick)}
-              className={cn("min-h-[56px] flex-row items-center gap-item px-inset py-stack active:bg-muted", i > 0 && "border-t-hairline border-border")}
-            >
-              <View className="h-[36px] w-[36px] items-center justify-center rounded-control bg-muted">
-                <SymbolView {...symbolProps(option.symbol)} size={18} tintColor={colors.foreground} />
-              </View>
-              <View className="flex-1">
-                <Text className="font-strong">{option.label}</Text>
-                <Text variant="caption">{option.hint}</Text>
-              </View>
-              <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={colors.mutedForeground} />
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-      {file ? (
-        <View className="min-h-[52px] flex-row items-center gap-item rounded-card border-hairline border-border bg-card pl-stack">
-          {file.image ? (
-            <Image source={{ uri: file.uri }} contentFit="cover" style={{ width: 36, height: 36, borderRadius: 8 }} />
-          ) : (
-            <SymbolView {...symbolProps("doc")} size={20} tintColor={colors.foreground} />
-          )}
-          <Text className="flex-1 font-strong" numberOfLines={1}>
-            {file.name}
-          </Text>
-          {file.size != null ? <Text variant="caption">{fileSize(file.size)}</Text> : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Bijlage weghalen"
-            onPress={() => setFile(null)}
-            className="h-[44px] w-[44px] items-center justify-center active:opacity-60"
-          >
-            <SymbolView {...symbolProps("xmark")} size={16} tintColor={colors.mutedForeground} />
-          </Pressable>
-        </View>
-      ) : null}
-      <View className="flex-row items-end gap-stack">
-        {source.files ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Foto of bestand toevoegen"
-          accessibilityState={{ expanded: choosing }}
-          onPress={() => setChoosing((open) => !open)}
-          className="h-[44px] w-[44px] items-center justify-center rounded-control bg-muted active:opacity-70"
-        >
-          <SymbolView {...symbolProps(choosing ? "xmark" : "plus")} size={20} tintColor={colors.foreground} />
-        </Pressable>
-        ) : null}
-        <Input
-          accessibilityLabel="Bericht"
-          placeholder={source.placeholder}
-          placeholderTextColor={colors.mutedForeground}
-          value={text}
-          onChangeText={setText}
-          multiline
-          maxLength={4000}
-          className="max-h-[120px] flex-1 bg-card font-body"
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Versturen"
-          accessibilityState={{ disabled: !canSend }}
-          disabled={!canSend}
-          onPress={send}
-          className={cn("h-[44px] w-[44px] items-center justify-center rounded-control bg-primary active:opacity-70", !canSend && "opacity-40")}
-        >
-          <SymbolView {...symbolProps("arrow.up")} size={20} tintColor={colors.primaryForeground} />
-        </Pressable>
-      </View>
-    </View>
+    <ChatComposer
+      placeholder={`Bericht aan ${to}`}
+      files={files}
+      onRemoveFile={(index) => setFiles((list) => list.filter((_, i) => i !== index))}
+      onSend={send}
+      {...(source.files ? { onPick: (pick: () => Promise<Picked>) => void choose(pick) } : {})}
+    />
   );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.OS === "ios" ? headerHeight : 0}>
       <View className="flex-1 bg-background">
         {source.tab ? (
         <View className="px-margin pb-item" style={{ paddingTop: insets.top + 16 }}>
@@ -465,7 +418,9 @@ export function ClientChat({ source = clientSource }: { source?: ChatSource }) {
           />
         )}
 
-        {load.state === "failed" ? null : !source.tab ? (
+        {load.state === "failed" ? null : typing ? (
+          composer
+        ) : !source.tab ? (
           <View style={{ paddingBottom: insets.bottom }}>{composer}</View>
         ) : Platform.OS === "ios" ? (
           // The iPhone tab bar floats over the screen: the field rests on the screen's own safe area above it.
